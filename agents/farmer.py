@@ -1,0 +1,75 @@
+from __future__ import annotations
+
+import math
+from typing import Any, Callable
+
+from agents.base import Market
+
+Thuong = Callable[[float], float]
+
+
+def thuong_tuyen_tinh(sigma: float, Q: float) -> Thuong:
+    return lambda v: sigma * min(v, Q)
+
+
+def thuong_log(sigma: float, Q: float) -> Thuong:
+    return lambda v: sigma * Q * math.log2(1 + v / Q)
+
+
+class Farmer:
+
+    def __init__(self, owner: str, thuong: Thuong, Q: float | None = None, window: int = 24,
+                 v_tran: float | None = None, so_vong: int = 100):
+        if Q is None and v_tran is None:
+            raise ValueError("cần Q hoặc v_tran để chặn miền tìm kiếm")
+        self.owner = owner
+        self.thuong = thuong
+        self.Q = Q
+        self.window = window
+        self.v_tran = v_tran if v_tran is not None else 10 * Q
+        self.so_vong = so_vong
+        self.v_cua_so = 0.0
+        self._cua_so = None
+
+    def loi_ich(self, pool: Any, p_e: float, v: float) -> float:
+        if v <= 0:
+            return 0.0
+        r = pool.quote_swap(zero_for_one=False, amount_in=v)
+        vao = r.amount_in
+        return (self.thuong(self.v_cua_so + vao) - self.thuong(self.v_cua_so)) - (vao - p_e * r.amount_out)
+
+    def dao_ham(self, pool: Any, p_e: float, v: float) -> float:
+        r = pool.quote_swap(zero_for_one=False, amount_in=v)
+        if r.amount_in < v * (1 - 1e-12):
+            return -1.0
+        h = 1e-7 * max(v, 1.0)
+        thuong_bien = (self.thuong(self.v_cua_so + v) - self.thuong(self.v_cua_so + v - h)) / h
+        return thuong_bien - 1 + p_e * (1 - pool.fee) / r.sqrt_price_after ** 2
+
+    def ke_hoach(self, pool: Any, p_e: float) -> tuple[float, float]:
+        hi = self.v_tran if self.Q is None else max(0.0, min(self.v_tran, self.Q - self.v_cua_so))
+        if hi <= 0:
+            return 0.0, 0.0
+        a, b = 1e-9 * hi, hi
+        if self.dao_ham(pool, p_e, a) <= 0:
+            return 0.0, 0.0
+        if self.dao_ham(pool, p_e, b) >= 0:
+            v = b
+        else:
+            for _ in range(self.so_vong):
+                m = (a + b) / 2
+                if self.dao_ham(pool, p_e, m) > 0:
+                    a = m
+                else:
+                    b = m
+            v = (a + b) / 2
+        u = self.loi_ich(pool, p_e, v)
+        return (v, u) if u > 0 else (0.0, 0.0)
+
+    def act(self, t: int, pool: Any, market: Market) -> None:
+        if t // self.window != self._cua_so:
+            self._cua_so, self.v_cua_so = t // self.window, 0.0
+        v, u = self.ke_hoach(pool, market.external_price(t))
+        if v > 1e-9 and u > 0:
+            r = pool.swap(self.owner, zero_for_one=False, amount_in=v)
+            self.v_cua_so += r.amount_in

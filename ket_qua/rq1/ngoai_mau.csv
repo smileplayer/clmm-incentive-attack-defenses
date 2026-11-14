@@ -1,0 +1,4 @@
+thong_ke,ap_dat_trong_sim,n_that,n_sim,that_trung_vi,that_q1,that_q3,sim_trung_vi,sim_q1,sim_q3,KS_D,KS_p,ty_le_sim_trong_IQR_that,sim_trung_vi_trong_khoang_that,ghi_chu
+tre_nan_nhan_gio,True,23,295,2.2197916666666666,0.6368750000000001,4.149166666666666,30.0,30.0,30.0,1.0,3.948515700286071e-20,0.0,False,sim = victim_delay 30 áp đặt; thật chỉ tính ví ứng viên mint đầu trong cửa sổ tải >= t_m
+so_nan_nhan,True,29,295,0.0,0.0,2.0,1.0,1.0,1.0,0.5517241379310345,8.516417902754683e-08,1.0,True,sim n_victims = 1 áp đặt; thật theo bảng bài gốc
+ty_so_truoc_sap,False,14,295,0.8760704605914864,0.6005562088750129,1.3750903920968458,1.0024133606282342,0.9229260674343097,1.0865402276398508,0.43559322033898307,0.008197663150281701,0.976271186440678,True,"KL TB/giờ [-7,-2) / [-13,-7) so với t_b; bỏ giờ -1, 0 (cú xả); thật chỉ vụ có cửa sổ swap phủ; n_sim là lượt chạy (30 kịch bản x seed), p của KS bị thổi phồng vì seed cùng kịch bản gần như trùng"

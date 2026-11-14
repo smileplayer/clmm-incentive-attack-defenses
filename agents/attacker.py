@@ -1,0 +1,175 @@
+from __future__ import annotations
+
+import math
+from typing import Any
+
+from agents.base import Market, khoang_quanh_gia, tick_chua_gia
+
+
+MOI_GIO = {"k_ngung": 12, "t_min": 96, "t_max": 216, "rho": 1.0, "band": 0.2, "buoc": 0.10,
+           "mu_min": 0.25, "mu_max": 4.0, "nguong_giam": 0.8}
+
+
+class Attacker:
+
+    def __init__(self, owner: str, L_A: float, t_m: int, kho_token0: float, c_A: float,
+                 w: int = 1, dung_tuong: list[tuple[int, float]] | None = None,
+                 t_0: int | None = None, nguong_victim: float | None = None, so_buoc_xa: int = 1,
+                 vi_tri: str = "tren", so_lat_rut: int = 1, kappa_gio: float | None = None,
+                 moi_gio: dict | None = None):
+        if t_0 is None and nguong_victim is None:
+            raise ValueError("cần t_0 hoặc nguong_victim")
+        self.owner = owner
+        self.L_A, self.w, self.c_A = L_A, w, c_A
+        self.kho = kho_token0
+        self.lich = dung_tuong if dung_tuong is not None else [(t_m, 1.0)]
+        self.t_0, self.nguong_victim = t_0, nguong_victim
+        self.so_buoc_xa = so_buoc_xa
+        if so_lat_rut < 1:
+            raise ValueError("so_lat_rut phải ≥ 1")
+        self.so_lat_rut = so_lat_rut
+        self.tick_lower: int | None = None
+        self.tick_upper: int | None = None
+        self.tick_gia: int | None = None
+        self.vi_tri = vi_tri
+        self.tuong: list[int] = []
+        self.t_rut: int | None = None
+        self._luot_xa = 0
+        self.kappa_gio = kappa_gio
+        self._giu_den: int | None = None
+        self.giu_them = 0
+        self._t_mint: dict[int, int] = {}
+        self.von_tuong = 0.0
+        self.moi_gio = None if moi_gio is None else {**MOI_GIO, **moi_gio}
+        self.L_A0 = L_A
+        self._pico = 0.0
+        self._t_pico = 0
+        self.n_chinh = 0
+        self.mu_cuoi = 1.0
+
+    def z_dung(self, pool: Any) -> float:
+        return math.sqrt(self.c_A / (1 - pool.fee)) if self.c_A > 0 else 0.0
+
+    def dang_xa(self, t: int) -> bool:
+        return self.t_rut is not None and self.t_rut <= t < self.t_rut + self.so_buoc_xa
+
+    def _L_victim(self, pool: Any) -> float:
+        return sum(p.liquidity for p in pool.positions()
+                   if p.owner.startswith("victim:") and p.tick_lower <= self.tick_gia < p.tick_upper)
+
+    def _L_tuong(self, pool: Any) -> float:
+        return sum(p.liquidity for p in pool.positions(self.owner) if p.id in self.tuong)
+
+    def _ghi_mint(self, pid: int, t: int, pool: Any, a0: float, a1: float) -> None:
+        self._t_mint[pid] = t
+        self.von_tuong += a1 + a0 * pool.sqrt_price ** 2
+
+    def _ke_hoach_giu(self, t: int, pool: Any) -> int:
+        D = pool.phat_rut_som
+        P = pool.sqrt_price ** 2
+        phat, them = 0.0, 0
+        for pid in self.tuong:
+            giu = t - self._t_mint[pid]
+            if giu >= D:
+                continue
+            f0, f1 = pool.fees_owed(pid)
+            phat += (f1 + f0 * P) * (D - giu) / D
+            them = max(them, D - giu)
+        return them if them > 0 and phat > self.kappa_gio * self.von_tuong * them else 0
+
+    def _den_luc_rut(self, t: int, pool: Any) -> bool:
+        if self._giu_den is not None:
+            return t >= self._giu_den
+        if self.moi_gio is not None:
+            muon = self._moi_gio(t, pool)
+        else:
+            muon = ((self.t_0 is not None and t >= self.t_0)
+                    or (self.nguong_victim is not None and self.tuong
+                        and self._L_victim(pool) >= self.nguong_victim * self.L_A))
+        if muon and self.kappa_gio is not None and pool.phat_rut_som and self.tuong:
+            them = self._ke_hoach_giu(t, pool)
+            if them > 0:
+                self._giu_den, self.giu_them = t + them, them
+                return False
+        return bool(muon)
+
+    def _moi_gio(self, t: int, pool: Any) -> bool:
+        m = self.moi_gio
+        L_V = self._L_victim(pool)
+        if L_V > self._pico * 1.01:
+            self._pico, self._t_pico = L_V, t
+        if t >= m["t_max"]:
+            return True
+        if t < m["t_min"]:
+            return False
+        if self._pico <= 0.0:
+            if t >= (self.t_0 if self.t_0 is not None else m["t_max"]):
+                return True
+        elif t - self._t_pico >= m["k_ngung"] or L_V <= m["nguong_giam"] * self._pico:
+            return True
+        if t > max(td for td, _ in self.lich) and L_V > 0:
+            self._chinh_do_day(t, pool, L_V)
+        return False
+
+    def _chinh_do_day(self, t: int, pool: Any, L_V: float) -> None:
+        m = self.moi_gio
+        L_cu = self._L_tuong(pool)
+        ty = L_V / L_cu if L_cu > 0 else 0.0
+        if ty < m["rho"] * (1 - m["band"]):
+            moi = max(L_cu * (1 - m["buoc"]), m["mu_min"] * self.L_A0)
+        elif ty > m["rho"] * (1 + m["band"]):
+            moi = min(L_cu * (1 + m["buoc"]), m["mu_max"] * self.L_A0)
+        else:
+            return
+        if abs(moi - L_cu) <= 1e-9 * L_cu:
+            return
+        if moi > L_cu:
+            pid, a0, a1 = pool.mint(self.owner, self.tick_lower, self.tick_upper, moi - L_cu)
+            self.tuong.append(pid)
+            self._ghi_mint(pid, t, pool, a0, a1)
+        else:
+            can = L_cu - moi
+            for pid in reversed(self.tuong):
+                L_p = next((p.liquidity for p in pool.positions(self.owner) if p.id == pid), 0.0)
+                rut = min(L_p, can)
+                if rut <= 0:
+                    continue
+                pool.burn(pid, None if rut >= L_p * (1 - 1e-12) else rut)
+                can -= rut
+                if can <= 1e-9 * L_cu:
+                    break
+        self.n_chinh += 1
+        self._pico, self._t_pico = L_V, t
+
+    def act(self, t: int, pool: Any, market: Market) -> None:
+        if self.t_rut is None:
+            for t_dung, ty_le in self.lich:
+                if t == t_dung:
+                    if self.tick_lower is None:
+                        self.tick_lower, self.tick_upper = khoang_quanh_gia(pool, self.w, self.vi_tri)
+                        self.tick_gia = tick_chua_gia(pool)
+                    pid, a0, a1 = pool.mint(self.owner, self.tick_lower, self.tick_upper, ty_le * self.L_A)
+                    self.tuong.append(pid)
+                    self._ghi_mint(pid, t, pool, a0, a1)
+            if self.tuong and self._den_luc_rut(t, pool):
+                self.mu_cuoi = self._L_tuong(pool) / self.L_A0 if self.L_A0 else 1.0
+                for pid in self.tuong:
+                    L = next((p.liquidity for p in pool.positions(self.owner) if p.id == pid), 0.0)
+                    if L <= 0:
+                        continue
+                    for _ in range(self.so_lat_rut - 1):
+                        pool.burn(pid, L / self.so_lat_rut)
+                    pool.burn(pid)
+                for pid in self.tuong:
+                    pool.collect(pid)
+                self.t_rut = t
+        if self.dang_xa(t) and self.kho > 0:
+            con_lai = self.so_buoc_xa - self._luot_xa
+            luong = self.kho / con_lai
+            self._luot_xa += 1
+            z_dung = self.z_dung(pool)
+            if pool.sqrt_price <= z_dung:
+                return
+            r = pool.swap(self.owner, zero_for_one=True, amount_in=luong,
+                          sqrt_price_limit=z_dung if z_dung > 0 else None)
+            self.kho -= r.amount_in

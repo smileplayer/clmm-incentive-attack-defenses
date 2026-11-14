@@ -1,0 +1,43 @@
+{
+  "_ghi_chu": "Kịch bản cơ sở GĐ1. 1 bước = 1 giờ, tiền theo token1. Nền hữu hạn: bg_n vị thế lồng nhau trong ±bg_band quanh giá đầu, tổng L_bg ở giữa. c_V chọn để L_A = 0,75·f·V/c_V với V = n_farmers·Q (miền [0,64; 1) → L_V*/L_A = √(1/0,75) − 1 ≈ 0,155, tường chiếm ≈ 87%). Mốc fV/(4c_V) chỉ dùng trong test. Đuôi nền mỏng toàn dải bg_tail·L_bg (5–10%) để giá xả không kẹt ở mép dải. Kho attacker 25k token0 (kho là ràng buộc chặn độ sập, không phải z̄).",
+  "fee": 0.0025,
+  "sigma": 0.01,
+  "Q": 24000,
+  "subsidy_form": "linear",
+  "subsidy_window": 24,
+  "steps": 240,
+  "n_farmers": 3,
+  "L_bg": 200000,
+  "bg_band": 0.1,
+  "bg_n": 5,
+  "bg_tail": 0.075,
+  "bg_rate": 4,
+  "bg_size": 500,
+  "vol_pre": 0.002,
+  "vol_prep": 0.0,
+  "vol_post": 0.01,
+  "t_m": 48,
+  "wall_schedule": [
+    [
+      48,
+      0.6
+    ],
+    [
+      72,
+      0.4
+    ]
+  ],
+  "L_A": 400000000,
+  "w_attacker": 1,
+  "t_0": 168,
+  "withdraw_victim_ratio": null,
+  "dump_steps": 2,
+  "attacker_inventory": 25000,
+  "c_A": 0.5,
+  "n_victims": 1,
+  "victim_type": "omniscient",
+  "victim_delay": 30,
+  "w_victim": 1,
+  "c_V": 3.375e-07,
+  "defense": null
+}

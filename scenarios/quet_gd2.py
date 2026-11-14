@@ -1,0 +1,532 @@
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import time
+import warnings
+from pathlib import Path
+
+from scenarios.batch import FILE_TO_HOP, MUC, cau_hinh, cau_hinh_bien_the, to_hop_rq1
+from scenarios.hieu_chinh import LV_chia_LA, do_sap
+from scenarios.run import run_frame
+
+NAN = float("nan")
+DYNCAP = {"name": "dyncap", "ty_le": 0.25, "m": 3.0, "N": 24, "H": 24}
+BIEN_PHAP = {
+    "khong": None,
+    **{f"cap{round(r * 100):02d}": {"name": "cap", "ty_le": r} for r in (0.90, 0.75, 0.60, 0.50, 0.25, 0.15, 0.10, 0.05)},
+    "delay24": {"name": "delay", "D": 24, "don_vi": "token0", "chiet_khau": 0.995},
+    "delay72": {"name": "delay", "D": 72, "don_vi": "token0", "chiet_khau": 0.995},
+    "delay168": {"name": "delay", "D": 168, "don_vi": "token0", "chiet_khau": 0.995},
+    "warn15": {"name": "warn", "he_so": 1.5},
+    "warn20": {"name": "warn", "he_so": 2.0},
+    "warn40": {"name": "warn", "he_so": 4.0},
+    "dyncap": DYNCAP,
+}
+BIEN_PHAP_FARM = {
+    **{k: BIEN_PHAP[k] for k in ("khong", "delay24", "delay72", "delay168")},
+    **{f"claw{D}": dict(BIEN_PHAP[f"delay{D}"], clawback=0.10) for D in (24, 72, 168)},
+}
+BIEN_PHAP_KNHO = {
+    **{k: BIEN_PHAP[k] for k in ("khong", "cap50", "cap25", "cap10", "delay72")},
+    "claw72": BIEN_PHAP_FARM["claw72"],
+    **{k: BIEN_PHAP[k] for k in ("warn15", "warn20", "warn40", "dyncap")},
+}
+BIEN_PHAP_LUOI = {k: BIEN_PHAP[k] for k in ("khong", "cap50")}
+BIEN_PHAP_PHAT = {
+    "khong": None,
+    "phat168": {"name": "phat", "cua_so": 168},
+    "phat336": {"name": "phat", "cua_so": 336},
+    "phat168_lat10": {"name": "phat", "cua_so": 168, "_cfg": {"so_lat_rut": 10}},
+    "khong_giu168": {"name": None, "_cfg": {"giu": 168}},
+    "phat168_giu168": {"name": "phat", "cua_so": 168, "_cfg": {"giu": 168}},
+}
+BIEN_THE_UOC = {"goc": {}, "H72": {"victim_H": 72}, "H168": {"victim_H": 168},
+                "chi_mua": {"victim_uoc": "chi_mua"}, "bo_arb": {"victim_uoc": "bo_arb"}}
+BIEN_PHAP_V = {
+    (f"{bp}" if bt == "goc" else f"{bp}_{bt}"): dict(BIEN_PHAP[bp] or {"name": None}, **({"_cfg": cfg} if cfg else {}))
+    for bt, cfg in BIEN_THE_UOC.items() for bp in ("khong", "cap50", "cap05", "warn40")
+}
+BIEN_PHAP_LUAT = {k: BIEN_PHAP[k] for k in ("khong", "cap50", "cap25", "cap05", "warn15", "warn20", "warn40",
+                                            "dyncap", "delay168")}
+LUAT = {"ewma72": ("adaptive", {"adaptive_rule": "ewma72"}),
+        "bo_arb": ("adaptive", {"adaptive_rule": "bo_arb"}),
+        "tron": ("tron", {"victim_mix": {"omniscient": 1, "adaptive": 1}})}
+SIGMA_LUOI = [0.0025, 0.005, 0.01, 0.02, 0.04]
+Q_LUOI = [6000, 12000, 24000, 48000, 96000]
+FARM_SHARE = [0.0, 0.3, 0.6]
+FARM_SHARE_KNHO = 0.3
+K_NHO = [0.10, 0.25, 0.45]
+M_LA = [0.25, 0.5, 1.0, 2.0, 4.0]
+BIEN_PHAP_F = {k: BIEN_PHAP[k] for k in ("khong", "cap50", "cap05", "delay168", "warn15", "warn40", "dyncap")}
+BIEN_PHAP_B7 = {"khong": None, "khong_giu168": {"name": None, "_cfg": {"giu": 168}},
+                "khong_giu336": {"name": None, "_cfg": {"giu": 336}}, "pen168": {"name": "phat", "cua_so": 168}, "pen336": {"name": "phat", "cua_so": 336}}
+KAPPA_B7 = [0.0, 0.005, 0.01]
+STEPS_B7 = 480
+BIEN_PHAP_MOI_GIO = {k: BIEN_PHAP[k] for k in ("khong", "cap50", "cap05", "warn15", "warn40", "dyncap")}
+TAU_NN = None
+KHOA_B7 = ["scenario_id", "bp", "victim_type", "bao_phat", "kappa", "seed"]
+LOAI_VICTIM = ["omniscient", "adaptive"]
+KHOA = ["scenario_id", "bp", "victim_type", "seed"]
+KHOA_FARM = ["scenario_id", "farm_share", "bp", "victim_type", "seed"]
+KHOA_F = ["scenario_id", "m_LA", "bp", "victim_type", "seed"]
+
+
+def to_hop_k_nho(k_muc: list[float] | None = None) -> list[dict]:
+    return to_hop_rq1({**MUC, "k": k_muc or K_NHO}, tien_to="KR_" if k_muc else "KN_")
+
+def to_hop_luoi() -> list[dict]:
+    co_so = json.loads((FILE_TO_HOP.parent / "co_so.json").read_text(encoding="utf-8"))
+    ds = []
+    for sg in SIGMA_LUOI:
+        for Q in Q_LUOI:
+            k = co_so["c_V"] * co_so["L_A"] / (co_so["fee"] * co_so["n_farmers"] * Q)
+            ds.append({"id": f"LUOI_s{sg}_Q{Q}", "sigma": sg, "Q": Q, "k": k})
+    return ds
+
+def phat_lai_ban_thang(df, owner: str = "attacker:0", c_A: float | None = None) -> dict | None:
+    import math
+
+    import numpy as np
+
+    from agents.farmer import Farmer
+    from engine import Pool
+    from scenarios.run import _tao_thuong
+    meta = df.attrs["meta"]
+    fee = float(meta["fee"])
+    c_A = float(meta["c_A"]) if c_A is None else c_A
+    ev = df[df.kind.isin(["mint", "burn", "swap"])].sort_values(["t", "seq"]).reset_index(drop=True)
+    t_rut = meta.get("t_rut")
+    vt = ev.index[(ev.kind == "burn") & (ev.owner == owner) & ((ev.t == t_rut) if t_rut is not None else True)]
+    xa = ev.index[(ev.kind == "swap") & (ev.owner == owner) & (ev.amount0 > 0)]
+    if not len(vt) or vt[0] == 0 or not len(xa) or xa[-1] < vt[0]:
+        return None
+    i, j = int(vt[0]), int(xa[-1])
+    bo = ev.owner.astype(str).str.startswith(("attacker:", "victim:")).to_numpy()
+    pool = Pool(fee, float(ev.sqrt_price_after.iloc[i - 1]))
+    truoc = ev.iloc[:i]
+    mb = truoc[(truoc.kind != "swap") & ~bo[:i]].copy()
+    mb["dL"] = np.where(mb.kind == "mint", 1.0, -1.0) * mb.liquidity.astype(float)
+    ma = {}
+    for pid, g in mb.groupby("position_id"):
+        L = float(g.dL.sum())
+        if L > 1e-12 * max(1.0, float(g.liquidity.abs().max())):
+            ma[pid] = pool.mint(str(g.owner.iloc[0]), int(g.tick_lower.iloc[0]), int(g.tick_upper.iloc[0]), L)[0]
+
+    W = int(meta["subsidy_window"])
+    d = meta.get("defense") or {}
+    he_so = d.get("chiet_khau", 1.0) ** d.get("D", 0) if d.get("name") == "delay" else 1.0
+    m_att = float(meta.get("attacker_farm_accounts", 0.0) or 0.0)
+    P_that = df[df.kind == "step"].groupby("t").sqrt_price_after.last() ** 2
+    mua_that = ev[(ev.kind == "swap") & (ev.amount1 > 0) & (ev.amount0 < 0)]
+
+    def tao_farmer(o: str, t: int) -> Farmer:
+        Q_t = float(meta["Q_buoc"][t])
+        th, Q_tran = _tao_thuong(meta, Q_t)
+        so = m_att if o == owner else 1.0
+        th_o = (lambda v: so * th(v / so)) if so != 1.0 else th
+        th_cam = (lambda v: he_so * th_o(v)) if he_so != 1.0 else th_o
+        f = Farmer(o, th_cam, None if Q_tran is None else so * Q_tran, window=W, v_tran=so * Q_t / W / int(meta.get("buoc_con", 1) or 1))
+        f._cua_so = t // W
+        cu = mua_that[(mua_that.owner == o) & (mua_that.t // W == t // W) & (mua_that.index < i)]
+        f.v_cua_so = float(cu.amount1.sum())
+        return f
+
+    farmer: dict[str, Farmer] = {}
+    z_dung = math.sqrt(c_A / (1 - fee)) if c_A > 0 else None
+    out = x_sold = x_xin = 0.0
+    hut, t_nay, P_cf_truoc = 0, int(ev.t.iloc[i]), float("nan")
+    sau = ev.iloc[i:j + 1]
+    for r, la_bo in zip(sau.itertuples(index=False), bo[i:j + 1]):
+        if r.t != t_nay:
+            t_nay, P_cf_truoc = int(r.t), pool.sqrt_price ** 2
+        if r.kind == "swap":
+            xuong = r.amount0 > 0
+            v = float(r.amount0 if xuong else r.amount1)
+            if v <= 0:
+                continue
+            la_farm = (not xuong) and (str(r.owner).startswith("farmer:") or r.owner == owner)
+            if la_farm and "pe_farmer" in meta and not math.isnan(P_cf_truoc):
+                o = str(r.owner)
+                if o not in farmer or farmer[o]._cua_so != r.t // W:
+                    farmer[o] = tao_farmer(o, int(r.t))
+                pe = float(meta["pe_farmer"][r.t]) * P_cf_truoc / float(P_that[r.t - 1])
+                v_cf, u = farmer[o].ke_hoach(pool, pe)
+                if v_cf > 1e-9 and u > 0:
+                    farmer[o].v_cua_so += pool.swap(o, False, amount_in=v_cf).amount_in
+                continue
+            la_xa = r.owner == owner and xuong
+            if la_xa and z_dung is not None and pool.sqrt_price <= z_dung:
+                x_xin += v
+                continue
+            lim = z_dung if la_xa else None
+            if pool.liquidity <= 0 and not la_xa:
+                hut += 1
+                continue
+            kq = pool.swap(str(r.owner), xuong, amount_in=v, sqrt_price_limit=lim)
+            if la_xa:
+                out, x_sold, x_xin = out + kq.amount_out, x_sold + kq.amount_in, x_xin + v
+            elif kq.amount_in < v * (1 - 1e-9):
+                hut += 1
+        elif la_bo:
+            continue
+        elif r.kind == "mint":
+            ma[r.position_id] = pool.mint(str(r.owner), int(r.tick_lower), int(r.tick_upper), float(r.liquidity))[0]
+        elif r.position_id in ma:
+            L_con = next((p.liquidity for p in pool.positions() if p.id == ma[r.position_id]), 0.0)
+            if L_con > 0:
+                pool.burn(ma[r.position_id], min(float(r.liquidity), L_con))
+    x_left = max(x_xin - x_sold, 0.0)
+    return dict(ban_thang=out + x_left * c_A, x_sold=x_sold, x_left=x_left, hut=hut)
+
+
+def loi_nhuan_dia_chi(df, owner: str = "attacker:0") -> dict:
+    from metrics.pnl import farm_pnl
+    meta = df.attrs["meta"]
+    c_A = float(meta["c_A"])
+    a = df[df.owner == owner]
+    la_farm = (a.kind == "swap") & (a.amount1 > 0) & (a.amount0 < 0)
+    tc = a[~la_farm & a.kind.isin(["mint", "burn", "swap", "collect"])]
+    cash1 = float(-tc.amount1.sum() + tc.fee1.where(tc.kind == "collect", 0).sum())
+    d0 = float(-tc.amount0.sum() + tc.fee0.where(tc.kind == "collect", 0).sum())
+    ban = tc[(tc.kind == "swap") & (tc.amount0 > 0)]
+    x_xa, paper = float(ban.amount0.sum()), float(-ban.amount1.sum())
+    fm = farm_pnl(df, owner)
+    r = dict(dc_cash1=cash1, dc_d0=d0, dc_lai_tan_cong=cash1 + d0 * c_A, dc_x_xa=x_xa, dc_paper=paper,
+             dc_ban_thang=NAN, dc_phat_lai_hut=NAN, dc_lai_ban_thang=NAN, dc_excess=NAN, dc_loi_them=NAN,
+             dc_farm_pnl=fm["farm_pnl"], dc_farm_sub=fm["farm_subsidy"], dc_farm_cost=fm["farm_cost"],
+             dc_farm_treo=float(meta.get("subsidy_pending_attacker", 0.0) or 0.0))
+    r["dc_lai_tong"] = r["dc_lai_tan_cong"] + fm["farm_pnl"]
+    bt = phat_lai_ban_thang(df, owner, c_A)
+    if bt is not None:
+        r.update(dc_ban_thang=bt["ban_thang"], dc_phat_lai_hut=bt["hut"],
+                 dc_lai_ban_thang=bt["ban_thang"] - x_xa * c_A, dc_excess=paper - bt["ban_thang"])
+        r["dc_loi_them"] = r["dc_lai_tan_cong"] - r["dc_lai_ban_thang"]
+    return r
+
+
+def von_gio_tuong(df, owner: str = "attacker:0") -> float:
+    a = df[(df.owner == owner) & df.kind.isin(["mint", "burn"])]
+    if not len(a):
+        return 0.0
+    t_cuoi = int(df.t.max())
+    tong = 0.0
+    for pid, g in a.groupby("position_id"):
+        mi = g[g.kind == "mint"]
+        if not len(mi):
+            continue
+        bu = g[g.kind == "burn"]
+        t_ra = int(bu.t.max()) if len(bu) else t_cuoi
+        for r in mi.itertuples(index=False):
+            tong += (float(r.amount1) + float(r.amount0) * float(r.sqrt_price_after) ** 2) * max(t_ra - int(r.t), 0)
+    return tong
+
+
+def phat_nan_nhan(df) -> float:
+    d = df[df.kind == "donate"] if "kind" in df else df.iloc[0:0]
+    d = d[d.owner.astype(str).str.startswith("victim:")]
+    if not len(d):
+        return 0.0
+    P = df[df.kind == "step"].groupby("t").sqrt_price_after.last() ** 2
+    return float((d.fee1 + d.fee0 * d.t.map(P).fillna(d.sqrt_price_after ** 2)).sum())
+
+
+def dong_ket_qua(vu: dict, bp: str, victim: str, seed: int, farm_share: float | None = None,
+                 bang: dict | None = None, bien_the: str = "goc", cfg_them: dict | None = None,
+                 cot_them: dict | None = None) -> dict:
+    from metrics.report import summarize
+    cfg = cau_hinh(vu) if bien_the == "goc" else cau_hinh_bien_the(vu, bien_the)
+    if bang is None:
+        bang = BIEN_PHAP if farm_share is None else BIEN_PHAP_FARM
+    m_LA = vu.get("_m_LA")
+    if m_LA is not None:
+        cfg["L_A"] = cfg["L_A"] * float(m_LA)
+    bp_cfg = dict(bang[bp] or {})
+    doi = bp_cfg.pop("_cfg", {})
+    cfg.update(defense=bp_cfg if bp_cfg.get("name") else None,
+               victim_type="omniscient" if victim == "tron" else victim, attacker_farm_share=farm_share or 0.0)
+    cfg_them = dict(cfg_them or {})
+    kb = cfg_them.pop("_kappa_kb", None)
+    cfg.update(cfg_them)
+    if kb is not None:
+        cfg["kappa"] = float(kb) / (cfg["t_0"] - cfg["t_m"])
+    for k in ("victim_H", "victim_uoc"):
+        if k in doi:
+            cfg[k] = doi[k]
+    if "so_lat_rut" in doi:
+        cfg["so_lat_rut"] = doi["so_lat_rut"]
+    if "giu" in doi:
+        t_cuoi = max(int(t) for t, _ in cfg.get("wall_schedule", [[cfg["t_m"], 1.0]]))
+        cfg["t_0"] = t_cuoi + int(doi["giu"])
+        cfg["steps"] = cfg["t_0"] + 72
+    df = run_frame(cfg, seed)
+    m = df.attrs["meta"]
+    sw = df[df.kind == "swap"]
+    r = {"scenario_id": vu["id"], **({} if farm_share is None else {"farm_share": farm_share}),
+         **({} if m_LA is None else {"m_LA": m_LA, "k_thuc": cfg["c_V"] * cfg["L_A"]
+                                     / (cfg["fee"] * cfg["n_farmers"] * cfg["Q"])}),
+         "bp": bp, "victim_type": victim, "seed": seed, "bien_the": bien_the, "fee": cfg["fee"],
+         **{k: m[k] for k in ("L_A", "k", "c_V", "sigma", "Q", "Q_eff", "bg_band", "attacker_inventory",
+                              "subsidy_form")},
+         "LV_chia_LA": LV_chia_LA(df), "do_sap": do_sap(df), "subsidy_pending": m["subsidy_pending"],
+         "dyncap_t_bao_dau": m["dyncap_t_bao_dau"], "dyncap_so_buoc": m["dyncap_so_buoc"],
+         "vol_farmer": sw[sw.role == "farmer"].amount1.clip(lower=0).sum(),
+         "vol_tong": sw.amount1.abs().sum()}
+    r.update(loi_nhuan_dia_chi(df))
+    from metrics.pnl import phat_rut_som
+    r.update(phat_rut_som(df), t_0=cfg.get("t_0"), steps=cfg["steps"], so_lat_rut=cfg.get("so_lat_rut", 1))
+    r.update(phat_victim=phat_nan_nhan(df), von_tuong=m["attacker_von_tuong"], von_gio_tuong=von_gio_tuong(df),
+             t_rut=m["t_rut"], giu_them=m["attacker_giu_them"], n_chinh=m["attacker_n_chinh"],
+             mu_cuoi=m["attacker_mu_cuoi"], kappa_gio=cfg.get("kappa"), **(cot_them or {}))
+    if farm_share is not None:
+        mua = sw[(sw.owner == "attacker:0") & (sw.amount1 > 0)]
+        r.update(vol_farm_att=mua.amount1.sum(),
+                 farm_share_thuc=mua.amount1.sum() / max(mua.amount1.sum() + r["vol_farmer"], 1e-12),
+                 sub_att=r["dc_farm_sub"], chi_phi_farm_att=r["dc_farm_cost"],
+                 sub_att_treo=m["subsidy_pending_attacker"], subsidy_clawed=m["subsidy_clawed"])
+    r.update({k: v for k, v in summarize(df).items() if k not in r})
+    return r
+
+
+def danh_sach_viec(che_do: str, seeds: int, nhanh: bool = False, k_muc: list[float] | None = None) -> list[tuple]:
+    ds = (to_hop_k_nho(k_muc) if che_do == "k_nho" else to_hop_luoi() if che_do == "luoi"
+          else json.loads(FILE_TO_HOP.read_text(encoding="utf-8")))
+    if nhanh:
+        ds, seeds = ds[:2], 1
+    if che_do == "farm":
+        return [(vu, bp, vt, sd, fs, BIEN_PHAP_FARM) for vu in ds for fs in FARM_SHARE for bp in BIEN_PHAP_FARM
+                for vt in LOAI_VICTIM for sd in range(seeds) if not (fs == 0 and bp.startswith("claw"))]
+    if che_do == "k_nho":
+        return [(vu, bp, vt, sd, FARM_SHARE_KNHO, BIEN_PHAP_KNHO) for vu in ds for bp in BIEN_PHAP_KNHO
+                for vt in LOAI_VICTIM for sd in range(seeds)]
+    if che_do == "F":
+        return [(dict(vu, _m_LA=m), bp, vt, sd, None, BIEN_PHAP_F) for vu in ds for m in M_LA for bp in BIEN_PHAP_F
+                for vt in LOAI_VICTIM for sd in range(seeds)]
+    if che_do == "V":
+        return [(vu, bp, "adaptive", sd, None, BIEN_PHAP_V) for vu in ds for bp in BIEN_PHAP_V
+                for sd in range(seeds)]
+    if che_do == "phat":
+        return [(vu, bp, vt, sd, None, BIEN_PHAP_PHAT) for vu in ds for bp in BIEN_PHAP_PHAT
+                for vt in LOAI_VICTIM for sd in range(seeds)]
+    if che_do == "phat_b7":
+        return [(vu, bp, vt, sd, None, BIEN_PHAP_B7, dict(
+                    cfg={"victim_bao_phat": bool(bao), "_kappa_kb": kb, "steps": STEPS_B7,
+                         **({} if TAU_NN is None else {"victim_giu_du_kien": TAU_NN})},
+                    cot={"bao_phat": bao, "kappa": kb}))
+                for vu in ds for bp in BIEN_PHAP_B7 for vt in LOAI_VICTIM for sd in range(seeds)
+                for bao in ((0,) if bp.startswith("khong") else (0, 1))
+                for kb in ((0.0,) if bp.startswith("khong") else KAPPA_B7)]
+    if che_do == "moi_gio":
+        return [(vu, bp, vt, sd, None, BIEN_PHAP_MOI_GIO, dict(cfg={"attacker_moi_gio": True}, cot={}))
+                for vu in ds for bp in BIEN_PHAP_MOI_GIO for vt in LOAI_VICTIM for sd in range(seeds)]
+    if che_do.startswith("luat_"):
+        vt = LUAT[che_do[5:]][0]
+        return [(vu, bp, vt, sd, None, BIEN_PHAP_LUAT) for vu in ds for bp in BIEN_PHAP_LUAT for sd in range(seeds)]
+    if che_do == "luoi":
+        return [(vu, bp, vt, sd, None, BIEN_PHAP_LUOI) for vu in ds for bp in BIEN_PHAP_LUOI
+                for vt in LOAI_VICTIM for sd in range(seeds)]
+    return [(vu, bp, vt, sd, None, BIEN_PHAP) for vu in ds for bp in BIEN_PHAP for vt in LOAI_VICTIM
+            for sd in range(seeds)]
+
+
+def so_luat(luat: str, vao_cu: str = "ket_qua/gd2/tomtat_f001_v5.csv", vao_moi: str | None = None,
+            cot: str = "loi_tang_them") -> "pd.DataFrame":
+    import pandas as pd
+    from metrics.gd2 import _ma_tran_mau, ghep_cap, hieu_cap, them_cot
+    moi = them_cot(pd.read_csv(vao_moi or f"ket_qua/gd2/tomtat_luat_{luat}_f001.csv"))
+    cu = them_cot(pd.read_csv(vao_cu))
+    bang = [(f"moi:{luat}", moi, moi.victim_type.iloc[0])] + [
+        ("cu", cu, v) for v in (["adaptive", "omniscient"] if luat == "tron" else ["adaptive"])]
+    dong = []
+    for nhan, df, vt in bang:
+        g = df[(df.victim_type == vt) & df.bp.isin(BIEN_PHAP_LUAT)]
+        for bp in BIEN_PHAP_LUAT:
+            if bp == "khong":
+                continue
+            P = ghep_cap(g, bp)
+            if P.empty:
+                continue
+            r = hieu_cap(P, cot, False, "trung_vi", _ma_tran_mau(P["scenario_id"].to_numpy(), 2000, 12345))
+            r["pct_trung_vi"] = 100 * (r["tk_bp"] - r["tk_goc"]) / abs(r["tk_goc"]) if r["tk_goc"] else float("nan")
+            dong.append(dict(luat=nhan, victim=vt, bp=bp, **r))
+    return pd.DataFrame(dong)
+
+
+def tom_tat_phat_b7(vao: str = "ket_qua/gd2/tomtat_phat_b7_f001.csv", cu: str = "ket_qua/gd2/tomtat_phat_f001_v5.csv"):
+    import pandas as pd
+    from metrics.gd2 import _ma_tran_mau, ghep_cap, hieu_cap, them_cot
+    d = them_cot(pd.read_csv(vao))
+    d["_h0"] = d["t_0"] - d["t_m"]
+    goc = d[d.bp == "khong"]
+    refs = d[d.bp.str.startswith("khong")]
+    cu_d = them_cot(pd.read_csv(cu)) if cu and Path(cu).exists() else None
+    dong = []
+    for (vt, bp, bao, kb), g in d[d.bp.str.startswith("pen")].groupby(["victim_type", "bp", "bao_phat", "kappa"]):
+        gg = pd.concat([goc[goc.victim_type == vt], g])
+        gg["loi_rong"] = gg["loi_tang_them"] - kb / gg["_h0"] * gg["von_gio_tuong"]
+        P = ghep_cap(gg, bp)
+        rr = refs[refs.victim_type == vt].copy()
+        rr["loi_rong"] = rr["loi_tang_them"] - kb / rr["_h0"] * rr["von_gio_tuong"]
+        tot = rr.sort_values("loi_rong", ascending=False).drop_duplicates(["scenario_id", "seed"]).assign(bp="khong")
+        Pb = ghep_cap(pd.concat([tot, gg[gg.bp == bp]]), bp)
+        mau = _ma_tran_mau(P["scenario_id"].to_numpy(), 2000, 12345)
+        r = dict(victim=vt, bp=bp, bao_phat=int(bao), kappa=kb, n=len(P),
+                 phat_tuong=float(g.phat_attacker.median()), phat_nan_nhan=float(g.phat_victim.median()),
+                 phat_tong=float(g.phat_tong.median()), giu_pct=100 * float((g.giu_them > 0).mean()))
+        for ten, cot, can_sap in (("loi_goc", "loi_tang_them", False), ("loi_rong", "loi_rong", False),
+                                  ("nn_net", "victim_net", True)):
+            h = hieu_cap(P, cot, can_sap, "trung_vi", mau)
+            r.update({f"{ten}_goc": h["tk_goc"], f"{ten}_bp": h["tk_bp"], f"{ten}_hieu": h["hieu"], f"{ten}_lo": h["hieu_lo"],
+                      f"{ten}_hi": h["hieu_hi"], f"{ten}_pct": h["pct"], f"{ten}_n": h["n_cap"]})
+        mb = _ma_tran_mau(Pb["scenario_id"].to_numpy(), 2000, 12345)
+        for ten, cot, can_sap in (("rb_loi_rong", "loi_rong", False), ("rb_nn_net", "victim_net", True)):
+            h = hieu_cap(Pb, cot, can_sap, "trung_vi", mb)
+            r.update({f"{ten}_hieu": h["hieu"], f"{ten}_lo": h["hieu_lo"], f"{ten}_hi": h["hieu_hi"], f"{ten}_pct": h["pct"]})
+        if cu_d is not None:
+            bp_cu = "phat" + bp[3:]
+            Pc = ghep_cap(cu_d[cu_d.victim_type == vt], bp_cu)
+            if not Pc.empty:
+                mc = _ma_tran_mau(Pc["scenario_id"].to_numpy(), 2000, 12345)
+                r["cu_pct_loi"] = hieu_cap(Pc, "loi_tang_them", False, "trung_vi", mc)["pct"]
+                r["cu_hieu_nn_net"] = hieu_cap(Pc, "victim_net", True, "trung_vi", mc)["hieu"]
+        dong.append(r)
+    return pd.DataFrame(dong)
+
+
+def so_moi_gio(vao_moi: str = "ket_qua/gd2/tomtat_moi_gio_f001.csv", vao_cu: str = "ket_qua/gd2/tomtat_f001_v5.csv",
+               cot: str = "loi_tang_them"):
+    import pandas as pd
+    from metrics.gd2 import _ma_tran_mau, ghep_cap, hieu_cap, them_cot
+    moi = them_cot(pd.read_csv(vao_moi))
+    cu = them_cot(pd.read_csv(vao_cu))
+    dong = []
+    for nhan, df in (("moi_gio", moi), ("co_dinh", cu)):
+        for vt in LOAI_VICTIM:
+            g = df[(df.victim_type == vt) & df.bp.isin(BIEN_PHAP_MOI_GIO)]
+            for bp in BIEN_PHAP_MOI_GIO:
+                if bp == "khong":
+                    continue
+                P = ghep_cap(g, bp)
+                if P.empty:
+                    continue
+                r = hieu_cap(P, cot, False, "trung_vi", _ma_tran_mau(P["scenario_id"].to_numpy(), 2000, 12345))
+                r["pct_trung_vi"] = 100 * (r["tk_bp"] - r["tk_goc"]) / abs(r["tk_goc"]) if r["tk_goc"] else float("nan")
+                gb = g[g.bp == bp]
+                dong.append(dict(attacker=nhan, victim=vt, bp=bp, **r,
+                                 t_rut_tv=float(gb.t_rut.median()) if "t_rut" in gb else float("nan"),
+                                 mu_tv=float(gb.mu_cuoi.median()) if "mu_cuoi" in gb else float("nan"),
+                                 n_chinh_tb=float(gb.n_chinh.mean()) if "n_chinh" in gb else float("nan")))
+    return pd.DataFrame(dong)
+
+
+def chay(seeds: int, out: Path, nhanh: bool = False, farm: bool = False, k_nho: bool = False,
+         luoi: bool = False, bien_the: str = "goc", phat: bool = False, F: bool = False, V: bool = False,
+         k_muc: list[float] | None = None, luat: str | None = None, phat_b7: bool = False,
+         moi_gio: bool = False) -> None:
+    warnings.filterwarnings("ignore")
+    che_do = ("farm" if farm else "k_nho" if k_nho else "luoi" if luoi else "phat" if phat else "F" if F
+              else "V" if V else "chinh")
+    if luat:
+        che_do = f"luat_{luat}"
+    if phat_b7:
+        che_do = "phat_b7"
+    if moi_gio:
+        che_do = "moi_gio"
+    khoa = (KHOA_B7 if che_do == "phat_b7"
+            else KHOA if che_do.startswith("luat_") or che_do in ("chinh", "luoi", "phat", "V", "moi_gio")
+            else KHOA_F if che_do == "F" else KHOA_FARM)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    da_co, cot = set(), None
+    if out.exists() and out.stat().st_size > 0:
+        with out.open(encoding="utf-8", newline="") as f:
+            rd = csv.DictReader(f)
+            cot = rd.fieldnames
+            da_co = {tuple(row[k] for k in khoa) for row in rd}
+
+    def ma(vu, bp, vt, sd, fs, *_, ex=None):
+        if che_do == "phat_b7":
+            return (vu["id"], bp, vt, str(int(ex["cot"]["bao_phat"])), str(float(ex["cot"]["kappa"])), str(sd))
+        if "_m_LA" in vu:
+            return (vu["id"], str(vu["_m_LA"]), bp, vt, str(sd))
+        return (vu["id"], bp, vt, str(sd)) if fs is None else (vu["id"], str(fs), bp, vt, str(sd))
+
+    viec = [v for v in danh_sach_viec(che_do, seeds, nhanh, k_muc) if ma(*v[:5], ex=v[6] if len(v) > 6 else None) not in da_co]
+    print(f"[{che_do}] {len(da_co)} lượt đã có, còn {len(viec)} lượt → {out}")
+    t0 = time.time()
+    with out.open("a", encoding="utf-8", newline="") as f:
+        w = None
+        for i, (vu, bp, vt, sd, fs, bang, *ex) in enumerate(viec):
+            r = dong_ket_qua(vu, bp, vt, sd, fs, bang, bien_the, ex[0]["cfg"] if ex else LUAT[luat][1] if luat else None,
+                             ex[0]["cot"] if ex else None)
+            if w is None:
+                cot = cot or list(r)
+                w = csv.DictWriter(f, fieldnames=cot, extrasaction="ignore")
+                if f.tell() == 0:
+                    w.writeheader()
+            w.writerow(r)
+            f.flush()
+            if (i + 1) % 200 == 0 or i == len(viec) - 1:
+                da = time.time() - t0
+                print(f"{i + 1}/{len(viec)} · {da:.0f}s · còn ≈ {da / (i + 1) * (len(viec) - i - 1) / 60:.1f} phút")
+    print(f"Xong → {out}")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--seeds", type=int, default=10)
+    ap.add_argument("--out", default=None)
+    ap.add_argument("--nhanh", action="store_true")
+    nhom = ap.add_mutually_exclusive_group()
+    nhom.add_argument("--farm", action="store_true", help="kẻ tấn công cũng là farmer")
+    nhom.add_argument("--k_nho", action="store_true", help="vùng victim lớn k ∈ {0,10; 0,25; 0,45}")
+    nhom.add_argument("--luoi", action="store_true", help="lưới (σ, Q) 5 × 5 quanh co_so, bp khong + cap50")
+    nhom.add_argument("--phat", action="store_true", help="cải tiến G: phạt rút sớm + hai cách né (BIEN_PHAP_PHAT)")
+    nhom.add_argument("--V", action="store_true", help="W15: độ nhạy cách ước V̂ của nạn nhân thích nghi")
+    nhom.add_argument("--F", action="store_true", help="cải tiến F: L_A × M_LA, giữ c_V, BIEN_PHAP_F")
+    nhom.add_argument("--phat_b7", action="store_true", help="B7: phạt rút sớm + nạn nhân tính phạt + chi phí vốn kappa")
+    nhom.add_argument("--moi_gio", action="store_true", help="B8: kẻ tấn công tối ưu lại mỗi giờ (attacker_moi_gio)")
+    ap.add_argument("--tau_nn", type=float, default=None, help="B7: giờ nạn nhân dự kiến giữ vị thế (mặc định một cửa sổ = 24); dùng kèm --out khác")
+    ap.add_argument("--so_phat_b7", action="store_true", help="B7: in bảng tóm tắt từ tomtat_phat_b7_f001.csv rồi thoát")
+    ap.add_argument("--so_moi_gio", action="store_true", help="B8: in bảng so kẻ tấn công moi_gio với cố định rồi thoát")
+    ap.add_argument("--luat", choices=sorted(LUAT), default=None,
+                    help="B1: luật nạn nhân thích nghi (ewma72 | bo_arb) hoặc quần thể trộn (tron); mặc định phí f001")
+    ap.add_argument("--so_luat", choices=sorted(LUAT), default=None, help="B1: in bảng so luật mới với luật cũ rồi thoát")
+    ap.add_argument("--k_muc", default=None, help="với --k_nho: các mức k cách nhau dấu phẩy (vd 0.01,0.03,0.05: vùng 4 vụ thật có L_V/L_A 2,3–13); ghi tomtat_knho_rat_*.csv")
+    ap.add_argument("--bien_the", default=None, help="biến thể môi trường (scenarios.batch.BIEN_THE); f001 = phí 0,01%%")
+    ap.add_argument("--phien", default="v4", help="hậu tố file; v5 = thêm L_khac, phí và lợi ròng nạn nhân")
+    a = ap.parse_args()
+    if a.so_luat:
+        import pandas as pd
+        pd.set_option("display.width", 250, "display.max_columns", 30)
+        print(so_luat(a.so_luat).round(2)[["luat", "victim", "bp", "n_cap", "tk_goc", "tk_bp", "hieu", "hieu_lo", "hieu_hi",
+                                         "pct", "pct_lo", "pct_hi", "pct_trung_vi"]].to_string(index=False))
+        raise SystemExit
+    if a.so_phat_b7:
+        import pandas as pd
+        pd.set_option("display.width", 300, "display.max_columns", 60)
+        t = tom_tat_phat_b7().round(2)
+        print(t[["victim", "bp", "bao_phat", "kappa", "n", "phat_tuong", "phat_nan_nhan", "giu_pct", "loi_goc_pct",
+                 "loi_rong_hieu", "loi_rong_lo", "loi_rong_hi", "loi_rong_pct", "rb_loi_rong_hieu", "rb_loi_rong_pct",
+                 "nn_net_hieu", "nn_net_lo", "nn_net_hi", "rb_nn_net_hieu", "cu_pct_loi", "cu_hieu_nn_net"]].to_string(index=False))
+        raise SystemExit
+    if a.so_moi_gio:
+        import pandas as pd
+        pd.set_option("display.width", 300, "display.max_columns", 60)
+        print(so_moi_gio().round(2)[["attacker", "victim", "bp", "n_cap", "tk_goc", "tk_bp", "hieu", "hieu_lo", "hieu_hi",
+                                     "pct", "pct_lo", "pct_hi", "pct_trung_vi", "t_rut_tv", "mu_tv", "n_chinh_tb"]]
+              .to_string(index=False))
+        raise SystemExit
+    if a.bien_the is None:
+        a.bien_the = "f001" if (a.luat or a.phat_b7 or a.moi_gio) else "goc"
+    k_muc = [float(x) for x in a.k_muc.split(",")] if a.k_muc else None
+    che = ("farm_" if a.farm else ("knho_rat_" if k_muc else "knho_") if a.k_nho else "luoi_" if a.luoi else "phat_" if a.phat
+           else "F_" if a.F else "V_" if a.V else "")
+    bt = "" if a.bien_the == "goc" else f"{a.bien_the}_"
+    mac_dinh = (f"ket_qua/gd2/tomtat_luat_{a.luat}_{bt[:-1] or 'goc'}.csv" if a.luat
+                else f"ket_qua/gd2/tomtat_phat_b7_{bt[:-1] or 'goc'}.csv" if a.phat_b7
+                else f"ket_qua/gd2/tomtat_moi_gio_{bt[:-1] or 'goc'}.csv" if a.moi_gio
+                else f"ket_qua/gd2/tomtat_{che}{bt}{a.phien}.csv")
+    TAU_NN = a.tau_nn
+    out = a.out or (mac_dinh.replace(".csv", "_nhanh.csv") if a.nhanh else mac_dinh)
+    chay(a.seeds, Path(out), a.nhanh, a.farm, a.k_nho, a.luoi, a.bien_the, a.phat, a.F, a.V, k_muc, a.luat, a.phat_b7, a.moi_gio)

@@ -1,0 +1,149 @@
+from __future__ import annotations
+
+import math
+from collections import deque
+from typing import Any
+
+from agents.base import Market, khoang_quanh_gia, tick_chua_gia
+
+
+def l_v_sao(f: float, V: float, L_A: float, c_V: float) -> float:
+    if L_A <= 0:
+        return 0.0
+    return max(0.0, math.sqrt(f * V * L_A / c_V) - L_A)
+
+
+class VictimToanTri:
+
+    def __init__(self, owner: str, V: float, c_V: float, w: int = 1, t_vao: int = 0,
+                 nguong: float = 0.01, c_von: float | None = None, vi_tri: str = "tren",
+                 he_so_phi: float = 1.0):
+        self.he_so_phi = he_so_phi
+        self.owner = owner
+        self.V, self.c_V, self.w = V, c_V, w
+        self.t_vao, self.nguong = t_vao, nguong
+        self.c_von, self.vi_tri = c_von, vi_tri
+        self.l_von: float | None = None
+        self.tick_lower: int | None = None
+        self.tick_upper: int | None = None
+        self.vi_the: list[int] = []
+
+    def L_hien_tai(self, pool: Any) -> float:
+        return sum(p.liquidity for p in pool.positions(self.owner) if p.id in self.vi_the)
+
+    def uoc_V(self, t: int, pool: Any) -> float | None:
+        return self.V
+
+    def quan_sat(self, t: int, pool: Any) -> None:
+        pass
+
+    def act(self, t: int, pool: Any, market: Market) -> None:
+        self.quan_sat(t, pool)
+        if t < self.t_vao:
+            return
+        V = self.uoc_V(t, pool)
+        if V is None:
+            return
+        if self.tick_lower is None:
+            self.tick_lower, self.tick_upper = khoang_quanh_gia(pool, self.w, self.vi_tri)
+            if self.c_von is not None:
+                from agents.do_rong import von_tren_L
+                self.l_von = 1.0 / von_tren_L(pool.sqrt_price, self.tick_lower, self.tick_upper)
+        tick = tick_chua_gia(pool)
+        if not self.tick_lower <= tick < self.tick_upper:
+            return
+        L_minh = self.L_hien_tai(pool)
+        if self.c_von is None:
+            L_khac = (pool.liquidity if tick == pool.tick else pool.liquidity_at(tick)) - L_minh
+            muc_tieu = l_v_sao(pool.fee * self.he_so_phi, V, L_khac, self.c_V)
+        else:
+            muc_tieu = self.muc_tieu_theo_von(pool, V, tick)
+        if muc_tieu > L_minh * (1 + self.nguong) and muc_tieu - L_minh > 0:
+            pid, _, _ = pool.mint(self.owner, self.tick_lower, self.tick_upper, muc_tieu - L_minh)
+            self.vi_the.append(pid)
+        elif muc_tieu < L_minh * (1 - self.nguong):
+            can_rut = L_minh - muc_tieu
+            for pid in reversed(list(self.vi_the)):
+                if can_rut <= 0:
+                    break
+                L_p = next(p.liquidity for p in pool.positions(self.owner) if p.id == pid)
+                rut = min(L_p, can_rut)
+                pool.burn(pid, None if rut >= L_p else rut)
+                can_rut -= rut
+                if rut >= L_p:
+                    self.vi_the.remove(pid)
+
+
+    def muc_tieu_theo_von(self, pool: Any, V: float, tick: int) -> float:
+        phi = pool.fee_weight or (lambda w: 1.0)
+        W = sum(p.liquidity * phi(p.tick_upper - p.tick_lower) for p in pool.positions()
+                if p.tick_lower <= tick < p.tick_upper and p.id not in self.vi_the)
+        if W <= 0:
+            return 0.0
+        ph = phi(self.tick_upper - self.tick_lower)
+        g = ph * self.l_von
+        return max(0.0, math.sqrt(pool.fee * self.he_so_phi * V * W * g / self.c_von) - W) / ph
+
+
+class VictimThichNghi(VictimToanTri):
+
+    def __init__(self, owner: str, c_V: float, window: int = 24, H: int = 24, w: int = 1, t_vao: int = 0,
+                 nguong: float = 0.10, c_von: float | None = None, vi_tri: str = "tren",
+                 cach_uoc: str = "tat_ca", luat: str = "cua_so24", nua_doi: float = 72.0,
+                 he_so_phi: float = 1.0):
+        super().__init__(owner, V=float("nan"), c_V=c_V, w=w, t_vao=t_vao, nguong=nguong, c_von=c_von,
+                         vi_tri=vi_tri, he_so_phi=he_so_phi)
+        if luat not in ("cua_so24", "ewma72", "bo_arb"):
+            raise ValueError(f"luật ước không hợp lệ: {luat}")
+        if luat == "bo_arb":
+            cach_uoc = "bo_arb"
+        if cach_uoc not in ("tat_ca", "chi_mua", "bo_arb"):
+            raise ValueError(f"cach_uoc không hợp lệ: {cach_uoc}")
+        self.luat = luat
+        self._a_ew = 1.0 - 0.5 ** (1.0 / nua_doi)
+        self._ew, self._ew_n, self._ew_t = 0.0, 0, 0
+        self._cho: dict[int, float] = {}
+        self.window, self.H, self.cach_uoc = window, H, cach_uoc
+        self._doc_den = 0
+        self._phi_buoc: deque[tuple[int, float]] = deque()
+        self.V_uoc: float | None = None
+
+    def quan_sat(self, t: int, pool: Any) -> None:
+        rows = pool.log.rows
+        while self._doc_den < len(rows) and rows[self._doc_den]["t"] < t:
+            r = rows[self._doc_den]
+            self._doc_den += 1
+            if r["kind"] != "swap":
+                continue
+            if self.cach_uoc == "chi_mua" and not (r["amount1"] > 0 and r["amount0"] < 0):
+                continue
+            if self.cach_uoc == "bo_arb" and str(r["owner"]).startswith("arb"):
+                continue
+            phi = r["fee1"] + r["fee0"] * r["sqrt_price_after"] ** 2
+            if self.luat == "ewma72":
+                self._cho[r["t"]] = self._cho.get(r["t"], 0.0) + phi
+                continue
+            if self._phi_buoc and self._phi_buoc[-1][0] == r["t"]:
+                self._phi_buoc[-1] = (r["t"], self._phi_buoc[-1][1] + phi)
+            else:
+                self._phi_buoc.append((r["t"], phi))
+        if self.luat == "ewma72":
+            for b in range(self._ew_t, t):
+                self._ew = self._a_ew * self._cho.pop(b, 0.0) + (1.0 - self._a_ew) * self._ew
+                self._ew_n += 1
+            self._ew_t = max(self._ew_t, t)
+            return
+        while self._phi_buoc and self._phi_buoc[0][0] < t - self.H:
+            self._phi_buoc.popleft()
+
+    def uoc_V(self, t: int, pool: Any) -> float | None:
+        if t < self.H or pool.fee <= 0:
+            return None
+        if self.luat == "ewma72":
+            if self._ew_n == 0:
+                return None
+            self.V_uoc = self._ew / (1.0 - (1.0 - self._a_ew) ** self._ew_n) / pool.fee * self.window
+            return self.V_uoc
+        tong = sum(phi for _, phi in self._phi_buoc)
+        self.V_uoc = tong / pool.fee * self.window / self.H
+        return self.V_uoc
