@@ -55,7 +55,3 @@ A single scenario: `python -m scenarios.run` with a config from `scenarios/confi
 ## Real-data scripts
 
 The real-data checks (wall detector on the 29 recorded incidents, engine replay of real swaps) need two tables from the online appendix of Lu et al. (USENIX Security 2026, doi:10.5281/zenodo.20422858). Download `manual-validation-events-table.md` and `non-incentivized-pool-aliases.md` into `du_lieu_bai_goc/`. Downloading BSC logs needs an archive RPC endpoint; put its key in the environment variable `BSC_RPC_KEY`. Raw event logs and downloaded chain logs (several GB) are not included; the scripts regenerate them.
-
-## License
-
-TODO: choose a license before making the repository public.
