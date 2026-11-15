@@ -12,8 +12,8 @@ agents/          farmers, victims (omniscient / adaptive), attacker, arbitrageur
 defenses/        reward cap, delayed rewards and clawback, risk warning, dynamic cap, early-withdrawal penalty
 scenarios/       scenario runner, experiment sweeps, configs/ (co_so.json = base scenario, rq1_tohop.json = L27 design)
 metrics/         phases, the four metrics (victim loss, attacker profit, reward cost, pool liquidity), validation, wall detector
-plots/           figure scripts
 tests/           pytest suite
+du_lieu_bai_goc/ incident and control-pool tables from the original study's artifact
 ket_qua/         summary CSV tables behind the tables and figures of the paper
 INTERFACE.md     contract between engine, agents and metrics (event-log schema, config keys)
 SETTINGS.md      all simulator settings used in the paper
@@ -48,10 +48,9 @@ Every sweep writes results incrementally into `ket_qua/`, skips runs that alread
 | Incident-calibrated scenarios (10 seeds) | `python -m scenarios.quet_vu_that --min --seeds 10` (`--chia i/n` to split, `--gop` to merge), then `python -m metrics.tom_tat_vu_that --vao ket_qua/that/kich_ban_vu_min.csv` |
 | Out-of-sample checks and loss scale | `python -m metrics.ngoai_mau_rq1`, `python -m metrics.quy_mo_vu --vao ket_qua/that/kich_ban_vu_min.csv` |
 | RQ3 width-weighted fee sharing (12 scenarios) | `python -m scenarios.quet_gd3 --seeds 10` (`--w_A` for the wider wall, `--bien_the f001` for the 0.01% fee); tables: `python -m metrics.chay_gd3` |
-| Figures | `python -m plots.ve_rq3_wA --ra hinh/rq3_wA.pdf` |
 
 A single scenario: `python -m scenarios.run` with a config from `scenarios/configs/`.
 
 ## Real-data scripts
 
-The real-data checks (wall detector on the 29 recorded incidents, engine replay of real swaps) need two tables from the online appendix of Lu et al. (USENIX Security 2026, doi:10.5281/zenodo.20422858). Download `manual-validation-events-table.md` and `non-incentivized-pool-aliases.md` into `du_lieu_bai_goc/`. Downloading BSC logs needs an archive RPC endpoint; put its key in the environment variable `BSC_RPC_KEY`. Raw event logs and downloaded chain logs (several GB) are not included; the scripts regenerate them.
+The real-data checks (wall detector on the 29 recorded incidents, engine replay of real swaps) use two tables from the online appendix of Lu et al. (USENIX Security 2026, doi:10.5281/zenodo.20422858), copied into `du_lieu_bai_goc/`. Downloading BSC logs needs an archive RPC endpoint; put its key in the environment variable `BSC_RPC_KEY`. Raw event logs and downloaded chain logs (several GB) are not included; the scripts regenerate them.

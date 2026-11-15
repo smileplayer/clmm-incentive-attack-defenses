@@ -100,18 +100,6 @@ def test_q_sao_khop_lemma4():
     assert set(t["tieu_chi"]) == {"V", "A", "gop", "r_V", "con_o_muc_thap_nhat"}
 
 
-def test_ve_gd2(tmp_path):
-    from plots.hinh_gd2 import luoi_nhiet, ve_danh_doi, ve_danh_doi_farm, ve_nhiet, ve_q_sao
-    d = _bang(bps=tuple(MUC), victim=("omniscient", "adaptive"))
-    dai = bang_danh_doi(d, ("victim_type",), B=20)
-    ve_danh_doi(dai, tmp_path / "a.png")
-    ve_danh_doi_farm(dai.assign(farm_share=0.3), tmp_path / "b.png")
-    gt, so = luoi_nhiet(them_cot(d), "victim_loss_full", "omniscient")
-    assert gt.shape == (1, 4) and so.to_numpy().sum() == 12
-    ve_nhiet(them_cot(d), tmp_path / "c.png")
-    ve_q_sao(q_sao_vu(d), tmp_path / "d.png")
-    for f in "abcd":
-        assert (tmp_path / f"{f}.png").stat().st_size > 1000
 
 
 def _bang_v3(**kw):
@@ -176,17 +164,6 @@ def test_ba_vung():
     assert bool(b.loc[(0.01, 48000), "vp_GD2"]) and bool(b.loc[(0.01, 48000), "ngoai_gia_dinh"])
 
 
-def test_ve_v3(tmp_path):
-    from metrics.gd2 import ba_vung
-    from plots.hinh_gd2 import ve_ba_vung, ve_pareto
-    d = _bang_v3(bps=tuple(MUC), victim=("omniscient", "adaptive"))
-    dai = bang_danh_doi(d, B=20)
-    ve_pareto({"a": dai, "b": dai}, tmp_path / "p.png")
-    lu = d.assign(sigma=0.01, meta_fee=0.0025)
-    lu = pd.concat([lu, lu.assign(sigma=0.0025, vol_farmer=1.0)])
-    lu = lu[lu["bp"].isin(["khong", "cap50"])]
-    ve_ba_vung(ba_vung(lu), tmp_path / "b.png")
-    assert (tmp_path / "p.png").stat().st_size > 1000 and (tmp_path / "b.png").stat().st_size > 1000
 
 
 def test_kiem_don_dieu():

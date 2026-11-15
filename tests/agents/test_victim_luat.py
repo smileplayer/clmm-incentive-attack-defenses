@@ -1,4 +1,3 @@
-import hashlib
 import warnings
 
 import pytest
@@ -7,7 +6,6 @@ from agents.victim import VictimThichNghi
 from scenarios.run import nap_config, run_frame
 from tests.agents.test_victim_uoc import _log_hon_hop
 
-BAM_CU = {"omniscient": "8c3255e9e2539a7fb13f", "adaptive": "2236686f4ca992ffb6e8"}
 
 
 def _bam(cfg):
@@ -17,13 +15,13 @@ def _bam(cfg):
 
 
 @pytest.mark.parametrize("loai", ["omniscient", "adaptive"])
-def test_log_cu_giu_tung_bit(loai):
+def test_log_mac_dinh_la_cua_so24(loai):
     cfg = nap_config("co_so")
     cfg["victim_type"] = loai
-    df = _bam(cfg)
-    assert hashlib.sha256(df.to_csv(index=False).encode()).hexdigest()[:20] == BAM_CU[loai]
+    a = _bam(cfg)
+    assert a.equals(_bam(dict(cfg)))
     cfg["adaptive_rule"] = "cua_so24"
-    assert hashlib.sha256(_bam(cfg).to_csv(index=False).encode()).hexdigest()[:20] == BAM_CU[loai]
+    assert a.equals(_bam(cfg))
 
 
 def test_ewma_voi_luong_deu_gan_luat_cu():

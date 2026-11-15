@@ -95,29 +95,13 @@ def test_phases_doc_wall_range():
     assert (ph["wall_tick_lower"], ph["wall_tick_upper"]) == (10, 14) and ph["t_0"] == 5 and ph["t_b"] == 5
 
 
-def test_ve_gd3(tmp_path):
-    from plots.hinh_gd3 import ve_ban_do_vung, ve_lp, ve_theo_alpha
-    gon = bang_gon_gd3(bang_gd3(chuan_bi(_bang()), B=20))
-    gon = pd.concat([gon, gon.assign(w0=10), gon.assign(w0=200)])
-    dc = pd.DataFrame(dict(u=[0.1, 0.5, 1.2], k=[0.1, 0.8, 0.8], ty_le_mo_phong=[0.5, 2.0, 0.0]))
-    ve_ban_do_vung(dc, gon, tmp_path / "a.png")
-    ve_theo_alpha(gon, tmp_path / "b.png")
-    ve_lp(gon, tmp_path / "c.png")
-    for f in "abc":
-        assert (tmp_path / f"{f}.png").stat().st_size > 1000
 
 
-def test_so_sanh_wA_va_hinh(tmp_path):
+def test_so_sanh_wA():
     from metrics.gd3 import so_sanh_wA
-    from plots.hinh_gd3 import ve_so_sanh_wA, ve_theo_wA
     gon = bang_gon_gd3(bang_gd3(chuan_bi(_bang()), B=20))
     opt = gon.assign(w_A_toi_uu=1, ty_le_von_giai_tich_wA=[ty_le_von_wA_giai_tich(k) for k in gon["k"]])
     ss = so_sanh_wA(gon, opt)
     assert len(ss) == len(gon)
     r = ss[(ss["k"] == 0.8)].iloc[0]
     assert r["sai_so_tuong_doi_wA"] == pytest.approx(r["ty_le_von_toi_uu"] / ty_le_von_wA_giai_tich(0.8) - 1)
-    ve_so_sanh_wA(ss, tmp_path / "a.png")
-    tv = _bang().assign(w_A=1).groupby(["scenario_id", "k", "victim_type", "alpha", "w0", "w_A"])[
-        ["von_victim", "dc_excess"]].median().reset_index()
-    ve_theo_wA(tv, opt, tmp_path / "b.png", vu=("A", "B"), alpha=2.0)
-    assert (tmp_path / "a.png").stat().st_size > 1000 and (tmp_path / "b.png").stat().st_size > 1000
