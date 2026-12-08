@@ -4,7 +4,8 @@ Tại mỗi Mint, cho mỗi tick lệnh mint phủ, tính sau mint:
 - r = thanh khoản các lot trẻ hơn H (mọi độ rộng, mọi địa chỉ) / thanh khoản các lot già hơn;
 - q = thanh khoản tick / median trên N tick quanh nó của thanh khoản cũ hơn H_D (bể trẻ hơn H_D: thanh khoản mint trong
   24 h đầu của bể);
-- ι = token0 của cụm tài trợ / X(d), X(d) theo Lemma 7 (lượng token0 cần để đẩy giá xuống d).
+- ι = token0 của cụm tài trợ / X(d), X(d) theo Lemma 7 (lượng token0 cần để đẩy giá xuống d), không tính thanh khoản
+  của chính cụm (cụm rút được trước khi xả).
 Báo động nếu r ≥ m, hoặc q ≥ D, hoặc (r ≥ 1 và ι ≥ 1); trong 24 h đầu của bể chỉ có nhánh tồn kho.
 Engine không có lệnh tăng thanh khoản nên mỗi vị thế là một lot, tuổi tính từ t_mint.
 """
@@ -74,16 +75,34 @@ class PLD:
         return math.inf if L > 0 else 0.0
 
 
-    def X(self, pool: Any) -> float:
+    def X(self, pool: Any, bo_chu: set[str] | None = None) -> float:
+        """Lemma 7: token0 cần để đẩy giá xuống d. `bo_chu`: bỏ thanh khoản của cụm này (cụm rút được trước khi xả, nên
+        chỉ thanh khoản của người khác làm X tăng), tính theo từng đoạn giữa hai tick khởi tạo như engine."""
+        from engine import sqrt_price_at_tick
         z_cuoi = pool.sqrt_price * math.sqrt(1.0 - self.d)
-        return pool.quote_swap(zero_for_one=True, sqrt_price_limit=z_cuoi).amount_in
+        cum = [(st.pos.tick_lower, st.pos.tick_upper, st.pos.liquidity) for st in self._lot(pool)
+               if bo_chu and st.pos.owner in bo_chu]
+        if not cum:
+            return pool.quote_swap(zero_for_one=True, sqrt_price_limit=z_cuoi).amount_in
+        z, tick, L, tong = pool.sqrt_price, pool.tick, pool.liquidity, 0.0
+        while z > z_cuoi:
+            nxt = pool._next_initialized(True, tick)
+            z_bien = z_cuoi if nxt is None else max(sqrt_price_at_tick(nxt), z_cuoi)
+            L_i = L - sum(l for lo, hi, l in cum if lo <= tick < hi)
+            if L_i > 0:
+                tong += L_i * (1.0 / z_bien - 1.0 / z)
+            if nxt is None or z_bien > sqrt_price_at_tick(nxt):
+                break
+            z, tick = z_bien, nxt - 1
+            L -= pool._ticks[nxt].liquidity_net
+        return tong / (1.0 - pool.fee)
 
     @staticmethod
     def token0_cum(pool: Any, cum: set[str], so_du0: float) -> float:
         return so_du0 + sum(pool.position_amounts(st.pos.id)[0] for st in PLD._lot(pool) if st.pos.owner in cum)
 
-    def iota(self, pool: Any, token0: float) -> float:
-        X = self.X(pool)
+    def iota(self, pool: Any, token0: float, bo_chu: set[str] | None = None) -> float:
+        X = self.X(pool, bo_chu)
         return token0 / X if X > 0 else math.inf
 
 
@@ -93,8 +112,10 @@ class PLD:
             return ton_kho
         return r >= self.m or q >= self.D or ton_kho
 
-    def danh_gia_mint(self, pool: Any, tick_lower: int, tick_upper: int, token0: float) -> list[int]:
-        """Gọi ngay sau mint; trả các tick bị gắn cờ trong [tick_lower, tick_upper)."""
+    def danh_gia_mint(self, pool: Any, tick_lower: int, tick_upper: int, token0: float,
+                      cum: set[str] | None = None) -> list[int]:
+        """Gọi ngay sau mint; trả các tick bị gắn cờ trong [tick_lower, tick_upper). `cum`: cụm tài trợ của minter, thanh
+        khoản của cụm không tính vào X(d)."""
         tuoi = self.tuoi_be(pool)
-        io = self.iota(pool, token0) if token0 > 0 else 0.0
+        io = self.iota(pool, token0, cum) if token0 > 0 else 0.0
         return [j for j in range(tick_lower, tick_upper) if self.bao_dong(self.r(pool, j), self.q(pool, j), io, tuoi)]

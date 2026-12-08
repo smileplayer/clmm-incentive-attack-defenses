@@ -129,6 +129,44 @@ def test_bac_thang_4_tuan_rua_khong_dem_bi_q_bat_co_dem_thi_khong():
     assert log.meta["attacker_von_dem"] > 0
 
 
+def _tuong_va_dem(df):
+    m = df[(df.kind == "mint") & (df.owner == "attacker:0")]
+    rong = m.tick_upper - m.tick_lower
+    return m[rong == 1], m[rong > 50]
+
+
+@pytest.mark.parametrize("tuan", [5, 6])
+def test_bac_thang_dai_co_dem_van_la_bac_thang_va_khong_bao_dong(tuan):
+    c = cau_hinh_ne(goc(), "bac_thang", tuan=tuan, rua=True, dem=True)
+    bao, log = _r_tai_moi_mint(dict(c, defense=BIEN_PHAP_TDSC["pwrd"]))
+    tuong, dem = _tuong_va_dem(log.to_frame())
+    assert len(tuong) >= tuan - 1
+    assert tuong.liquidity.max() < 0.9 * goc()["L_A"]
+    assert len(dem) >= 1
+    assert bao == []
+
+
+def test_dem_gia_du_H_D_o_moi_lan_mint_vuot_D():
+    c = cau_hinh_ne(goc(), "bac_thang", tuan=5, rua=True, dem=True)
+    log = run(dict(c, defense=BIEN_PHAP_TDSC["pwrd"]), seed=0)
+    tuong, dem = _tuong_va_dem(log.to_frame())
+    L_nen = log.meta.get("attacker_L_nen_tuong")
+    assert L_nen and L_nen > 0
+    t_dem_cuoi = int(dem.t.max())
+    cong = L_nen + tuong.liquidity.cumsum()
+    for t, L in zip(tuong.t, cong):
+        if L >= 0.9 * 100.0 * L_nen:
+            assert t - t_dem_cuoi >= 720
+
+
+def test_dem_nam_duoi_gia_cong_tick_tuong():
+    c = cau_hinh_ne(goc(), "bac_thang", tuan=4, rua=True, dem=True)
+    log = run(dict(c, defense=BIEN_PHAP_TDSC["pwrd"]), seed=0)
+    tuong, dem = _tuong_va_dem(log.to_frame())
+    lo = int(tuong.tick_lower.iloc[0])
+    assert set(dem.tick_lower) == {lo - 100} and set(dem.tick_upper) == {lo + 1}
+
+
 def test_dong_ket_qua_nhan_ne_cho_luoi_e3():
     from scenarios.quet_gd2 import danh_sach_viec, dong_ket_qua
     vu, bp, vt, sd, fs, bang, ex = next(v for v in danh_sach_viec("tdsc", seeds=1, nhanh=True)

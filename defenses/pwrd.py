@@ -35,7 +35,7 @@ class PWRD:
 
     def sau_mint(self, pool: Any, pid: int, owner: str, tick_lower: int, tick_upper: int) -> None:
         token0 = self.pld.token0_cum(pool, {owner}, self.ton_kho(owner))
-        for j in self.pld.danh_gia_mint(pool, tick_lower, tick_upper, token0):
+        for j in self.pld.danh_gia_mint(pool, tick_lower, tick_upper, token0, cum={owner}):
             self.co.setdefault(j, {})[pid] = pool.t
             self.bao_dong.append((pool.t, j, owner, pid))
 

@@ -7,9 +7,11 @@
 - "nhieu" (n): n tường một tick kề nhau, mỗi tick cùng thanh khoản;
 - "bui" (n): n lot bụi trong tick tường một giờ trước tường (lấp ring của hook);
 - "bac_thang" (tuan, rua, dem): staircase một tick trong `tuan` tuần, mỗi lần mint giữ thanh khoản trẻ (< H) của tick
-  dưới le·m lần thanh khoản già; `rua`: tồn kho ở địa chỉ không liên kết; `dem`: vị thế 100 tick quanh tick mục tiêu,
-  mint H_D giờ trước lần mint cuối của tường, cỡ mỗi tick = 1,1·(L_cuối/D − d) (cận Prop. visible (c) + 10% với nền
-  đều: tổng = 1,1·min_pad).
+  dưới le·m lần thanh khoản già; `rua`: tồn kho ở địa chỉ không liên kết; `dem`: đệm trên 101 tick [tick − 100, tick]
+  (100 tick dưới giá cộng tick tường, nên gần như không giữ token0), cỡ mỗi tick = 1,1·(L_cuối/D − d)/(1 − 1/D)
+  (cận Prop. visible (c) + 10%, tính cả phần đệm trên chính tick tường). Đệm phải già ≥ H_D ở MỌI lần mint tường
+  làm tick vượt LE_Q·D lần nền (không chỉ lần cuối), nên xong H_D giờ trước lần mint đầu tiên như vậy; đệm lớn hơn
+  le·m lần nền thì cũng dựng dần như staircase để chính nó không bật nhánh r.
 Chi phí giữ: κ_h·vốn·giờ cho mỗi lot tường mint trước t_m (mốc nạn nhân vào) và cho đệm, bụi suốt thời gian giữ
 (meta `attacker_chi_phi_ne`); tấn công thường có chi phí này bằng 0.
 """
@@ -25,7 +27,9 @@ from agents.base import khoang_quanh_gia, tick_chua_gia
 KAPPA_H = 1e-4
 M_PLD, H_PLD, HD_PLD, D_PLD = 3.0, 168, 720, 100.0
 LE_BAC_THANG = 0.98
-NUA_DEM = 50
+SO_TICK_DEM = 100
+LE_Q = 0.9
+TUAN_DEM_MAX = 52
 HE_SO_DEM = 1.1
 TY_BUI = 1e-9
 
@@ -47,6 +51,28 @@ def ke_hoach_bac_thang(L_cu: float, L_dich: float, m: float = M_PLD, H: int = H_
             kh.append((t, them))
         t += buoc
     return kh
+
+
+def L_dem_moi_tick(L_cuoi: float, d: list[float] | float) -> float:
+    """Cỡ đệm mỗi tick để median già trên tick vượt (L_cuối + đệm)/D, cộng 10%."""
+    d_min = min(d) if isinstance(d, list) else float(d)
+    return HE_SO_DEM * max(0.0, L_cuoi / D_PLD - d_min) / (1.0 - 1.0 / D_PLD)
+
+
+def lich_dem(L_nen: float, kh: list[tuple[int, float]], buoc: int = 24) -> dict | None:
+    """Đệm cho staircase `kh` trên nền đều L_nen: o_can = lần mint tường đầu tiên làm tick vượt LE_Q·D·L_nen (từ đó
+    đệm phải già ≥ H_D); đệm dựng dần (giữ r < m) mất `dai` giờ. None nếu không lần mint nào cần đệm."""
+    cong, o_can = L_nen, None
+    for o, a in kh:
+        cong += a
+        if cong >= LE_Q * D_PLD * L_nen:
+            o_can = o
+            break
+    if o_can is None:
+        return None
+    L_dem = L_dem_moi_tick(L_nen + sum(a for _, a in kh), L_nen)
+    kh_dem = ke_hoach_bac_thang(L_nen, L_dem, buoc=buoc, so_gio=TUAN_DEM_MAX * 168)
+    return {"o_can": o_can, "L_dem": L_dem, "dai": kh_dem[-1][0] if kh_dem else 0}
 
 
 def _L_tick_dau(cfg: dict) -> float:
@@ -87,13 +113,17 @@ def cau_hinh_ne(cfg: dict, kieu: str, **tham: Any) -> dict:
     elif kieu == "bac_thang":
         tuan, buoc = int(tham["tuan"]), int(tham.get("buoc", 24))
         so_gio = tuan * 168
-        kh = ke_hoach_bac_thang(_L_tick_dau(c), c["L_A"], buoc=buoc, so_gio=so_gio)
+        L_nen = _L_tick_dau(c)
+        kh = ke_hoach_bac_thang(L_nen, c["L_A"], buoc=buoc, so_gio=so_gio)
         t_dau = lich[0][0]
-        ne["bac_thang"] = {"t_dau": t_dau, "so_gio": so_gio, "buoc": buoc}
-        if tham.get("dem"):
-            t_dau = max(t_dau, HD_PLD + 1 - kh[-1][0])
-            ne["bac_thang"]["t_dau"] = t_dau
-            ne["dem"] = {"t": t_dau + kh[-1][0] - HD_PLD}
+        bt = {"t_dau": t_dau, "so_gio": so_gio, "buoc": buoc}
+        dk = lich_dem(L_nen, kh, buoc) if tham.get("dem") else None
+        if dk:
+            bat_dau = dk["o_can"] - HD_PLD - dk["dai"]
+            t_dau = max(t_dau, 1 - bat_dau)
+            bt["t_dau"] = t_dau
+            ne["dem"] = {"t": t_dau + bat_dau, "t_xong": t_dau + dk["o_can"] - HD_PLD}
+        ne["bac_thang"] = bt
         S = t_dau + so_gio - c["t_m"]
         _doi_moc(c, S)
         c["wall_schedule"] = [[t_dau, 1.0]]
@@ -116,6 +146,8 @@ class AttackerNe(Attacker):
         self._von_pid: dict[int, float] = {}
         self._t_pid: dict[int, int] = {}
         self.von_dem = 0.0
+        self.L_nen_tuong: float | None = None
+        self._lich_dem: list[tuple[int, float]] = []
 
     def _dat_khoang(self, pool: Any) -> None:
         super()._dat_khoang(pool)
@@ -154,8 +186,11 @@ class AttackerNe(Attacker):
                 for _ in range(bui["n"]):
                     self._mint_phu(t, pool, self.tick_lower, self.tick_upper, TY_BUI * self.L_A)
             bt, dem = self.ne.get("bac_thang"), self.ne.get("dem")
-            if bt and t == (dem["t"] if dem else bt["t_dau"]):
+            if bt and t == (min(dem["t"], bt["t_dau"]) if dem else bt["t_dau"]):
                 self._lap_bac_thang(t, pool, bt, dem)
+            for td, a in self._lich_dem:
+                if td == t and a > 0:
+                    self.von_dem += self._mint_phu(t, pool, self.tick_lower - SO_TICK_DEM, self.tick_lower + 1, a)
         super().act(t, pool, market)
 
     def _L_khac(self, pool: Any, tick: int) -> float:
@@ -163,20 +198,21 @@ class AttackerNe(Attacker):
                    if st.pos.liquidity > 0 and st.pos.tick_lower <= tick < st.pos.tick_upper)
 
     def _lap_bac_thang(self, t: int, pool: Any, bt: dict, dem: dict | None) -> None:
-        """Lập kế hoạch staircase theo thanh khoản cũ thật của tick tường; nếu có đệm thì mint đệm ngay (H_D giờ trước
-        lần mint cuối): mỗi tick đệm = 1,1·max(0, L_cuối/D − d_j) trên 100 tick khác tick tường."""
+        """Lập staircase theo thanh khoản thật của tick tường; nếu có đệm thì lập luôn lịch đệm trên [tick − 100, tick]
+        trong cửa sổ [dem.t, dem.t_xong] (dựng dần, giữ r < m trên tick đệm nông nhất)."""
         if self.tick_lower is None:
             self._dat_khoang(pool)
         tick = self.tick_lower
         L_cu = self._L_khac(pool, tick)
+        self.L_nen_tuong = L_cu
         kh = ke_hoach_bac_thang(L_cu, self.L_A, buoc=bt["buoc"], so_gio=bt["so_gio"])
         self.lich = [(bt["t_dau"] + o, a / self.L_A) for o, a in kh]
         if dem:
-            L_cuoi = L_cu + sum(a for _, a in kh)
-            khe = [L_cuoi / D_PLD - self._L_khac(pool, j) for j in range(tick - NUA_DEM, tick + NUA_DEM + 1) if j != tick]
-            L_dem = HE_SO_DEM * max(0.0, max(khe))
+            d = [self._L_khac(pool, j) for j in range(tick - SO_TICK_DEM, tick + 1)]
+            L_dem = L_dem_moi_tick(L_cu + sum(a for _, a in kh), d)
             if L_dem > 0:
-                self.von_dem += self._mint_phu(t, pool, tick - NUA_DEM, tick + NUA_DEM + 1, L_dem)
+                kh_dem = ke_hoach_bac_thang(min(d), L_dem, buoc=bt["buoc"], so_gio=dem["t_xong"] - dem["t"] + 1)
+                self._lich_dem = [(dem["t"] + o, a) for o, a in kh_dem]
 
     def chi_phi_ne(self) -> float:
         """κ_h·vốn·giờ: lot tường mint trước t_m giữ tới t_m; đệm, bụi giữ tới lúc rút (hoặc t_m nếu chưa rút)."""

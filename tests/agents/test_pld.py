@@ -150,6 +150,50 @@ def test_X_nhieu_khoang_khop_piecewise_va_engine():
     assert pool.sqrt_price == pytest.approx(z_end, rel=1e-9)
 
 
+def test_X_bo_thanh_khoan_cua_cum_khop_be_da_rut():
+    import copy
+    pool = be_cu()
+    pool.mint("lp:0", -1500, -200, 4 * L_BG)
+    pool.mint("attacker:0", -1, 1, 50 * L_BG)
+    pool.mint("attacker:0", -800, -600, 3 * L_BG)
+    pld = PLD()
+    rut = copy.deepcopy(pool)
+    for st in list(rut._positions.values()):
+        if st.pos.owner == "attacker:0":
+            rut.burn(st.pos.id)
+    assert pld.X(pool, bo_chu={"attacker:0"}) == pytest.approx(pld.X(rut), rel=1e-9)
+    assert pld.X(pool, bo_chu={"attacker:0"}) < pld.X(pool)
+    assert pld.X(pool, bo_chu={"ai:khac"}) == pytest.approx(pld.X(pool), rel=1e-12)
+
+
+def _ton_kho_giua(pld, pool):
+    X_co, X_bo = pld.X(pool), pld.X(pool, bo_chu={"attacker:0"})
+    tk = 0.5 * (X_co + X_bo)
+    assert X_bo < tk < X_co
+    return tk
+
+
+def test_danh_gia_mint_tinh_iota_khong_gom_thanh_khoan_cua_cum():
+    pld = PLD()
+    pool = be_cu()
+    pool.mint("attacker:0", 0, 1, 2 * L_BG)
+    tk = _ton_kho_giua(pld, pool)
+    assert pld.iota(pool, tk, bo_chu={"attacker:0"}) > 1.0 > pld.iota(pool, tk)
+    assert pld.danh_gia_mint(pool, 0, 1, tk, cum={"attacker:0"}) == [0]
+
+
+def test_pwrd_sau_mint_bo_thanh_khoan_cua_chinh_minter():
+    from defenses.pwrd import PWRD
+    pld = PLD()
+    pool = be_cu()
+    pid, _, _ = pool.mint("attacker:0", 0, 1, 2 * L_BG)
+    tk = _ton_kho_giua(pld, pool)
+    a0 = pool.position_amounts(pid)[0]
+    d = PWRD(pld, ton_kho=lambda o: tk - a0 if o == "attacker:0" else 0.0)
+    d.sau_mint(pool, pid, "attacker:0", 0, 1)
+    assert [j for _, j, *_ in d.bao_dong] == [0]
+
+
 def test_token0_cum_gom_so_du_va_vi_the():
     pool = be_cu()
     pid, _, _ = pool.mint("attacker:0", 5, 6, 3 * L_BG)

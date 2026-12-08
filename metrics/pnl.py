@@ -98,8 +98,15 @@ def phat_rut_som(df: pd.DataFrame) -> dict:
     return dict(phat_tong=float(v.sum()), phat_attacker=float(v[att].sum()), phat_mat=float(v[mat].sum()))
 
 
+def w_max_tu_meta(df: pd.DataFrame) -> int:
+    """Độ rộng nạn nhân dùng để nhận diện: w_victim_chon của lượt (nạn nhân tự chọn dải rộng dưới phí theo độ rộng),
+    mặc định 1 tick như bài gốc."""
+    wv = (df.attrs.get("meta") or {}).get("w_victim_chon")
+    return int(wv) if isinstance(wv, (int, float)) and wv == wv and wv >= 1 else 1
+
+
 def victim_loss(df: pd.DataFrame, ph: dict, end: str = "t_b", victims: set[str] | None = None,
-                w_max: int = 1, khong_sap: str = "loi") -> pd.DataFrame:
+                w_max: int | None = None, khong_sap: str = "loi") -> pd.DataFrame:
     co_tb = ph.get(end if end == "t_b" else "t_oot") is not None and ph.get("t_b") is not None
     if not co_tb and khong_sap == "nan":
         cot = ["x_dep", "y_dep", "x_back", "y_back", "p_alpha", "E_nonalpha", "E_full", "loss_nonalpha",
@@ -110,6 +117,7 @@ def victim_loss(df: pd.DataFrame, ph: dict, end: str = "t_b", victims: set[str] 
     thay = df if (not co_tb and khong_sap == "moc_thay_the") else None
     te = _t_end(ph, end, thay)
     if victims is None:
+        w_max = w_max_tu_meta(df) if w_max is None else w_max
         victims = identify_roles(df, ph, end, w_max=w_max, khong_sap="moc_thay_the" if thay is not None else "loi")["victims"]
     P = vwap(df)
     t_b = _t_end(ph, "t_b", thay)
@@ -222,8 +230,7 @@ def attacker_profit(df: pd.DataFrame, ph: dict, end: str = "t_b", attackers: set
     te = _t_end(ph, end)
     if attackers is None or victims is None:
         if w_max is None:
-            wv = (df.attrs.get("meta") or {}).get("w_victim_chon")
-            w_max = int(wv) if isinstance(wv, (int, float)) and wv == wv and wv >= 1 else 1
+            w_max = w_max_tu_meta(df)
         vai = identify_roles(df, ph, end, w_max=w_max)
         attackers = vai["attackers"] if attackers is None else attackers
         victims = vai["victims"] if victims is None else victims

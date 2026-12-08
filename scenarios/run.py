@@ -432,6 +432,7 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
                          attacker_n_chinh=att.n_chinh, attacker_mu_cuoi=att.mu_cuoi,
                          attacker_chi_phi_ne=att.chi_phi_ne() if ne else 0.0,
                          attacker_von_dem=att.von_dem if ne else 0.0,
+                         attacker_L_nen_tuong=getattr(att, "L_nen_tuong", None) if ne else None,
                          pwr_ghi=None if pwr is None else {a.owner: list(a.lich_su_ghi) for a in san_tro_cap},
                          pld_bao_dong=None if pwrd is None else list(pwrd.bao_dong),
                          pwr_giu_lai=None if (pwr is None and not cfg.get("pwr_bong")) else {
