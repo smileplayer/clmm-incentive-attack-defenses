@@ -207,15 +207,12 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
         raise ValueError("buoc_con phải ≥ 1")
     v_buoc = Q_eff / W / n_con
     pwr = PWR.tu_defense(defense)
-    # PWR+D: PLD đánh giá mọi mint sau khi dựng nền; cụm tài trợ = chính minter, số dư token0 của kẻ tấn công = tồn kho
-    # ton_kho_rua: tồn kho nằm ở địa chỉ không có liên kết tài trợ với người mint, nên cụm của PLD không thấy nó
     rua = bool(cfg.get("ton_kho_rua"))
     pwrd = PWRD.tu_defense(defense, ton_kho=lambda o: att.kho if (o == att.owner and not rua) else 0.0)
     if pwrd is not None:
         pool.sau_mint = lambda pid, o, lo, hi: pwrd.sau_mint(pool, pid, o, lo, hi)
     farmers = [Farmer(f"farmer:{k}", thuong_farmer, Q_tran, window=W, v_tran=v_buoc, pwr=pwr)
                for k in range(cfg["n_farmers"])]
-    # khong_ke_tan_cong: cùng bể, không kẻ tấn công (TDSC volLossNo*): không tường, không xả, không tài khoản farm.
     khong_att = bool(cfg.get("khong_ke_tan_cong", False))
     s_att = 0.0 if khong_att else cfg.get("attacker_farm_share", 0.0)
     if not 0.0 <= s_att < 1.0:
@@ -269,7 +266,6 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
             return VictimThichNghi(f"victim:{k}", window=W, H=cfg.get("victim_H", 24),
                                  cach_uoc=cfg.get("victim_uoc", "tat_ca"), luat=regla, **chung)
         if pwr is not None:
-            # σ biên ở v = 0: σ với thưởng tuyến tính, σ/ln 2 với thưởng log2.
             chung.update(pwr=pwr, sigma_bien=cfg["sigma"] * (1.0 if cfg["subsidy_form"] == "linear" else 1 / math.log(2)))
         return VictimToanTri(f"victim:{k}", V=V_ky_vong, **chung)
 
@@ -302,7 +298,6 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
         thuong_att, san_tro_cap = None, farmers
 
     if pwr is None and cfg.get("pwr_bong"):
-        # luật PWR mặc định của bài (H 168, w_min 10, δ 1) chỉ để đo rewSavedPwrManuf trên dòng không phòng thủ
         for a in san_tro_cap:
             a.pwr_bong = PWR()
     def ap_tran(Q_t: float) -> None:
@@ -329,10 +324,6 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
                 ap_tran(Q_t)
         if t % W == 0:
             gia_dau_cua_so = pool.sqrt_price ** 2
-        # Dòng nền phản ứng (05_cai_tien_maybe/dong_nen, 07/12/2026), mặc định tắt để giữ đúng bản hội nghị:
-        # - bg_sau_sap: từ lúc rút tường (t_rut) cường độ lệnh nền nhân hệ số cố định (đo 52 vụ: trung vị 0,45–0,54);
-        # - bg_do_sau_beta: λ = bg_rate·min(1, L/L_ref)^β, L_ref = L của bể ở t = 0. Không biết mốc sập; β ước ngoài
-        #   cửa sổ tấn công (BSC bể bị tấn công 0,45–0,49; 30 bể Alpha lớn ETH/BSC 0,70; nghiên cứu sự kiện ≈ 1,0).
         he_nen = cfg.get("bg_sau_sap", 1.0) if (att.t_rut is not None and t >= att.t_rut) else 1.0
         if cfg.get("bg_do_sau_beta") is not None:
             if L_ref_nen[0] is None:
@@ -417,7 +408,6 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
             tick = tick_chua_gia(pool)
             tran_dong.quan_sat(t, pool.liquidity if tick == pool.tick else pool.liquidity_at(tick))
         if att.tick_lower is not None and att.t_rut is None:
-            # phí trong tick tường mà nạn nhân đọc: từ cuối bước tường xuất hiện đến cuối bước trước khi rút (obsRet*)
             phi_c = sum(pool.phi_tick.get(j, 0.0) for j in range(att.tick_lower, att.tick_upper))
             if phi_tuong[0] is None:
                 phi_tuong[0] = phi_c

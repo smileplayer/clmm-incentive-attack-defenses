@@ -14,7 +14,7 @@ def test_luoi_tdsc_co_hai_luot_moi_o():
     viec = [v for v in danh_sach_viec("tdsc", seeds=2) if v[1] != "khong_nn"]
     dem = Counter()
     for vu, bp, vt, sd, fs, bang, ex in viec:
-        assert ex["cfg"]["pwr_bong"] is True  # rewSavedPwrManuf đo trên mọi lượt
+        assert ex["cfg"]["pwr_bong"] is True
         assert bang is BIEN_PHAP_TDSC and fs is None
         assert ex["cfg"]["khong_ke_tan_cong"] == (ex["cot"]["ke_tan_cong"] == 0)
         dem[(vu["id"], bp, vt, sd, ex["cot"]["ke_tan_cong"])] += 1
@@ -25,7 +25,6 @@ def test_luoi_tdsc_co_hai_luot_moi_o():
 
 
 def test_luoi_tdsc_co_luot_bo_nan_nhan():
-    # wallGainShare (supp S2): metric bài gốc khi bỏ nạn nhân, cùng kịch bản và seed, không phòng thủ
     viec = danh_sach_viec("tdsc", seeds=2)
     nn = [v for v in viec if v[1] == "khong_nn"]
     n_kb = len({v[0]["id"] for v in viec})
@@ -62,14 +61,13 @@ def test_chay_tdsc_ghi_va_noi_tiep(tmp_path, monkeypatch):
     chay(1, out, nhanh=True, bien_the="f001", tdsc=True)
     with out.open(encoding="utf-8") as f:
         dong = list(csv.DictReader(f))
-    assert len(dong) == 2 * 2 * len(LOAI_VICTIM) * 2 + 2  # + lượt bỏ nạn nhân mỗi (kịch bản, seed)
+    assert len(dong) == 2 * 2 * len(LOAI_VICTIM) * 2 + 2
     assert {d["ke_tan_cong"] for d in dong} == {"0", "1"}
     chay(1, out, nhanh=True, bien_the="f001", tdsc=True)
     with out.open(encoding="utf-8") as f:
         assert len(list(csv.DictReader(f))) == len(dong)
 
 
-# --- width fee (Đức 07/12: quét như bản hội nghị, chọn (α, w0) sau) ---
 
 def test_luoi_tdsc_wid_quet_alpha_w0_kieu_S3():
     from agents.do_rong import l_tren_von
@@ -84,7 +82,7 @@ def test_luoi_tdsc_wid_quet_alpha_w0_kieu_S3():
     z0 = sqrt_price_at_tick(0) * 1.0001 ** 0.25
     for vu, bp, vt, sd, fs, bang, ex in viec[:: 37]:
         c = ex["cfg"]
-        assert bang[bp] is None  # không phải biện pháp theo tên; φ đi qua cấu hình
+        assert bang[bp] is None
         assert c["phi"] == (None if bp == "khong" else {"alpha": ex["cot"]["alpha"], "w0": ex["cot"]["w0"]})
         assert c["w_victim"] == "tu_chon" and c["vi_tri_victim"] == "giua" and c["tuong_von_co_dinh"] is True
         assert c["lp_lanh_manh"] == LP_LANH_MANH and c["bg_tuoi_dau"] == 720
@@ -126,7 +124,6 @@ def test_chay_tdsc_wid_ghi_file_rieng(tmp_path, monkeypatch):
 
 
 def test_chay_tdsc_khong_noi_vao_file_thieu_cot(tmp_path, monkeypatch):
-    # file đo bằng mã cũ (thiếu phi_tuong…) mà nối tiếp thì DictWriter bỏ âm thầm cột mới → phải dừng và báo
     def gia(vu, bp, vt, sd, fs, bang, bien_the, cfg, cot):
         return {"scenario_id": vu["id"], "bp": bp, "victim_type": vt, "ke_tan_cong": cot["ke_tan_cong"], "seed": sd,
                 "vol_farmer": 1.0, "phi_tuong": 2.0}
@@ -137,4 +134,4 @@ def test_chay_tdsc_khong_noi_vao_file_thieu_cot(tmp_path, monkeypatch):
                    encoding="utf-8")
     with pytest.raises(ValueError, match="phi_tuong"):
         chay(1, out, nhanh=True, bien_the="f001", tdsc=True)
-    assert out.read_text(encoding="utf-8").count("\n") == 2  # không ghi thêm dòng nào
+    assert out.read_text(encoding="utf-8").count("\n") == 2

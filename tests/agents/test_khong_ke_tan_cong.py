@@ -21,7 +21,6 @@ def test_khong_co_dong_nao_cua_ke_tan_cong():
 
 
 def test_gia_ngoai_khong_bi_neo_vao_tuong():
-    # f001: vol_prep = 0 nên lượt bị tấn công giữ giá ngoài đứng yên ở tick tường trong Prep [t_m, t_0)
     a = run_frame(cfg(), seed=0).attrs["meta"]
     b = run_frame(cfg(khong_ke_tan_cong=True), seed=0).attrs["meta"]
     t_m, t_0 = a["t_m"], a["t_0"]

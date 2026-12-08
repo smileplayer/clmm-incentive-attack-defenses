@@ -31,7 +31,6 @@ def vt_tan_cong(df):
     return list(zip(m.t, m.tick_lower, m.tick_upper, m.liquidity))
 
 
-# --- kế hoạch staircase ---
 
 def test_bac_thang_moi_lan_mint_tre_duoi_m_lan_gia():
     m, H, le = 3.0, 168, 0.98
@@ -44,7 +43,6 @@ def test_bac_thang_moi_lan_mint_tre_duoi_m_lan_gia():
 
 
 def test_bac_thang_khop_model_greedy():
-    # le = 1, bước 24 giờ: số giờ tới tường chia sẻ k bằng model.greedy_stair_build
     for k in (0.9, 0.99, 0.996):
         L_dich = k / (1 - k)
         kh = ke_hoach_bac_thang(L_cu=1.0, L_dich=L_dich, m=3.0, H=168, buoc=24, so_gio=10 * 168, le=1.0)
@@ -54,10 +52,9 @@ def test_bac_thang_khop_model_greedy():
 
 def test_bac_thang_het_gio_thi_dung_o_muc_toi_da():
     kh = ke_hoach_bac_thang(L_cu=1.0, L_dich=1e6, m=3.0, H=168, buoc=24, so_gio=2 * 168, le=1.0)
-    assert sum(a for _, a in kh) == pytest.approx((1 + 3.0) ** 2 - 1)  # tick tăng tối đa (1 + m) mỗi H giờ
+    assert sum(a for _, a in kh) == pytest.approx((1 + 3.0) ** 2 - 1)
 
 
-# --- cấu hình và chạy ---
 
 def test_u_tuong_doi_moc_va_tinh_chi_phi_giu():
     c0 = goc()
@@ -115,12 +112,12 @@ def test_bac_thang_2_tuan_khong_vuot_r():
     c = cau_hinh_ne(goc(), "bac_thang", tuan=2, rua=True)
     assert c["ton_kho_rua"] is True
     bao, log = _r_tai_moi_mint(dict(c, defense=BIEN_PHAP_TDSC["pwrd"]))
-    assert bao == []  # r < 3, q < 100 (tick chỉ tăng ~15 lần), tồn kho rửa
+    assert bao == []
 
 
 def test_bac_thang_4_tuan_rua_khong_dem_bi_q_bat_co_dem_thi_khong():
     bao, _ = _r_tai_moi_mint(dict(cau_hinh_ne(goc(), "bac_thang", tuan=4, rua=True), defense=BIEN_PHAP_TDSC["pwrd"]))
-    assert bao  # tick sâu ~240 lần nền > D = 100
+    assert bao
     c = cau_hinh_ne(goc(), "bac_thang", tuan=4, rua=True, dem=True)
     bao, log = _r_tai_moi_mint(dict(c, defense=BIEN_PHAP_TDSC["pwrd"]))
     assert bao == []

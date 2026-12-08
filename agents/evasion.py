@@ -22,12 +22,12 @@ from typing import Any
 from agents.attacker import Attacker
 from agents.base import khoang_quanh_gia, tick_chua_gia
 
-KAPPA_H = 1e-4          # κ_h = 0,01% mỗi giờ (exKappa)
+KAPPA_H = 1e-4
 M_PLD, H_PLD, HD_PLD, D_PLD = 3.0, 168, 720, 100.0
-LE_BAC_THANG = 0.98     # biên an toàn dưới ngưỡng m
-NUA_DEM = 50            # đệm phủ [tick − 50, tick + 51): 100 tick khác tick tường
+LE_BAC_THANG = 0.98
+NUA_DEM = 50
 HE_SO_DEM = 1.1
-TY_BUI = 1e-9           # thanh khoản một lot bụi / L_A
+TY_BUI = 1e-9
 
 
 def ke_hoach_bac_thang(L_cu: float, L_dich: float, m: float = M_PLD, H: int = H_PLD, buoc: int = 24,
@@ -87,18 +87,16 @@ def cau_hinh_ne(cfg: dict, kieu: str, **tham: Any) -> dict:
     elif kieu == "bac_thang":
         tuan, buoc = int(tham["tuan"]), int(tham.get("buoc", 24))
         so_gio = tuan * 168
-        # mốc giờ của kế hoạch không đổi theo cỡ nền (ràng buộc tuyến tính) trừ khi đủ L_A sớm; cỡ lot tính lúc chạy
-        # theo thanh khoản cũ thật của tick tường (giá trôi trước giờ dựng)
         kh = ke_hoach_bac_thang(_L_tick_dau(c), c["L_A"], buoc=buoc, so_gio=so_gio)
         t_dau = lich[0][0]
         ne["bac_thang"] = {"t_dau": t_dau, "so_gio": so_gio, "buoc": buoc}
         if tham.get("dem"):
-            t_dau = max(t_dau, HD_PLD + 1 - kh[-1][0])  # đệm mint H_D giờ trước lần mint cuối, ở giờ ≥ 1
+            t_dau = max(t_dau, HD_PLD + 1 - kh[-1][0])
             ne["bac_thang"]["t_dau"] = t_dau
             ne["dem"] = {"t": t_dau + kh[-1][0] - HD_PLD}
         S = t_dau + so_gio - c["t_m"]
         _doi_moc(c, S)
-        c["wall_schedule"] = [[t_dau, 1.0]]  # thay lúc chạy bằng kế hoạch theo tick thật
+        c["wall_schedule"] = [[t_dau, 1.0]]
         c["ton_kho_rua"] = bool(tham.get("rua", False))
     else:
         raise ValueError(f"kiểu né lạ: {kieu}")

@@ -46,7 +46,7 @@ class Attacker:
         self._t_pico = 0
         self.n_chinh = 0
         self.mu_cuoi = 1.0
-        self.vi_the_phu: list[int] = []  # vị thế không phải tường (đệm, bụi của kẻ né) rút cùng tường
+        self.vi_the_phu: list[int] = []
 
     def _dat_khoang(self, pool: Any) -> None:
         self.tick_lower, self.tick_upper = khoang_quanh_gia(pool, self.w, self.vi_tri)

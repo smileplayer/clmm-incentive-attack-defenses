@@ -60,14 +60,12 @@ def test_chay_ghi_va_noi_tiep(tmp_path, monkeypatch):
             assert float(r["ty_le"]) == pytest.approx(float(r["rho_muc"]), abs=0.02)
         else:
             assert float(r["ty_le"]) == 1.0
-    # lượt seed 0 ở trần cuối cùng của phép chia đôi không chạy lại
     assert len({d for d in dem}) == len(dem)
 
     dem.clear()
     quet_rho.chay(out, ds=ds, muc=[0.3, 0.6], seeds=2)
     assert dem == [] and len(doc(out)) == 12
 
-    # thiếu một dòng seed 1: chạy lại đúng dòng đó, dùng lại trần đã tìm, không chia đôi lại
     giu = [r for r in rows if not (r["scenario_id"] == "B" and float(r["rho_muc"]) == 0.6 and r["seed"] == "1")]
     with out.open("w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))

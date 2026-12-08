@@ -26,7 +26,7 @@ def be_co_tuong(k: float, t_tuong: int = 200, w: int = 1, tick_tuong: int | None
 def test_theorem3_tuong_tuoi_mot_tick_pi_bang_k(k):
     pool, _ = be_co_tuong(k)
     pwr = PWR(H=168, w_min=10, delta=1.0)
-    r = pool.quote_swap(zero_for_one=False, amount_in=1.0)  # lệnh nhỏ, không ra khỏi tick tường
+    r = pool.quote_swap(zero_for_one=False, amount_in=1.0)
     assert r.tick_after == pool.tick
     assert pwr.pi_cua(pool, r) == pytest.approx(k, rel=1e-12)
     assert pwr.du_dieu_kien(pool, r) == pytest.approx(1.0 * (1 - k), rel=1e-9)
@@ -42,7 +42,7 @@ def test_delta_mot_phan():
 
 def test_tuong_gia_khong_bi_tru():
     pool, _ = be_co_tuong(0.8, t_tuong=10)
-    pool.t = 10 + 168  # đúng H giờ sau: t − t_j < H sai → hết trẻ
+    pool.t = 10 + 168
     r = pool.quote_swap(zero_for_one=False, amount_in=1.0)
     assert PWR(H=168).pi_cua(pool, r) == 0.0
     pool.t = 10 + 167
@@ -71,12 +71,12 @@ def test_swap_qua_nhieu_doan_bang_trung_binh_co_trong_so():
     pool, _ = be_co_tuong(k)
     z_tren = sqrt_price_at_tick(pool.tick + 1)
     v_trong_tuong = (z_tren - pool.sqrt_price) * (L_BG / (1 - k)) / (1 - pool.fee)
-    v = 3 * v_trong_tuong  # vượt qua tường sang vùng chỉ có nền
+    v = 3 * v_trong_tuong
     r = pool.quote_swap(zero_for_one=False, amount_in=v)
     assert len(r.doan) >= 2
     assert r.doan[0][1] == pytest.approx(v_trong_tuong, rel=1e-9)
     assert PWR().pi_cua(pool, r) == pytest.approx(k * v_trong_tuong / v, rel=1e-9)
-    assert PWR().ty_le_bien(pool, r) == pytest.approx(1.0)  # đoạn cuối không còn tường
+    assert PWR().ty_le_bien(pool, r) == pytest.approx(1.0)
 
 
 def test_doan_khop_tong_luong_vao():

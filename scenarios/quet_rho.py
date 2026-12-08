@@ -94,7 +94,7 @@ def chay(out: Path, ds: list[dict] | None = None, muc: list[float] | None = None
 
         for i, vu in enumerate(ds):
             sid = vu["id"]
-            nho = {}  # (ty_le, seed) → dòng đã chạy trong lượt này
+            nho = {}
 
             def lay(c, sd):
                 nonlocal n_chay

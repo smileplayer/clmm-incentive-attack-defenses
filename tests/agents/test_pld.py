@@ -40,7 +40,6 @@ def be_cu(t_nay: int = 1000) -> Pool:
     return pool
 
 
-# --- r ---
 
 @pytest.mark.parametrize("k", [0.5, 0.75, 0.9, 0.99])
 def test_r_cua_tuong_tuoi_bang_k_chia_1_tru_k(k):
@@ -60,7 +59,7 @@ def test_r_khong_giam_khi_chia_tuong_nhieu_lot_nhieu_dia_chi():
 
 def test_r_lot_gia_hon_H_tinh_vao_mau():
     pool = be_cu(t_nay=500)
-    pool.mint("lp:0", 0, 1, 2 * L_BG)          # tuổi 168 lúc t = 668: đã già
+    pool.mint("lp:0", 0, 1, 2 * L_BG)
     pool.t = 668
     pool.mint("attacker:0", 0, 1, 3 * L_BG)
     assert PLD().r(pool, 0) == pytest.approx(3 / 3, rel=1e-12)
@@ -74,7 +73,6 @@ def test_r_vo_cung_khi_khong_co_lot_gia():
     assert PLD().r(pool, 0) == math.inf
 
 
-# --- q ---
 
 @pytest.mark.parametrize("k", [0.5, 0.9, 0.99, 0.999])
 def test_q_tren_nen_deu_bang_1_chia_1_tru_k(k):
@@ -86,21 +84,20 @@ def test_q_tren_nen_deu_bang_1_chia_1_tru_k(k):
 def test_q_chi_tinh_thanh_khoan_cu_hon_HD():
     k = 0.99
     pool = be_cu(t_nay=300)
-    pool.mint("pad:tre", -100, 101, 5 * L_BG)  # tuổi 700 lúc t = 1000 < H_D: không vào median
+    pool.mint("pad:tre", -100, 101, 5 * L_BG)
     pool.t = 1000
     pool.mint("attacker:0", 0, 1, k / (1 - k) * L_BG)
     L = pool.liquidity_at(0)
     assert PLD().q(pool, 0) == pytest.approx(L / L_BG, rel=1e-12)
 
     pool2 = be_cu(t_nay=200)
-    pool2.mint("pad:gia", -100, 101, 5 * L_BG)  # tuổi 800 > H_D: vào median
+    pool2.mint("pad:gia", -100, 101, 5 * L_BG)
     pool2.t = 1000
     pool2.mint("attacker:0", 0, 1, k / (1 - k) * L_BG)
     assert PLD().q(pool2, 0) == pytest.approx(pool2.liquidity_at(0) / (6 * L_BG), rel=1e-12)
 
 
 def test_q_lot_tuoi_dung_HD_tinh_la_cu():
-    # Prop. 5(c): đệm mint ít nhất H_D giờ trước lần mint cuối của tường thì đã vào median
     pool = be_cu(t_nay=280)
     pool.mint("pad", -100, 101, 5 * L_BG)
     pool.t = 1000
@@ -113,9 +110,9 @@ def test_q_be_tre_dung_thanh_khoan_24h_dau():
     pool.t = 0
     pool.mint("bg:1", -5000, 5000, L_BG)
     pool.t = 10
-    pool.mint("bg:2", -5000, 5000, 3 * L_BG)    # trong 24 h đầu: vào median
+    pool.mint("bg:2", -5000, 5000, 3 * L_BG)
     pool.t = 24
-    pool.mint("bg:3", -5000, 5000, 7 * L_BG)    # từ giờ thứ 24, bể còn trẻ hơn H_D: không vào median
+    pool.mint("bg:3", -5000, 5000, 7 * L_BG)
     pool.t = 100
     pool.mint("attacker:0", 0, 1, 99 * L_BG)
     assert PLD().q(pool, 0) == pytest.approx(pool.liquidity_at(0) / (4 * L_BG), rel=1e-12)
@@ -132,7 +129,6 @@ def test_q_median_tren_N_tick_quanh_tick():
     assert PLD().q(pool, 0) == pytest.approx(pool.liquidity_at(0) / np.median(sau), rel=1e-12)
 
 
-# --- X(d) và ι (Lemma 7) ---
 
 def test_X_mot_khoang_khop_crash_inventory():
     md = _model()
@@ -156,7 +152,7 @@ def test_X_nhieu_khoang_khop_piecewise_va_engine():
 
 def test_token0_cum_gom_so_du_va_vi_the():
     pool = be_cu()
-    pid, _, _ = pool.mint("attacker:0", 5, 6, 3 * L_BG)  # trên giá: toàn token0
+    pid, _, _ = pool.mint("attacker:0", 5, 6, 3 * L_BG)
     pool.mint("lp:khac", 5, 6, L_BG)
     a0 = pool.position_amounts(pid)[0]
     assert a0 > 0
@@ -165,7 +161,6 @@ def test_token0_cum_gom_so_du_va_vi_the():
     assert pld.iota(pool, 1234.0 + a0) == pytest.approx((1234.0 + a0) / pld.X(pool), rel=1e-12)
 
 
-# --- luật báo động ---
 
 @pytest.mark.parametrize("r, q, iota, tuoi, bao", [
     (3.0, 0.0, 0.0, 1000, True),
@@ -174,7 +169,7 @@ def test_token0_cum_gom_so_du_va_vi_the():
     (1.0, 0.0, 1.0, 1000, True),
     (0.99, 0.0, 50.0, 1000, False),
     (1.0, 0.0, 0.99, 1000, False),
-    (math.inf, math.inf, 0.0, 23, False),   # 24 h đầu: chỉ nhánh tồn kho
+    (math.inf, math.inf, 0.0, 23, False),
     (math.inf, math.inf, 1.0, 23, True),
     (math.inf, 0.0, 0.0, 24, True),
 ])
@@ -191,7 +186,6 @@ def test_danh_gia_mint_tra_tick_bi_gan_co():
     assert pld.danh_gia_mint(pool, 0, 2, 0.0) == [0, 1]
 
 
-# --- Prop. 5(c) / check C19: đệm ở cận min_pad thì không báo động, 0,98 lần cận thì báo động ---
 
 @pytest.mark.parametrize("seed", range(12))
 def test_min_pad_C19(seed):
@@ -213,12 +207,12 @@ def test_min_pad_C19(seed):
         for j, d in zip(ticks, other):
             pool.mint(f"lp:{j}", j, j + 1, d)
         pool.mint("bg:0", 0, 1, Lbg)
-        pool.mint("attacker:0", 0, 1, 0.9 * (L - Lbg))      # phần tường đã cũ (bậc thang trước)
+        pool.mint("attacker:0", 0, 1, 0.9 * (L - Lbg))
         for i, x in pad.items():
             if x > 0:
                 pool.mint("attacker:pad", ticks[i], ticks[i] + 1, x)
         pool.t = 1000
-        pool.mint("attacker:0", 0, 1, 0.1 * (L - Lbg))      # lần mint cuối: r < 1, không tồn kho
+        pool.mint("attacker:0", 0, 1, 0.1 * (L - Lbg))
         return PLD(N=N, D=D).danh_gia_mint(pool, 0, 1, 0.0)
 
     du = {i: max(0.0, thr - other[i]) + 1e-6 * thr for i in chon}

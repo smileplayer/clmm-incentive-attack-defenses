@@ -51,7 +51,7 @@ def test_khoa_frontier_du_lieu_dung():
 
 
 def test_frontin_dem_kich_ban_lech():
-    k = khoa_frontier(diem(lech=0.3))  # một kịch bản lệch 0,3 ở mọi mức
+    k = khoa_frontier(diem(lech=0.3))
     assert k["frontInScen"] == 29 and k["frontR2"] < 1.0 and k["frontMAE"] > 0
 
 

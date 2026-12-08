@@ -22,8 +22,8 @@ class PWRD:
         self.he_so = he_so
         self.ton_kho = ton_kho or (lambda owner: 0.0)
         self.han_co = han_co
-        self.co: dict[int, dict[int, int]] = {}  # tick → {pid: giờ báo động}
-        self.bao_dong: list[tuple[int, int, str, int]] = []  # (t, tick, owner, pid)
+        self.co: dict[int, dict[int, int]] = {}
+        self.bao_dong: list[tuple[int, int, str, int]] = []
 
     @classmethod
     def tu_defense(cls, defense: dict | None, ton_kho: Callable[[str], float] | None = None) -> "PWRD | None":

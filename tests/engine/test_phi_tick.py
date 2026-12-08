@@ -21,7 +21,6 @@ def test_mua_trong_mot_tick_phi_vao_dung_tick():
 
 
 def test_ban_qua_nhieu_tick_quy_ve_token1():
-    # đoạn swap nằm giữa hai tick khởi tạo; khởi tạo từng tick để có nhiều đoạn (tường một tick luôn có biên khởi tạo)
     p = be()
     for j in range(6):
         p.mint("lp:mong", -j - 1, -j, 1.0)
@@ -29,7 +28,7 @@ def test_ban_qua_nhieu_tick_quy_ve_token1():
     assert len(r.doan) >= 3
     for tick, v, _ in r.doan:
         assert p.phi_tick[tick] == pytest.approx(v * FEE * 1.0001 ** tick)
-    assert sum(p.phi_tick.values()) == pytest.approx(r.fee, rel=1e-3)  # giá quanh 1
+    assert sum(p.phi_tick.values()) == pytest.approx(r.fee, rel=1e-3)
 
 
 def test_quote_khong_cong_phi():

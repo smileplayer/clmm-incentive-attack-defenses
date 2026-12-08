@@ -26,7 +26,6 @@ class PLD:
             raise ValueError("d phải trong (0, 1)")
         self.H, self.m, self.D, self.H_D, self.N, self.d, self.gio_dau = H, m, D, H_D, N, d, gio_dau
 
-    # --- tiện ích trên các lot đang mở ---
 
     @staticmethod
     def _lot(pool: Any) -> list:
@@ -40,7 +39,6 @@ class PLD:
     def _phu(st, tick: int) -> bool:
         return st.pos.tick_lower <= tick < st.pos.tick_upper
 
-    # --- r ---
 
     def r(self, pool: Any, tick: int) -> float:
         tre = gia = 0.0
@@ -54,7 +52,6 @@ class PLD:
             return tre / gia
         return math.inf if tre > 0 else 0.0
 
-    # --- q ---
 
     def _lot_cu(self, pool: Any) -> list:
         lots = self._lot(pool)
@@ -76,7 +73,6 @@ class PLD:
             return L / trung_vi
         return math.inf if L > 0 else 0.0
 
-    # --- X(d), ι ---
 
     def X(self, pool: Any) -> float:
         z_cuoi = pool.sqrt_price * math.sqrt(1.0 - self.d)
@@ -90,7 +86,6 @@ class PLD:
         X = self.X(pool)
         return token0 / X if X > 0 else math.inf
 
-    # --- luật ---
 
     def bao_dong(self, r: float, q: float, iota: float, tuoi_be: int) -> bool:
         ton_kho = r >= 1.0 and iota >= 1.0

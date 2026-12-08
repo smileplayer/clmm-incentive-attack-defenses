@@ -38,14 +38,14 @@ def test_ten_va_tu_defense():
 
 def test_tuong_bi_gan_co_den_khi_rut():
     pool, d = be_co_hook()
-    pool.mint("lp:rong", -300, 300, 0.5 * L_BG)          # r = 0,5 < 1, q nhỏ: không gắn cờ
+    pool.mint("lp:rong", -300, 300, 0.5 * L_BG)
     assert d.he_so_cong_bo(pool, -300, 300) == 1.0
-    pid, _, _ = pool.mint("attacker:0", 0, 1, 99 * L_BG)  # k = 0,99: r = 99 ≥ 3
+    pid, _, _ = pool.mint("attacker:0", 0, 1, 99 * L_BG)
     assert d.he_so_cong_bo(pool, 0, 1) == 4.0
-    assert d.he_so_cong_bo(pool, -5, 5) == 4.0            # khoảng chứa tick bị gắn cờ
+    assert d.he_so_cong_bo(pool, -5, 5) == 4.0
     assert d.he_so_cong_bo(pool, 1, 2) == 1.0
-    assert d.he_so_cong_bo(pool, -5, 0) == 1.0            # [−5, 0) không chứa tick 0
-    pool.t += 500                                          # quá 1 ngày, tường vẫn đứng: cờ còn
+    assert d.he_so_cong_bo(pool, -5, 0) == 1.0
+    pool.t += 500
     assert d.he_so_cong_bo(pool, 0, 1) == 4.0
     pool.burn(pid)
     assert d.he_so_cong_bo(pool, 0, 1) == 1.0
@@ -53,7 +53,6 @@ def test_tuong_bi_gan_co_den_khi_rut():
 
 
 def test_nhanh_ton_kho_can_ton_kho_lien_ket():
-    # tường k = 0,6: r = 1,5 (≥ 1, < 3), q = 2,5 < 100 → chỉ nhánh tồn kho báo động, khi cụm có đủ token0
     for so_du, co in ((1e12, True), (0.0, False)):
         pool, d = be_co_hook(ton_kho=lambda o: so_du if o == "attacker:0" else 0.0)
         pool.mint("attacker:0", 0, 1, 1.5 * L_BG)
@@ -81,28 +80,27 @@ def test_pwrd_chay_tren_kich_ban_va_ran_nan_nhan():
     def L_nn(df):
         v = df[(df.role == "victim") & df.kind.isin(["mint", "burn"])]
         return float(v[v.kind == "mint"].liquidity.sum())
-    assert L_nn(a) > 0                     # dưới PWR nạn nhân fee-chasing vẫn vào
-    assert L_nn(b) < L_nn(a)               # công bố làm họ vào ít hơn
+    assert L_nn(a) > 0
+    assert L_nn(b) < L_nn(a)
 
 
-# --- lựa chọn "một ngày" (Sec. 7.5 và guide ghi cờ hiện một ngày; Đức 08/12: chạy cả hai rồi quyết sau) ---
 
 def test_tu_defense_doc_han_co():
-    assert PWRD.tu_defense({"name": "pwrd"}).han_co is None          # mặc định: đến khi tường rút
+    assert PWRD.tu_defense({"name": "pwrd"}).han_co is None
     assert PWRD.tu_defense({"name": "pwrd", "han_co": 24}).han_co == 24
     assert BIEN_PHAP_TDSC["pwrd1d"] == dict(BIEN_PHAP_TDSC["pwrd"], han_co=24)
-    assert isinstance(PWR.tu_defense(BIEN_PHAP_TDSC["pwrd1d"]), PWR)  # phần PWR như pwrd
+    assert isinstance(PWR.tu_defense(BIEN_PHAP_TDSC["pwrd1d"]), PWR)
     assert ten_bien_phap(BIEN_PHAP_TDSC["pwrd1d"]) == "pwrd"
 
 
 def test_co_mot_ngay_het_sau_24_gio_va_gia_han_khi_bao_dong_moi():
     pool, d = be_co_hook(han_co=24)
-    pid, _, _ = pool.mint("attacker:0", 0, 1, 99 * L_BG)   # báo động lúc 1000
+    pid, _, _ = pool.mint("attacker:0", 0, 1, 99 * L_BG)
     pool.t = 1023
     assert d.he_so_cong_bo(pool, 0, 1) == 4.0
-    pool.t = 1024                                           # đủ 24 giờ: hết cờ dù tường còn
+    pool.t = 1024
     assert d.he_so_cong_bo(pool, 0, 1) == 1.0
-    pool.mint("attacker:0", 0, 1, 50 * L_BG)               # đợt tường thứ hai báo động lại: thêm 24 giờ
+    pool.mint("attacker:0", 0, 1, 50 * L_BG)
     assert d.he_so_cong_bo(pool, 0, 1) == 4.0
     pool.t = 1047
     assert d.he_so_cong_bo(pool, 0, 1) == 4.0

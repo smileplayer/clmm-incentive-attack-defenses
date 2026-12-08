@@ -18,7 +18,7 @@ import pandas as pd
 from metrics.e2_tdsc import commit_sach, ghi_jsonl
 
 NGUONG_MAE = 0.1
-MUC_GOC = 1.0  # rho_muc của lượt không trần
+MUC_GOC = 1.0
 
 
 def ret_ly_thuyet(rho, rs):

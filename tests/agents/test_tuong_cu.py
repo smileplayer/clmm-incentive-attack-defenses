@@ -14,7 +14,6 @@ def test_bang_bien_phap_tuong_cu():
 
 
 def test_vu_tuong_cu_la_vu_hieu_chinh_co_co_tuong_cu():
-    # cờ nen_co_tuong_khac của bản hội nghị (04_Simulator/ket_qua/that/danh_gia_vu.csv) trên 8 vụ hiệu chỉnh
     hieu_chinh = {v["id"] for v in danh_sach_vu()}
     assert set(VU_TUONG_CU) <= hieu_chinh
     assert "VU_0x985c_29918" not in VU_TUONG_CU and len(VU_TUONG_CU) == 7
@@ -31,8 +30,6 @@ def test_luoi_tdsc_cu():
 
 
 def test_rua_ton_kho_tat_nhanh_ton_kho_cua_pld():
-    # tường chiếm 60% tick (r = 1,5: ≥ 1, < 3; q = 2,5 < 100) nên chỉ nhánh tồn kho báo động, và chỉ khi tồn kho liên kết.
-    # Lưu ý: k của kịch bản (c_V·L_A/(f·n·Q)) không phải phần tường trong tick; ở L27 tường ≈ 1.860 lần nền của tick.
     from engine import Pool, sqrt_price_at_tick
     from scenarios.batch import cau_hinh_bien_the
     from scenarios.run import dung_nen, run_frame

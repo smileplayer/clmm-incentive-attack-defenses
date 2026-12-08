@@ -72,12 +72,10 @@ BIEN_THE = {
     "vol_post": {"vol_post": "vol_pre"},
     "f001": {"fee": 0.0001, "sigma_nhan": 0.04},
     "nen_that": {"dat": {"bg_sigma": 1.7}, "nhan": {"bg_rate": 25, "bg_size": 0.04}},
-    # Dòng nền theo độ sâu (05_cai_tien_maybe/dong_nen, 07/12/2026): phép thử độ bền cho E1/E2, không phải cấu hình chính.
     "f001_sau045": {"fee": 0.0001, "sigma_nhan": 0.04, "dat": {"bg_do_sau_beta": 0.45}},
     "f001_sau070": {"fee": 0.0001, "sigma_nhan": 0.04, "dat": {"bg_do_sau_beta": 0.70}},
     "f001_sau100": {"fee": 0.0001, "sigma_nhan": 0.04, "dat": {"bg_do_sau_beta": 1.00}},
     "f001_nen45": {"fee": 0.0001, "sigma_nhan": 0.04, "dat": {"bg_sau_sap": 0.45}},
-    # ghép dòng nền theo độ sâu β = 0,45 với cỡ lệnh đuôi nặng như log BSC
     "f001_sau045_that": {"fee": 0.0001, "sigma_nhan": 0.04, "dat": {"bg_do_sau_beta": 0.45, "bg_sigma": 1.7},
                          "nhan": {"bg_rate": 25, "bg_size": 0.04}},
 }

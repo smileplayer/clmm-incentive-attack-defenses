@@ -32,7 +32,6 @@ def test_phi_tuong_rong_khi_khong_co_tuong():
 
 
 def test_pwr_giu_lai_trong_luot_pwr():
-    # dưới PWR farmer gần như ngừng mua vào tường (σ(1 − k) < f) nên phần giữ lại thật có thể ≈ 0; chỉ kiểm sổ sách
     a = run_frame(cfg(defense=BIEN_PHAP_TDSC["pwr"]), seed=0)
     g = a.attrs["meta"]["pwr_giu_lai"]
     assert g["bong"] is False and 0 <= g["tuong"] <= g["tong"]
@@ -44,9 +43,8 @@ def test_pwr_giu_lai_trong_luot_pwr():
 
 
 def test_pwr_bong_tren_luong_khong_phong_thu():
-    # rewSavedPwrManuf đo trên dòng không phòng thủ: luật PWR áp lên đúng các swap đó, phần y do lot tường khớp
     g = run_frame(cfg(pwr_bong=True), seed=0).attrs["meta"]["pwr_giu_lai"]
-    assert g["bong"] is True and 0 < g["tuong"] < g["tong"]  # nạn nhân một tick cũng là lot trẻ-hẹp
+    assert g["bong"] is True and 0 < g["tuong"] < g["tong"]
 
 
 def test_khong_nan_nhan_thi_moi_phan_giu_lai_la_cua_tuong():

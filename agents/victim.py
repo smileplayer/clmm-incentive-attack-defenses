@@ -20,11 +20,7 @@ class VictimToanTri:
                  he_so_phi: float = 1.0, pwr: Any = None, sigma_bien: float | None = None,
                  cong_bo: Any = None):
         self.he_so_phi = he_so_phi
-        # PWR+D: cong_bo(pool, tick_lower, tick_upper) → hệ số chi phí cảm nhận (4 nếu khoảng chứa tick bị PLD gắn cờ)
         self.cong_bo = cong_bo
-        # Nạn nhân informed biết luật PWR (bài TDSC Sec. 3.1): farmer chỉ mua ở tick có σ·(1 − δ·π) > f
-        # (Theorem 2, check C6 của verify_theory.py), nên V = 0 khi tick chứa giá không còn đáng mua.
-        # π tính trên lot của người khác, không gồm lot của chính nạn nhân (tránh vào/ra dao động).
         self.pwr, self.sigma_bien = pwr, sigma_bien
         if pwr is not None and sigma_bien is None:
             raise ValueError("cần sigma_bien khi có pwr")

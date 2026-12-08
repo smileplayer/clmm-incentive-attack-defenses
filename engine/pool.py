@@ -32,8 +32,6 @@ class SwapResult:
     tick_before: int
     tick_after: int
     ticks_crossed: int
-    # Các đoạn swap giữa hai tick khởi tạo: (tick đang hoạt động, lượng vào gộp phí v_i, thanh khoản L_i).
-    # Trong một đoạn tập vị thế hoạt động không đổi; PWR (Algorithm 1) dùng để tính π(s).
     doan: list[tuple[int, float, float]] = field(default_factory=list)
 
 
@@ -89,9 +87,7 @@ class Pool:
         self._sorted_ticks: list[int] = []
         self._positions: dict[int, _PositionState] = {}
         self._next_id = 1
-        # Hook sau mint (pid, owner, tick_lower, tick_upper), gọi khi trạng thái đã cập nhật; PWR+D dùng cho PLD.
         self.sau_mint: Callable[[int, str, int, int], None] | None = None
-        # phí đã trả theo tick (token1; phí token0 nhân 1,0001^tick), cho obsRet* của bài TDSC
         self.phi_tick: dict[int, float] = {}
 
     def _check_range(self, tick_lower: int, tick_upper: int) -> None:

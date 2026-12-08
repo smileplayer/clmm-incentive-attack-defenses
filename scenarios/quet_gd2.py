@@ -34,20 +34,15 @@ BIEN_PHAP_KNHO = {
     **{k: BIEN_PHAP[k] for k in ("warn15", "warn20", "warn40", "dyncap")},
 }
 BIEN_PHAP_LUOI = {k: BIEN_PHAP[k] for k in ("khong", "cap50")}
-# Lưới E2 của bài TDSC (Table 2). Width fee chạy riêng (quét α × w0 kiểu S3, chế độ tdsc_wid).
 BIEN_PHAP_TDSC = {
     **{k: BIEN_PHAP[k] for k in ("khong", "cap50", "cap05", "delay168", "warn40", "dyncap")},
     "pen168": {"name": "phat", "cua_so": 168},
     "pwr": {"name": "pwr", "H": 168, "w_min": 10, "delta": 1.0},
     "pwrd": {"name": "pwrd", "H": 168, "w_min": 10, "delta": 1.0},
-    # Đức 08/12: cờ PWR+D một ngày (Sec. 7.5, guide) chạy song song với cờ đến khi tường rút (pwrd), quyết sau
     "pwrd1d": {"name": "pwrd", "H": 168, "w_min": 10, "delta": 1.0, "han_co": 24},
 }
-# Khối tường cũ (E2 bước 2, Sec. 6.2 (iv)): vụ hiệu chỉnh ở bể đã có tường cũ, PWR và PWR+D với tồn kho liên kết / rửa.
 BIEN_PHAP_TDSC_CU = {"khong": None, "pwr": BIEN_PHAP_TDSC["pwr"], "pwrd": BIEN_PHAP_TDSC["pwrd"],
                      "pwrd_rua": BIEN_PHAP_TDSC["pwrd"]}
-# Vụ hiệu chỉnh (quet_vu_that, 8 vụ) có cờ "nền 24 giờ trước t_m đã chứa tường khác" (nen_co_tuong_khac trong
-# 04_Simulator/ket_qua/that/danh_gia_vu.csv): 7 vụ, bỏ VU_0x985c_29918. Bài ghi 6 kịch bản (nOldScen): cần nhóm chốt.
 VU_TUONG_CU = ["VU_0x380a_26369", "VU_0x430d_58118", "VU_0x430d_59769", "VU_0x8a37_20556", "VU_0x9485_-53450",
                "VU_0x9485_-59718", "VU_0xa207_37261"]
 BIEN_PHAP_PHAT = {
@@ -289,7 +284,7 @@ def dong_ket_qua(vu: dict, bp: str, victim: str, seed: int, farm_share: float | 
     ne = cfg_them.pop("_ne", None)
     cfg.update(cfg_them)
     if ne:
-        from agents.evasion import cau_hinh_ne  # kẻ né của E3 (Sec. 6.2 (iii))
+        from agents.evasion import cau_hinh_ne
         cfg = cau_hinh_ne(cfg, **ne)
     if kb is not None:
         cfg["kappa"] = float(kb) / (cfg["t_0"] - cfg["t_m"])
@@ -324,7 +319,6 @@ def dong_ket_qua(vu: dict, bp: str, victim: str, seed: int, farm_share: float | 
          "pwr_giu_tong": NAN if m.get("pwr_giu_lai") is None else m["pwr_giu_lai"]["tong"],
          "vol_tong": sw.amount1.abs().sum()}
     if khong_att:
-        # không có tường nên các chỉ số của kẻ tấn công và các pha (phases) không xác định; chỉ giữ khối lượng, thưởng
         from metrics.indicators import subsidy_cost
         sc = subsidy_cost(df)
         r.update(t_rut=None, subsidy_total=sc["total"], subsidy_paid=sc["paid"], **(cot_them or {}))
@@ -351,7 +345,7 @@ def _viec_tdsc_wid(ds: list[dict], seeds: int, bien_the: str = "f001") -> list[t
     mỗi ô có và không có kẻ tấn công."""
     from agents.do_rong import l_tren_von
     from engine import sqrt_price_at_tick
-    from scenarios import quet_gd3 as g3  # import muộn: quet_gd3 import quet_gd2
+    from scenarios import quet_gd3 as g3
     z0 = sqrt_price_at_tick(0) * 1.0001 ** 0.25
     muc = [(0.0, 0)] + [(a, w0) for a in g3.ALPHA for w0 in g3.W0]
     ten = {m: ("khong" if m[0] == 0 else f"wid_a{m[0]}_w{m[1]}") for m in muc}
@@ -413,9 +407,6 @@ def danh_sach_viec(che_do: str, seeds: int, nhanh: bool = False, k_muc: list[flo
     if che_do == "tdsc_wid":
         return _viec_tdsc_wid(ds, seeds, bien_the)
     if che_do == "tdsc":
-        # mỗi ô chạy có và không có kẻ tấn công (volLossAtt* và volLossNo*, Sec. 6.4)
-        # pwr_bong: luật PWR áp lên dòng của mọi lượt để đo rewSavedPwrManuf; khong_nn: lượt không phòng thủ bỏ nạn nhân
-        # (wallGainShare), một lượt mỗi (kịch bản, seed)
         chinh = [(vu, bp, vt, sd, None, BIEN_PHAP_TDSC,
                   dict(cfg={"khong_ke_tan_cong": not co, "bg_tuoi_dau": 720, "pwr_bong": True},
                        cot={"ke_tan_cong": int(co)}))
@@ -426,7 +417,7 @@ def danh_sach_viec(che_do: str, seeds: int, nhanh: bool = False, k_muc: list[flo
               for vu in ds for sd in range(seeds)]
         return chinh + nn
     if che_do == "tdsc_cu":
-        from scenarios.quet_vu_that import danh_sach_vu  # import muộn: quet_vu_that import quet_gd2
+        from scenarios.quet_vu_that import danh_sach_vu
         cu = [v for v in danh_sach_vu() if v["id"] in VU_TUONG_CU]
         return [(vu, bp, vt, sd, None, BIEN_PHAP_TDSC_CU,
                  dict(cfg={"bg_tuoi_dau": 720, "ton_kho_rua": bp == "pwrd_rua"}, cot={"ke_tan_cong": 1}))

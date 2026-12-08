@@ -29,15 +29,12 @@ class Farmer:
         self.v_tran = v_tran if v_tran is not None else 10 * Q
         self.so_vong = so_vong
         self.v_cua_so = 0.0
-        # pwr (defenses.pwr.PWR): thưởng tính trên khối lượng được ghi e = v − δ·y, trần áp lên e.
-        # Farmer biết trước π của swap (nền tảng công bố phần trẻ-hẹp của mỗi tick, Sec. 4.2).
         self.pwr = pwr
         self.e_cua_so = 0.0
         self.lich_su_ghi: list[tuple[int, int, float]] = []
-        # thưởng PWR giữ lại (đơn vị khối lượng, nhân σ ra thưởng): tổng và phần do lot của tường khớp
         self.chu_tuong = "attacker:0"
-        self.pwr_bong: Any = None  # PWR chỉ để đo (không đổi thưởng) khi lượt không có PWR
-        self.giu_lai_tong = self.giu_lai_tuong = 0.0  # (t, seq của dòng swap, e) để phản thực dùng lại
+        self.pwr_bong: Any = None
+        self.giu_lai_tong = self.giu_lai_tuong = 0.0
         self._cua_so = None
 
     @property
@@ -66,7 +63,6 @@ class Farmer:
         return thuong_bien - 1 + p_e * (1 - pool.fee) / r.sqrt_price_after ** 2
 
     def ke_hoach(self, pool: Any, p_e: float) -> tuple[float, float]:
-        # Trần Q áp lên khối lượng tính thưởng; v_tran (khối lượng mỗi bước) vẫn chặn v như cũ.
         hi = self.v_tran if self.Q is None else max(0.0, min(self.v_tran, self.Q - self.v_thuong))
         if hi <= 0:
             return 0.0, 0.0
@@ -106,7 +102,6 @@ class Farmer:
             r = pool.swap(self.owner, zero_for_one=False, amount_in=v)
             self.v_cua_so += r.amount_in
             if self.pwr is not None:
-                # Swap không đổi sổ lot, nên π tính từ các đoạn của chính swap vừa khớp.
                 e = self.pwr.du_dieu_kien(pool, r)
                 self.e_cua_so += e
                 self.lich_su_ghi.append((t, int(pool.log.rows[-1]["seq"]), e))
