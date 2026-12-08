@@ -17,8 +17,17 @@ class VictimToanTri:
 
     def __init__(self, owner: str, V: float, c_V: float, w: int = 1, t_vao: int = 0,
                  nguong: float = 0.01, c_von: float | None = None, vi_tri: str = "tren",
-                 he_so_phi: float = 1.0):
+                 he_so_phi: float = 1.0, pwr: Any = None, sigma_bien: float | None = None,
+                 cong_bo: Any = None):
         self.he_so_phi = he_so_phi
+        # PWR+D: cong_bo(pool, tick_lower, tick_upper) → hệ số chi phí cảm nhận (4 nếu khoảng chứa tick bị PLD gắn cờ)
+        self.cong_bo = cong_bo
+        # Nạn nhân informed biết luật PWR (bài TDSC Sec. 3.1): farmer chỉ mua ở tick có σ·(1 − δ·π) > f
+        # (Theorem 2, check C6 của verify_theory.py), nên V = 0 khi tick chứa giá không còn đáng mua.
+        # π tính trên lot của người khác, không gồm lot của chính nạn nhân (tránh vào/ra dao động).
+        self.pwr, self.sigma_bien = pwr, sigma_bien
+        if pwr is not None and sigma_bien is None:
+            raise ValueError("cần sigma_bien khi có pwr")
         self.owner = owner
         self.V, self.c_V, self.w = V, c_V, w
         self.t_vao, self.nguong = t_vao, nguong
@@ -32,7 +41,15 @@ class VictimToanTri:
         return sum(p.liquidity for p in pool.positions(self.owner) if p.id in self.vi_the)
 
     def uoc_V(self, t: int, pool: Any) -> float | None:
-        return self.V
+        if self.pwr is None:
+            return self.V
+        tick = tick_chua_gia(pool)
+        L = (pool.liquidity if tick == pool.tick else pool.liquidity_at(tick)) - self.L_hien_tai(pool)
+        if L <= 0:
+            return self.V
+        Y = sum(l for lo, hi, l in self.pwr.lot_tre_hep(pool, bo_owner=self.owner) if lo <= tick < hi)
+        pi = min(1.0, Y / L)
+        return self.V if self.sigma_bien * (1.0 - self.pwr.delta * pi) > pool.fee else 0.0
 
     def quan_sat(self, t: int, pool: Any) -> None:
         pass
@@ -53,11 +70,12 @@ class VictimToanTri:
         if not self.tick_lower <= tick < self.tick_upper:
             return
         L_minh = self.L_hien_tai(pool)
+        he = 1.0 if self.cong_bo is None else self.cong_bo(pool, self.tick_lower, self.tick_upper)
         if self.c_von is None:
             L_khac = (pool.liquidity if tick == pool.tick else pool.liquidity_at(tick)) - L_minh
-            muc_tieu = l_v_sao(pool.fee * self.he_so_phi, V, L_khac, self.c_V)
+            muc_tieu = l_v_sao(pool.fee * self.he_so_phi, V, L_khac, self.c_V * he)
         else:
-            muc_tieu = self.muc_tieu_theo_von(pool, V, tick)
+            muc_tieu = self.muc_tieu_theo_von(pool, V, tick, he)
         if muc_tieu > L_minh * (1 + self.nguong) and muc_tieu - L_minh > 0:
             pid, _, _ = pool.mint(self.owner, self.tick_lower, self.tick_upper, muc_tieu - L_minh)
             self.vi_the.append(pid)
@@ -74,7 +92,7 @@ class VictimToanTri:
                     self.vi_the.remove(pid)
 
 
-    def muc_tieu_theo_von(self, pool: Any, V: float, tick: int) -> float:
+    def muc_tieu_theo_von(self, pool: Any, V: float, tick: int, he: float = 1.0) -> float:
         phi = pool.fee_weight or (lambda w: 1.0)
         W = sum(p.liquidity * phi(p.tick_upper - p.tick_lower) for p in pool.positions()
                 if p.tick_lower <= tick < p.tick_upper and p.id not in self.vi_the)
@@ -82,7 +100,7 @@ class VictimToanTri:
             return 0.0
         ph = phi(self.tick_upper - self.tick_lower)
         g = ph * self.l_von
-        return max(0.0, math.sqrt(pool.fee * self.he_so_phi * V * W * g / self.c_von) - W) / ph
+        return max(0.0, math.sqrt(pool.fee * self.he_so_phi * V * W * g / (self.c_von * he)) - W) / ph
 
 
 class VictimThichNghi(VictimToanTri):
@@ -90,9 +108,9 @@ class VictimThichNghi(VictimToanTri):
     def __init__(self, owner: str, c_V: float, window: int = 24, H: int = 24, w: int = 1, t_vao: int = 0,
                  nguong: float = 0.10, c_von: float | None = None, vi_tri: str = "tren",
                  cach_uoc: str = "tat_ca", luat: str = "cua_so24", nua_doi: float = 72.0,
-                 he_so_phi: float = 1.0):
+                 he_so_phi: float = 1.0, cong_bo: Any = None):
         super().__init__(owner, V=float("nan"), c_V=c_V, w=w, t_vao=t_vao, nguong=nguong, c_von=c_von,
-                         vi_tri=vi_tri, he_so_phi=he_so_phi)
+                         vi_tri=vi_tri, he_so_phi=he_so_phi, cong_bo=cong_bo)
         if luat not in ("cua_so24", "ewma72", "bo_arb"):
             raise ValueError(f"luật ước không hợp lệ: {luat}")
         if luat == "bo_arb":

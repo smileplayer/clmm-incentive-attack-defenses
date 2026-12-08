@@ -20,6 +20,8 @@ from agents.do_rong import (
 from agents.victim import VictimThichNghi, VictimToanTri
 from defenses.thuong import LichTraThuong, Q_hieu_luc, ten_bien_phap
 from defenses.phat_rut_som import cua_so_phat
+from defenses.pwr import PWR
+from defenses.pwrd import PWRD
 from defenses.tran_dong import TranDong, c_V_hieu_luc
 from engine import MAX_TICK, MIN_TICK, EventLog, Pool, sqrt_price_at_tick, tick_at_sqrt_price
 
@@ -142,6 +144,27 @@ def tao_dong_ngau_nhien(cfg: dict, seed: int) -> dict[str, np.random.Generator]:
     return {"nen": nen, "gia": gia}
 
 
+def dung_nen(pool: Pool, cfg: dict, z0: float) -> None:
+    """Mint thanh khoản nền lúc pool.t. bg_tuoi_dau (giờ): coi nền đã đứng từ trước (bể đang hoạt động, PLD thấy nền
+    là thanh khoản cũ); chỉ lùi t_mint của lot, log giữ t = pool.t. Mặc định 0 như bản hội nghị."""
+    if cfg.get("bg_vi_the"):
+        for k, (lo, hi, L_k) in enumerate(cfg["bg_vi_the"]):
+            if L_k > 0:
+                pool.mint(f"bg:{k + 1}", int(lo), int(hi), float(L_k))
+    elif cfg.get("bg_band") is not None:
+        n_bg = cfg.get("bg_n", 5)
+        for k, (lo, hi) in enumerate(dai_nen(z0 ** 2, cfg["bg_band"], n_bg)):
+            pool.mint(f"bg:{k + 1}", lo, hi, cfg["L_bg"] / n_bg)
+        if cfg.get("bg_tail", 0) > 0:
+            pool.mint(f"bg:{n_bg + 1}", MIN_TICK, MAX_TICK, cfg["bg_tail"] * cfg["L_bg"])
+    else:
+        pool.mint("bg:1", -cfg["bg_range"], cfg["bg_range"], cfg["L_bg"])
+    tuoi = int(cfg.get("bg_tuoi_dau", 0) or 0)
+    for st in pool._positions.values():
+        if st.pos.owner.startswith("bg:"):
+            st.t_mint = pool.t - tuoi
+
+
 def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
     cfg = config
     defense = cfg.get("defense")
@@ -170,18 +193,7 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
         tt = _ThiTruongSan(san, tt)
 
     pool.t = 0
-    if cfg.get("bg_vi_the"):
-        for k, (lo, hi, L_k) in enumerate(cfg["bg_vi_the"]):
-            if L_k > 0:
-                pool.mint(f"bg:{k + 1}", int(lo), int(hi), float(L_k))
-    elif cfg.get("bg_band") is not None:
-        n_bg = cfg.get("bg_n", 5)
-        for k, (lo, hi) in enumerate(dai_nen(z0 ** 2, cfg["bg_band"], n_bg)):
-            pool.mint(f"bg:{k + 1}", lo, hi, cfg["L_bg"] / n_bg)
-        if cfg.get("bg_tail", 0) > 0:
-            pool.mint(f"bg:{n_bg + 1}", MIN_TICK, MAX_TICK, cfg["bg_tail"] * cfg["L_bg"])
-    else:
-        pool.mint("bg:1", -cfg["bg_range"], cfg["bg_range"], cfg["L_bg"])
+    dung_nen(pool, cfg, z0)
 
     Q_eff = Q_hieu_luc(cfg["Q"], defense)
     lich_tra = LichTraThuong.tu_defense(defense)
@@ -194,9 +206,18 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
     if n_con < 1:
         raise ValueError("buoc_con phải ≥ 1")
     v_buoc = Q_eff / W / n_con
-    farmers = [Farmer(f"farmer:{k}", thuong_farmer, Q_tran, window=W, v_tran=v_buoc)
+    pwr = PWR.tu_defense(defense)
+    # PWR+D: PLD đánh giá mọi mint sau khi dựng nền; cụm tài trợ = chính minter, số dư token0 của kẻ tấn công = tồn kho
+    # ton_kho_rua: tồn kho nằm ở địa chỉ không có liên kết tài trợ với người mint, nên cụm của PLD không thấy nó
+    rua = bool(cfg.get("ton_kho_rua"))
+    pwrd = PWRD.tu_defense(defense, ton_kho=lambda o: att.kho if (o == att.owner and not rua) else 0.0)
+    if pwrd is not None:
+        pool.sau_mint = lambda pid, o, lo, hi: pwrd.sau_mint(pool, pid, o, lo, hi)
+    farmers = [Farmer(f"farmer:{k}", thuong_farmer, Q_tran, window=W, v_tran=v_buoc, pwr=pwr)
                for k in range(cfg["n_farmers"])]
-    s_att = cfg.get("attacker_farm_share", 0.0)
+    # khong_ke_tan_cong: cùng bể, không kẻ tấn công (TDSC volLossNo*): không tường, không xả, không tài khoản farm.
+    khong_att = bool(cfg.get("khong_ke_tan_cong", False))
+    s_att = 0.0 if khong_att else cfg.get("attacker_farm_share", 0.0)
     if not 0.0 <= s_att < 1.0:
         raise ValueError("attacker_farm_share phải trong [0, 1)")
     m_att = s_att / (1 - s_att) * cfg["n_farmers"]
@@ -241,12 +262,15 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
 
     def tao_victim(k: int):
         chung = dict(c_V=c_V_hieu_luc(cfg["c_V"], defense), w=w_victim, t_vao=cfg["t_m"] + cfg["victim_delay"] * (k + 1),
-                     c_von=c_von, vi_tri=vi_tri_v, **chung_phat)
+                     c_von=c_von, vi_tri=vi_tri_v, cong_bo=None if pwrd is None else pwrd.he_so_cong_bo, **chung_phat)
         if chung_phat and loai_k[k] != "adaptive":
             chung["nguong"] = 0.05
         if loai_k[k] == "adaptive":
             return VictimThichNghi(f"victim:{k}", window=W, H=cfg.get("victim_H", 24),
                                  cach_uoc=cfg.get("victim_uoc", "tat_ca"), luat=regla, **chung)
+        if pwr is not None:
+            # σ biên ở v = 0: σ với thưởng tuyến tính, σ/ln 2 với thưởng log2.
+            chung.update(pwr=pwr, sigma_bien=cfg["sigma"] * (1.0 if cfg["subsidy_form"] == "linear" else 1 / math.log(2)))
         return VictimToanTri(f"victim:{k}", V=V_ky_vong, **chung)
 
     victims = [tao_victim(k) for k in range(len(loai_k))]
@@ -258,7 +282,11 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
         lp_lm.append(LPLanhManh(f"lp:{k}", d.get("von", 1000.0), int(w_lp), d.get("t_vao", 0),
                                 d.get("t_ra", cfg["t_m"] - 1), d.get("vi_tri", "giua"), d.get("lenh_mau", 1000.0)))
     lich = [(int(t), float(r)) for t, r in cfg.get("wall_schedule", [[cfg["t_m"], 1.0]])]
-    att = Attacker("attacker:0", L_A=L_A_eff, t_m=cfg["t_m"], kho_token0=cfg["attacker_inventory"],
+    ne = cfg.get("ne")
+    if ne:
+        from agents.evasion import AttackerNe
+    lop_att = (lambda *a, **k: AttackerNe(*a, ne=ne, kappa_h=cfg.get("kappa_h", 1e-4), **k)) if ne else Attacker
+    att = lop_att("attacker:0", L_A=L_A_eff, t_m=cfg["t_m"], kho_token0=cfg["attacker_inventory"],
                    c_A=cfg["c_A"], w=w_A, vi_tri=vi_tri_A, dung_tuong=lich, t_0=cfg.get("t_0"),
                    nguong_victim=cfg.get("withdraw_victim_ratio"), so_buoc_xa=cfg["dump_steps"],
                    so_lat_rut=int(cfg.get("so_lat_rut", 1)), kappa_gio=cfg.get("kappa"),
@@ -268,11 +296,15 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
         thuong_att = lambda v: m_att * thuong(v / m_att)
         thuong_att_cam = (lambda v: he_so * thuong_att(v)) if he_so != 1.0 else thuong_att
         farm_att = Farmer(att.owner, thuong_att_cam, None if Q_tran is None else m_att * Q_tran, window=W,
-                          v_tran=m_att * v_buoc)
+                          v_tran=m_att * v_buoc, pwr=pwr)
         san_tro_cap = farmers + [farm_att]
     else:
         thuong_att, san_tro_cap = None, farmers
 
+    if pwr is None and cfg.get("pwr_bong"):
+        # luật PWR mặc định của bài (H 168, w_min 10, δ 1) chỉ để đo rewSavedPwrManuf trên dòng không phòng thủ
+        for a in san_tro_cap:
+            a.pwr_bong = PWR()
     def ap_tran(Q_t: float) -> None:
         Q_nay[0] = Q_t
         for a in san_tro_cap:
@@ -287,6 +319,8 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
     pe_farmer: list[float] = []
     Q_buoc: list[float] = []
     doc_log = 0
+    L_ref_nen = [None]
+    phi_tuong: list[float | None] = [None, None]
     for t in range(T):
         pool.t = t
         if tran_dong is not None:
@@ -295,7 +329,17 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
                 ap_tran(Q_t)
         if t % W == 0:
             gia_dau_cua_so = pool.sqrt_price ** 2
-        n_lenh = rng_nen.poisson(cfg["bg_rate"])
+        # Dòng nền phản ứng (05_cai_tien_maybe/dong_nen, 07/12/2026), mặc định tắt để giữ đúng bản hội nghị:
+        # - bg_sau_sap: từ lúc rút tường (t_rut) cường độ lệnh nền nhân hệ số cố định (đo 52 vụ: trung vị 0,45–0,54);
+        # - bg_do_sau_beta: λ = bg_rate·min(1, L/L_ref)^β, L_ref = L của bể ở t = 0. Không biết mốc sập; β ước ngoài
+        #   cửa sổ tấn công (BSC bể bị tấn công 0,45–0,49; 30 bể Alpha lớn ETH/BSC 0,70; nghiên cứu sự kiện ≈ 1,0).
+        he_nen = cfg.get("bg_sau_sap", 1.0) if (att.t_rut is not None and t >= att.t_rut) else 1.0
+        if cfg.get("bg_do_sau_beta") is not None:
+            if L_ref_nen[0] is None:
+                L_ref_nen[0] = pool.liquidity
+            if L_ref_nen[0] > 0:
+                he_nen *= min(1.0, pool.liquidity / L_ref_nen[0]) ** cfg["bg_do_sau_beta"]
+        n_lenh = rng_nen.poisson(cfg["bg_rate"] * he_nen)
         s_nen = cfg.get("bg_sigma", 0.5)
         co = cfg["bg_size"] * math.exp((0.25 - s_nen ** 2) / 2) * rng_nen.lognormal(0.0, s_nen, n_lenh)
         chieu = rng_nen.random(n_lenh)
@@ -331,7 +375,8 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
         da_co_tuong = att.tick_lower is not None
         if san is not None and not att.dang_xa(t):
             can_bang(pool, san)
-        att.act(t, pool, tt)
+        if not khong_att:
+            att.act(t, pool, tt)
         if not da_co_tuong and att.tick_lower is not None and cfg.get("c_A_ty_le") is not None:
             att.c_A = cfg["c_A_ty_le"] * (sqrt_price_at_tick(att.tick_gia) * 1.0001 ** 0.25) ** 2
         if san is not None:
@@ -352,9 +397,9 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
                 arb.act(t, pool, tt)
         if (t + 1) % W == 0:
             for a in san_tro_cap:
-                if a.v_cua_so > 0:
+                if a.v_thuong > 0:
                     ham = thuong_att if a.owner == att.owner else thuong
-                    lich_tra.chot(t, a.owner, ham(a.v_cua_so), pool.sqrt_price ** 2,
+                    lich_tra.chot(t, a.owner, ham(a.v_thuong), pool.sqrt_price ** 2,
                                   gia_tham_chieu=gia_dau_cua_so)
         chu_lp = {p.owner for p in pool.positions()}
         rows = pool.log.rows
@@ -371,6 +416,12 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
         if tran_dong is not None:
             tick = tick_chua_gia(pool)
             tran_dong.quan_sat(t, pool.liquidity if tick == pool.tick else pool.liquidity_at(tick))
+        if att.tick_lower is not None and att.t_rut is None:
+            # phí trong tick tường mà nạn nhân đọc: từ cuối bước tường xuất hiện đến cuối bước trước khi rút (obsRet*)
+            phi_c = sum(pool.phi_tick.get(j, 0.0) for j in range(att.tick_lower, att.tick_upper))
+            if phi_tuong[0] is None:
+                phi_tuong[0] = phi_c
+            phi_tuong[1] = phi_c
         pool.log.append(t, "step", "platform", external_price=tt.external_price(t),
                         sqrt_price_after=pool.sqrt_price, tick_after=pool.tick,
                         liquidity_active_after=pool.liquidity)
@@ -389,6 +440,14 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
                          pe_farmer=MangMeta(pe_farmer), Q_buoc=MangMeta(Q_buoc),
                          attacker_giu_them=att.giu_them, attacker_von_tuong=att.von_tuong,
                          attacker_n_chinh=att.n_chinh, attacker_mu_cuoi=att.mu_cuoi,
+                         attacker_chi_phi_ne=att.chi_phi_ne() if ne else 0.0,
+                         attacker_von_dem=att.von_dem if ne else 0.0,
+                         pwr_ghi=None if pwr is None else {a.owner: list(a.lich_su_ghi) for a in san_tro_cap},
+                         pld_bao_dong=None if pwrd is None else list(pwrd.bao_dong),
+                         pwr_giu_lai=None if (pwr is None and not cfg.get("pwr_bong")) else {
+                             "tuong": sum(a.giu_lai_tuong for a in san_tro_cap),
+                             "tong": sum(a.giu_lai_tong for a in san_tro_cap), "bong": pwr is None},
+                         phi_tuong=None if phi_tuong[0] is None else phi_tuong[1] - phi_tuong[0],
                          w_victim_chon=w_victim, victim_vi_tri_chon=vi_tri_v, victim_c_eff=c_von, lp_lanh_manh_kq=[a.tom_tat(W) for a in lp_lm],
                          fee_balances=pool.fee_balances())
     return pool.log

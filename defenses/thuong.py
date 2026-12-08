@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections import deque
 
-TEN_HOP_LE = {None, "cap", "delay", "warn", "dyncap", "phat"}
+TEN_HOP_LE = {None, "cap", "delay", "warn", "dyncap", "phat", "pwr", "pwrd"}
 
 
 def ten_bien_phap(defense: dict | None) -> str | None:

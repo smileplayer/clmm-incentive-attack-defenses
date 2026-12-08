@@ -46,6 +46,16 @@ class Attacker:
         self._t_pico = 0
         self.n_chinh = 0
         self.mu_cuoi = 1.0
+        self.vi_the_phu: list[int] = []  # vị thế không phải tường (đệm, bụi của kẻ né) rút cùng tường
+
+    def _dat_khoang(self, pool: Any) -> None:
+        self.tick_lower, self.tick_upper = khoang_quanh_gia(pool, self.w, self.vi_tri)
+        self.tick_gia = tick_chua_gia(pool)
+
+    def _mint_tuong(self, t: int, pool: Any, L: float) -> None:
+        pid, a0, a1 = pool.mint(self.owner, self.tick_lower, self.tick_upper, L)
+        self.tuong.append(pid)
+        self._ghi_mint(pid, t, pool, a0, a1)
 
     def z_dung(self, pool: Any) -> float:
         return math.sqrt(self.c_A / (1 - pool.fee)) if self.c_A > 0 else 0.0
@@ -146,21 +156,18 @@ class Attacker:
             for t_dung, ty_le in self.lich:
                 if t == t_dung:
                     if self.tick_lower is None:
-                        self.tick_lower, self.tick_upper = khoang_quanh_gia(pool, self.w, self.vi_tri)
-                        self.tick_gia = tick_chua_gia(pool)
-                    pid, a0, a1 = pool.mint(self.owner, self.tick_lower, self.tick_upper, ty_le * self.L_A)
-                    self.tuong.append(pid)
-                    self._ghi_mint(pid, t, pool, a0, a1)
+                        self._dat_khoang(pool)
+                    self._mint_tuong(t, pool, ty_le * self.L_A)
             if self.tuong and self._den_luc_rut(t, pool):
                 self.mu_cuoi = self._L_tuong(pool) / self.L_A0 if self.L_A0 else 1.0
-                for pid in self.tuong:
+                for pid in self.tuong + self.vi_the_phu:
                     L = next((p.liquidity for p in pool.positions(self.owner) if p.id == pid), 0.0)
                     if L <= 0:
                         continue
                     for _ in range(self.so_lat_rut - 1):
                         pool.burn(pid, L / self.so_lat_rut)
                     pool.burn(pid)
-                for pid in self.tuong:
+                for pid in self.tuong + self.vi_the_phu:
                     pool.collect(pid)
                 self.t_rut = t
         if self.dang_xa(t) and self.kho > 0:

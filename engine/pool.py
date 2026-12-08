@@ -3,7 +3,7 @@ from __future__ import annotations
 import bisect
 import math
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from .log import EventLog
 from .tick_math import (
@@ -32,6 +32,9 @@ class SwapResult:
     tick_before: int
     tick_after: int
     ticks_crossed: int
+    # Các đoạn swap giữa hai tick khởi tạo: (tick đang hoạt động, lượng vào gộp phí v_i, thanh khoản L_i).
+    # Trong một đoạn tập vị thế hoạt động không đổi; PWR (Algorithm 1) dùng để tính π(s).
+    doan: list[tuple[int, float, float]] = field(default_factory=list)
 
 
 @dataclass
@@ -86,6 +89,10 @@ class Pool:
         self._sorted_ticks: list[int] = []
         self._positions: dict[int, _PositionState] = {}
         self._next_id = 1
+        # Hook sau mint (pid, owner, tick_lower, tick_upper), gọi khi trạng thái đã cập nhật; PWR+D dùng cho PLD.
+        self.sau_mint: Callable[[int, str, int, int], None] | None = None
+        # phí đã trả theo tick (token1; phí token0 nhân 1,0001^tick), cho obsRet* của bài TDSC
+        self.phi_tick: dict[int, float] = {}
 
     def _check_range(self, tick_lower: int, tick_upper: int) -> None:
         if tick_lower >= tick_upper:
@@ -176,6 +183,8 @@ class Pool:
                                        sqrt_price_at_tick(tick_upper), liquidity)
         self._log("mint", owner, position_id=pid, tick_lower=tick_lower, tick_upper=tick_upper,
                   liquidity=float(liquidity), amount0=a0, amount1=a1)
+        if self.sau_mint is not None:
+            self.sau_mint(pid, owner, tick_lower, tick_upper)
         return pid, a0, a1
 
     def burn(self, position_id: int, liquidity: float | None = None) -> tuple[float, float]:
@@ -254,6 +263,8 @@ class Pool:
     def swap(self, owner: str, zero_for_one: bool, amount_in: float | None = None,
              sqrt_price_limit: float | None = None) -> SwapResult:
         res = self._swap_core(zero_for_one, amount_in, sqrt_price_limit, commit=True)
+        for tick, v, _ in res.doan:
+            self.phi_tick[tick] = self.phi_tick.get(tick, 0.0) + v * self.fee * (1.0001 ** tick if zero_for_one else 1.0)
         if zero_for_one:
             self._log("swap", owner, amount0=res.amount_in, amount1=-res.amount_out, fee0=res.fee)
         else:
@@ -289,6 +300,7 @@ class Pool:
         remaining = math.inf if amount_in is None else float(amount_in)
         total_in = total_out = total_fee = 0.0
         crossed: list[tuple[int, float]] = []
+        doan: list[tuple[int, float, float]] = []
         gamma = 1.0 - self.fee
 
         while remaining > 0 and (z > limit if down else z < limit):
@@ -318,6 +330,8 @@ class Pool:
                 total_in += step_in
                 total_out += out
                 total_fee += fee_amt
+                if step_in > 0:
+                    doan.append((tick, step_in, L))
                 if remaining != math.inf:
                     remaining = 0.0 if step_in == remaining else remaining - step_in
             else:
@@ -355,7 +369,7 @@ class Pool:
                 self.fee_growth_global1 = g
             self.sqrt_price, self.tick, self.liquidity, self.liquidity_weighted = z, tick, L, Lw
         return SwapResult(total_in, total_out, total_fee, zero_for_one, z0, z, tick0, tick,
-                          abs(tick - tick0))
+                          abs(tick - tick0), doan)
 
     def position_amounts(self, position_id: int) -> tuple[float, float]:
         p = self._state(position_id).pos
