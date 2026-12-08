@@ -13,7 +13,7 @@
   obsRet*: phí trong tick tường (`phi_tuong`) có / không phòng thủ, fee-chasing (Def. observed fee retention).
   rewSavedPwrManuf: luật PWR áp lên dòng không phòng thủ (`pwr_giu_tuong` / `pwr_giu_tong`, tổng trên lưới):
   phần thưởng PWR giữ lại do lot của tường khớp (trong lượt PWR farmer gần như ngừng mua vào tường nên phần giữ lại
-  thật ≈ 0). wallGainShare: trung vị dc_paper(bỏ nạn nhân) / dc_paper(có nạn nhân informed), cùng kịch bản và seed.
+  thật ≈ 0). wallGainShare: trung vị loi_tang_them(bỏ nạn nhân) / loi_tang_them(có nạn nhân informed), cùng kịch bản và seed.
   deltaMed/Lo/Hi/Pos, grossMed (`dc_paper`), lossMed: lượt không phòng thủ của nạn nhân informed (seed 0 cho 322 và
   160 token1, bản hội nghị 365 và 177); đối chiếu lại trên lưới đủ 10 seed.
 - JSONL: một dòng mỗi khoá, có `commit` (cây làm việc phải sạch) và `machine`, `run` = 1.
@@ -31,12 +31,11 @@ import pandas as pd
 
 B_E2, SEED_E2 = 2000, 2026
 BP_GOC = "khong"
-BP_KHONG_NN = "khong_nn"  # lượt không phòng thủ bỏ nạn nhân (wallGainShare, supp S2)
+BP_KHONG_NN = "khong_nn"
 KHOA_GHEP = ["scenario_id", "seed"]
 TEN_BP = {"cap50": "Cfifty", "cap05": "Cfive", "delay168": "Dly", "warn40": "Wrn", "dyncap": "Dyn", "pen168": "Pen",
           "width": "Wid", "pwr": "Pwr", "pwrd": "Pwrd"}
 FEE_CHASING, INFORMED = "adaptive", "omniscient"
-# Đức 08/12: hai lựa chọn thời hạn cờ PWR+D chạy song song; `pwrd` = đến khi tường rút, `pwrd1d` = một ngày
 BIEN_THE_PWRD = {"pwrd": "flag until wall withdrawal", "pwrd1d": "flag 24 h"}
 
 
@@ -81,7 +80,7 @@ def giam_ghep_cap(df: pd.DataFrame, cot: str, bp: str, loai: str, ke_tan_cong: i
     kb = a.index.get_level_values("scenario_id").to_numpy()[ok]
     with np.errstate(divide="ignore", invalid="ignore"):
         tk = np.array([1.0 - xa[i].mean() / xb[i].mean() for i in mau_cum_hai_tang(kb, B, seed)])
-    tk = tk[np.isfinite(tk)]  # mẫu có trung bình gốc 0 không cho tỉ lệ; bỏ như metrics/gd2._ci
+    tk = tk[np.isfinite(tk)]
     return diem, float(np.quantile(tk, 0.025)), float(np.quantile(tk, 0.975))
 
 
@@ -125,8 +124,8 @@ def khoa_e2(df: pd.DataFrame, B: int = B_E2, seed: int = SEED_E2, pwrd: str = "p
         k["rewSavedPwrManuf"] = float(d.pwr_giu_tuong.sum() / d.pwr_giu_tong.sum())
     nn = df[df.bp == BP_KHONG_NN]
     if len(nn):
-        co = g.set_index(KHOA_GHEP).dc_paper.astype(float)
-        bo = nn.set_index(KHOA_GHEP).dc_paper.astype(float)
+        co = g.set_index(KHOA_GHEP).loi_tang_them.astype(float)
+        bo = nn.set_index(KHOA_GHEP).loi_tang_them.astype(float)
         if set(co.index) != set(bo.index) or bo.index.duplicated().any():
             raise ValueError("lượt bỏ nạn nhân không ghép đủ cặp với lượt không phòng thủ (informed)")
         k["wallGainShare"] = float((bo / co.loc[bo.index]).median())
@@ -161,7 +160,6 @@ def ghi_jsonl(khoa: dict, path, commit: str, machine: str, note: str = "", exp: 
 def commit_sach(repo) -> str:
     def git(*a: str) -> str:
         return subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True, text=True).stdout.strip()
-    # kết quả đo (ket_qua/) là dữ liệu, không phải mã đo; mọi thay đổi khác (kể cả file mã chưa theo dõi) thì chặn
     ban = "\n".join(d for d in git("status", "--porcelain", "--untracked-files=all").splitlines()
                     if not d[3:].strip('"').startswith("ket_qua/"))
     if ban:

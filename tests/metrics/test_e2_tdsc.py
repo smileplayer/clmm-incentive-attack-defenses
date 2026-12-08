@@ -20,7 +20,6 @@ def bang(n_kb: int = 3, n_sd: int = 2) -> pd.DataFrame:
     for s in range(n_kb):
         for e in range(n_sd):
             for vt in ("omniscient", "adaptive"):
-                # hai loại nạn nhân khác mức (cùng tỉ lệ cắt) để bắt nhầm loại
                 he = 1.0 if vt == "omniscient" else 5.0
                 d0 = he * (100.0 * (s + 1) + 10 * e)
                 v0 = he * (1e5 * (s + 1) + e)
@@ -28,7 +27,6 @@ def bang(n_kb: int = 3, n_sd: int = 2) -> pd.DataFrame:
                 for co in (1, 0):
                     g = dict(scenario_id=f"S{s}", seed=e, victim_type=vt, ke_tan_cong=co)
                     tc = co == 1
-                    # phí tường, phần PWR giữ lại (bóng) chỉ ở lượt bị tấn công; fee-chasing 9/10, informed 1/10
                     them0 = dict(phi_tuong=he * 10.0 * (s + 1) if tc else math.nan,
                                  pwr_giu_tuong=(9.0 if vt == "adaptive" else 1.0) if tc else math.nan,
                                  pwr_giu_tong=10.0 if tc else math.nan)
@@ -37,20 +35,18 @@ def bang(n_kb: int = 3, n_sd: int = 2) -> pd.DataFrame:
                                      vol_tong=v0 if tc else 2 * v0, vol_farmer=v0 / 10 if tc else v0 / 5,
                                      do_sap=sap0 if tc else math.nan,
                                      dc_paper=he * 18000.0 + s if tc else math.nan))
-                    cat = 0.0 if vt == "omniscient" else 0.68  # bản hội nghị: cap50 cắt 100% Δ informed
+                    cat = 0.0 if vt == "omniscient" else 0.68
                     rows.append(dict(g, bp="cap50", phi_tuong=0.75 * them0["phi_tuong"],
                                      loi_tang_them=cat * d0 if tc else math.nan,
                                      victim_loss_full=0.65 * he * 50.0 * (s + 1) if tc else math.nan,
                                      subsidy_total=560.0 * he, vol_tong=0.75 * v0 if tc else 0.9 * 2 * v0,
                                      vol_farmer=0.55 * v0 / 10 if tc else 0.65 * v0 / 5,
                                      do_sap=sap1 if tc else math.nan, dc_paper=17000.0 if tc else math.nan))
-            # wallGainShare: lượt bỏ nạn nhân (bp khong_nn), metric = 3% metric có nạn nhân của nạn nhân informed
             rows.append(dict(scenario_id=f"S{s}", seed=e, victim_type="omniscient", ke_tan_cong=1, bp="khong_nn",
-                             dc_paper=0.03 * (18000.0 + s)))
+                             loi_tang_them=0.03 * (100.0 * (s + 1) + 10 * e), dc_paper=0.97 * (18000.0 + s)))
     return pd.DataFrame(rows)
 
 
-# --- bootstrap cụm hai tầng ---
 
 def test_mau_hai_tang_dung_cau_truc():
     kb = np.array(["A"] * 3 + ["B"] * 2 + ["C"] * 4)
@@ -67,14 +63,12 @@ def test_mau_hai_tang_dung_cau_truc():
 
 
 def test_hai_tang_lay_lai_ca_seed_trong_kich_ban():
-    # trung bình kịch bản bằng nhau, chỉ seed dao động: lấy lại kịch bản thôi thì khoảng rỗng, hai tầng thì không
     kb = np.repeat(["A", "B", "C", "D"], 5)
     x = np.tile(np.arange(5.0), 4)
     tk = np.array([x[i].mean() for i in mau_cum_hai_tang(kb, B=500, seed=2026)])
     assert np.quantile(tk, 0.975) - np.quantile(tk, 0.025) > 0.5
 
 
-# --- mức giảm ghép cặp ---
 
 def test_giam_ghep_cap_ty_le_hang():
     d = bang()
@@ -96,7 +90,6 @@ def test_giam_ghep_cap_gia_tri_rong_bao_loi_tru_khi_bo_nan():
     d.loc[chon, "victim_loss_full"] = math.nan
     with pytest.raises(ValueError, match="rỗng"):
         giam_ghep_cap(d, "victim_loss_full", "cap50", "adaptive", B=0)
-    # bỏ cặp S2: (0,65·50 + 0,65·50 + 0,65·100 + 0,65·100) / (50 + 50 + 100 + 100) → cắt 0,35
     assert giam_ghep_cap(d, "victim_loss_full", "cap50", "adaptive", B=0, bo_nan=True)[0] == pytest.approx(0.35)
     d.loc[chon, "victim_loss_full"] = 0.0
     d.loc[chon & (d.seed == 0), "victim_loss_full"] = math.nan
@@ -104,7 +97,6 @@ def test_giam_ghep_cap_gia_tri_rong_bao_loi_tru_khi_bo_nan():
 
 
 def test_ci_bo_mau_bootstrap_co_goc_bang_0():
-    # mẫu chỉ rút kịch bản B có trung bình gốc 0 → 0/0; bỏ mẫu đó như bản hội nghị (metrics/gd2._ci)
     d = pd.DataFrame([dict(scenario_id=s, seed=0, victim_type="adaptive", ke_tan_cong=1, bp=bp, x=x)
                       for s, bp, x in (("A", "khong", 10.0), ("A", "p", 5.0), ("B", "khong", 0.0), ("B", "p", 0.0))])
     diem, lo, hi = giam_ghep_cap(d, "x", "p", "adaptive", B=200)
@@ -118,7 +110,6 @@ def test_giam_ghep_cap_thieu_cap_bao_loi():
         giam_ghep_cap(d, "loi_tang_them", "cap50", "adaptive", B=50)
 
 
-# --- các khoá ---
 
 def test_khoa_e2_tren_bang_tong_hop():
     k = khoa_e2(bang(), B=300)
@@ -133,13 +124,12 @@ def test_khoa_e2_tren_bang_tong_hop():
     assert k["deltaMed"] == pytest.approx(205.0) and k["deltaPos"] == 6
     assert 100.0 <= k["deltaLo"] <= 205.0 <= k["deltaHi"] <= 310.0
     assert k["grossMed"] == pytest.approx(18001.0) and k["lossMed"] == pytest.approx(100.0)
-    assert not any(x.endswith("Pwr") for x in k)  # chỉ khoá của biện pháp có trong bảng
+    assert not any(x.endswith("Pwr") for x in k)
     assert k["obsRetCfifty"] == pytest.approx(0.75)
     assert k["rewSavedPwrManuf"] == pytest.approx(0.9)
     assert k["wallGainShare"] == pytest.approx(0.03)
 
 
-# --- JSONL ---
 
 def test_ghi_jsonl_mot_dong_moi_khoa(tmp_path):
     p = tmp_path / "E2" / "e2.jsonl"
@@ -175,17 +165,16 @@ def test_commit_sach_tu_choi_cay_ban(tmp_path):
     assert len(h) >= 7
     (tmp_path / "ket_qua" / "gd2").mkdir(parents=True)
     (tmp_path / "ket_qua" / "gd2" / "tomtat.csv").write_text("a\n1\n", encoding="utf-8")
-    assert commit_sach(tmp_path) == h          # kết quả đo mới trong ket_qua/ không phải mã đo
+    assert commit_sach(tmp_path) == h
     (tmp_path / "b.py").write_text("y = 1\n", encoding="utf-8")
     with pytest.raises(RuntimeError, match="commit"):
-        commit_sach(tmp_path)                  # mã mới chưa commit thì chặn
+        commit_sach(tmp_path)
     (tmp_path / "b.py").unlink()
     (tmp_path / "a.py").write_text("x = 2\n", encoding="utf-8")
     with pytest.raises(RuntimeError, match="commit"):
         commit_sach(tmp_path)
 
 
-# --- khối tường cũ ---
 
 def test_khoa_e2_cu():
     from metrics.e2_tdsc import khoa_e2_cu
@@ -200,15 +189,14 @@ def test_khoa_e2_cu():
 
 
 
-# --- hai lựa chọn thời hạn cờ PWR+D (Đức 08/12): chọn biến thể nào báo thành khoá *Pwrd ---
 
 def bang_hai_pwrd():
     b = bang()
     pw = b[b.bp == "cap50"].copy()
-    pw["bp"] = "pwrd"                      # cắt Δ fee-chasing 0,32
+    pw["bp"] = "pwrd"
     p1 = b[b.bp == "khong"].copy()
     p1["bp"] = "pwrd1d"
-    p1["loi_tang_them"] = 0.5 * p1["loi_tang_them"]  # cắt 0,5
+    p1["loi_tang_them"] = 0.5 * p1["loi_tang_them"]
     return pd.concat([b, pw, p1], ignore_index=True)
 
 
