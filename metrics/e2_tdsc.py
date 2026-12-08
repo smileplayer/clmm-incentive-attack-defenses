@@ -170,7 +170,7 @@ def commit_sach(repo) -> str:
 def main(argv=None) -> Path:
     from metrics.gd2 import them_cot
     ap = argparse.ArgumentParser(description="E2 TDSC: bảng tóm tắt --tdsc → JSONL cho kit95 ingest")
-    ap.add_argument("--vao", default="ket_qua/gd2/tomtat_tdsc_f001.csv")
+    ap.add_argument("--vao", default="ket_qua/gd2/tomtat_tdsc_f001_v2.csv")
     ap.add_argument("--ra", required=True, help="vd ../tdsc_overleaf/results/E2/e2.jsonl")
     ap.add_argument("--machine", required=True)
     ap.add_argument("--note", default="")
