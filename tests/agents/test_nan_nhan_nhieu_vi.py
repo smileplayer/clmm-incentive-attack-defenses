@@ -136,3 +136,16 @@ def test_che_do_tdsc_nn():
     assert len(viec) == len({v[0]["id"] for v in goc}) * len(bang) * 2 * 2
     assert quet_gd2.file_tdsc_nn("f001_sau045_that") == "ket_qua/gd2/tomtat_tdsc_nn_f001_sau045_that.csv"
     assert "tdsc_nn" in quet_gd2.TDSC_CHE_DO
+
+
+def test_tran_ngan_sach_khong_doi_khi_ha_tran_thuong():
+    """Ngân sách là của ví, không theo biện pháp: hạ trần thưởng (cap50 làm Q hiệu lực còn một nửa) không được kéo trần
+    L mỗi ví xuống. Lỗi 09/12: trần tính từ V kỳ vọng sau khi hạ Q, ra 0, nên dưới cap50 không ví nào vào."""
+    from scenarios.quet_gd2 import BIEN_PHAP
+    cfg = cfg_nho(n_victims=10, victim_type="adaptive", victim_vao_that=True, victim_tran_lemma4=True, scenario_id="NN")
+    tran = {}
+    for ten, bp in (("khong", None), ("cap50", BIEN_PHAP["cap50"])):
+        meta = run_frame({**cfg, "defense": bp}, 0).attrs["meta"]
+        tran[ten] = meta["victim_L_tran"]
+    assert tran["khong"] > 0
+    assert tran["cap50"] == pytest.approx(tran["khong"], rel=1e-12)

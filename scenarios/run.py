@@ -157,8 +157,8 @@ def gio_vao_nan_nhan(cfg: dict, seed: int) -> list[int]:
 
 
 def tran_L_nan_nhan(cfg: dict, V: float, L_A: float) -> float | None:
-    """Trần L mỗi ví khi `victim_tran_lemma4`: L* Lemma 4 của một nạn nhân toàn tri (phí, V kỳ vọng, L_A, c_V gốc, không
-    nhân hệ số của biện pháp) chia số nạn nhân; tổng các ví không vượt mức một nạn nhân đơn. Tắt cờ thì None."""
+    """Trần L mỗi ví khi `victim_tran_lemma4`: L* Lemma 4 của một nạn nhân toàn tri (phí, V kỳ vọng khi không phòng thủ, L_A,
+    c_V gốc; không theo biện pháp) chia số nạn nhân; tổng các ví không vượt mức một nạn nhân đơn. Tắt cờ thì None."""
     if not cfg.get("victim_tran_lemma4"):
         return None
     return l_v_sao(cfg["fee"], V, L_A, cfg["c_V"]) / _so_nan_nhan(cfg)
@@ -285,7 +285,8 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
         chung_phat["he_so_phi"] = min(1.0, tau / d_phat)
 
     gio_vao = gio_vao_nan_nhan(cfg, seed)
-    L_tran = tran_L_nan_nhan(cfg, V_ky_vong, L_A_eff)
+    # ngân sách là của ví, không theo biện pháp: tính từ Q gốc, không từ Q_eff đã hạ trần (cap50 làm trần về 0)
+    L_tran = tran_L_nan_nhan(cfg, (cfg["n_farmers"] + m_att) * cfg["Q"], L_A_eff)
 
     def tao_victim(k: int):
         chung = dict(c_V=c_V_hieu_luc(cfg["c_V"], defense), w=w_victim, t_vao=gio_vao[k], L_tran=L_tran,
