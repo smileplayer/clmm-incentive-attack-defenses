@@ -17,7 +17,7 @@ from agents.farmer import Farmer, thuong_log, thuong_tuyen_tinh
 from agents.do_rong import (
     DO_SAP_PRIOR, LUOI_W, VI_TRI, LPLanhManh, chon_khoang_rui_ro, l_tren_von, tao_phi, w_sao_hinh_hoc,
 )
-from agents.victim import VictimThichNghi, VictimToanTri
+from agents.victim import VictimThichNghi, VictimToanTri, l_v_sao, mau_u_vao
 from defenses.thuong import LichTraThuong, Q_hieu_luc, ten_bien_phap
 from defenses.phat_rut_som import cua_so_phat
 from defenses.pwr import PWR
@@ -135,6 +135,33 @@ def _tao_thuong(cfg: dict, Q: float, tran: list[float] | None = None):
             return (lambda v: s * tran[0] * math.log2(1 + v / tran[0])), None
         return thuong_log(s, Q), None
     raise ValueError(f"subsidy_form lạ: {cfg['subsidy_form']}")
+
+
+def _so_nan_nhan(cfg: dict) -> int:
+    mix = cfg.get("victim_mix")
+    return int(sum(int(v) for v in mix.values())) if mix is not None else int(cfg["n_victims"])
+
+
+def gio_vao_nan_nhan(cfg: dict, seed: int) -> list[int]:
+    """Giờ vào của từng nạn nhân. Mặc định t_m + victim_delay·(k + 1). Với `victim_vao_that`: t_m + round(u·(t_0 − t_m)),
+    u lấy mẫu từ phân phối thật (`mau_u_vao`), xếp tăng; dòng ngẫu nhiên riêng theo (seed, scenario_id) nên mọi biện pháp
+    và lượt không kẻ tấn công của cùng ô có cùng giờ vào."""
+    n = _so_nan_nhan(cfg)
+    if not cfg.get("victim_vao_that"):
+        return [int(cfg["t_m"] + cfg["victim_delay"] * (k + 1)) for k in range(n)]
+    if cfg.get("t_0") is None:
+        raise ValueError("victim_vao_that cần t_0 (giờ rút tường)")
+    rng = np.random.default_rng([int(seed), zlib.crc32(str(cfg.get("scenario_id")).encode("utf-8")), 9091])
+    u = np.sort(mau_u_vao(rng, n))
+    return [int(cfg["t_m"] + round(float(x) * (cfg["t_0"] - cfg["t_m"]))) for x in u]
+
+
+def tran_L_nan_nhan(cfg: dict, V: float, L_A: float) -> float | None:
+    """Trần L mỗi ví khi `victim_tran_lemma4`: L* Lemma 4 của một nạn nhân toàn tri (phí, V kỳ vọng, L_A, c_V gốc, không
+    nhân hệ số của biện pháp) chia số nạn nhân; tổng các ví không vượt mức một nạn nhân đơn. Tắt cờ thì None."""
+    if not cfg.get("victim_tran_lemma4"):
+        return None
+    return l_v_sao(cfg["fee"], V, L_A, cfg["c_V"]) / _so_nan_nhan(cfg)
 
 
 def tao_dong_ngau_nhien(cfg: dict, seed: int) -> dict[str, np.random.Generator]:
@@ -257,8 +284,11 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
         tau = float(cfg.get("victim_giu_du_kien", W))
         chung_phat["he_so_phi"] = min(1.0, tau / d_phat)
 
+    gio_vao = gio_vao_nan_nhan(cfg, seed)
+    L_tran = tran_L_nan_nhan(cfg, V_ky_vong, L_A_eff)
+
     def tao_victim(k: int):
-        chung = dict(c_V=c_V_hieu_luc(cfg["c_V"], defense), w=w_victim, t_vao=cfg["t_m"] + cfg["victim_delay"] * (k + 1),
+        chung = dict(c_V=c_V_hieu_luc(cfg["c_V"], defense), w=w_victim, t_vao=gio_vao[k], L_tran=L_tran,
                      c_von=c_von, vi_tri=vi_tri_v, cong_bo=None if pwrd is None else pwrd.he_so_cong_bo, **chung_phat)
         if chung_phat and loai_k[k] != "adaptive":
             chung["nguong"] = 0.05
@@ -420,7 +450,7 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
         tt.external_price(T - 1)
         ghi["soc"] = list(tt.soc)
     P_cuoi = pool.sqrt_price ** 2
-    pool.log.meta = dict(cfg, c_A=att.c_A, seed=seed, Q_eff=Q_eff, subsidy_pending=lich_tra.con_treo(P_cuoi),
+    pool.log.meta = dict(cfg, c_A=att.c_A, seed=seed, V_ky_vong=V_ky_vong, victim_t_vao=list(gio_vao), victim_L_tran=L_tran, Q_eff=Q_eff, subsidy_pending=lich_tra.con_treo(P_cuoi),
                          subsidy_pending_attacker=lich_tra.con_treo(P_cuoi, att.owner),
                          subsidy_clawed=lich_tra.da_thu_hoi, attacker_farm_accounts=m_att, t_rut=att.t_rut,
                          wall_tick=att.tick_gia, wall_range=(att.tick_lower, att.tick_upper), L_A_eff=L_A_eff, attacker_inventory_left=att.kho, P0=z0 ** 2, arb_da_chi=arb.da_chi,

@@ -6,6 +6,18 @@ from typing import Any
 
 from agents.base import Market, khoang_quanh_gia, tick_chua_gia
 
+U_VAO_THAT = (0.0, 0.011, 0.025, 0.072, 0.103, 0.144, 0.238, 0.251, 0.254, 0.306, 0.393, 0.469, 0.527, 0.574, 0.631,
+              0.701, 0.729, 0.816, 0.898, 0.94, 1.0)
+
+
+def mau_u_vao(rng, n: int):
+    """Lấy n mẫu u = (giờ vào − t_m)/(t_b − t_m) của nạn nhân thật (U_VAO_THAT: phân vị 0, 5, …, 100%).
+
+    Nguồn: 268 ví nạn nhân hẹp (≤ 10 tick, mint đầu sau t_m, còn ở tường lúc sập) ở 16 vụ BSC có ví, mỗi vụ trọng số như
+    nhau (`05_cai_tien_maybe/kiem_tac_nhan/nan_nhan_that.py`). Lấy mẫu nghịch đảo hàm phân phối, nội suy tuyến tính."""
+    import numpy as np
+    return np.interp(rng.random(n), np.linspace(0.0, 1.0, len(U_VAO_THAT)), U_VAO_THAT)
+
 
 def l_v_sao(f: float, V: float, L_A: float, c_V: float) -> float:
     if L_A <= 0:
@@ -18,8 +30,9 @@ class VictimToanTri:
     def __init__(self, owner: str, V: float, c_V: float, w: int = 1, t_vao: int = 0,
                  nguong: float = 0.01, c_von: float | None = None, vi_tri: str = "tren",
                  he_so_phi: float = 1.0, pwr: Any = None, sigma_bien: float | None = None,
-                 cong_bo: Any = None):
+                 cong_bo: Any = None, L_tran: float | None = None):
         self.he_so_phi = he_so_phi
+        self.L_tran = L_tran
         self.cong_bo = cong_bo
         self.pwr, self.sigma_bien = pwr, sigma_bien
         if pwr is not None and sigma_bien is None:
@@ -72,6 +85,8 @@ class VictimToanTri:
             muc_tieu = l_v_sao(pool.fee * self.he_so_phi, V, L_khac, self.c_V * he)
         else:
             muc_tieu = self.muc_tieu_theo_von(pool, V, tick, he)
+        if self.L_tran is not None:
+            muc_tieu = min(muc_tieu, self.L_tran)
         if muc_tieu > L_minh * (1 + self.nguong) and muc_tieu - L_minh > 0:
             pid, _, _ = pool.mint(self.owner, self.tick_lower, self.tick_upper, muc_tieu - L_minh)
             self.vi_the.append(pid)
@@ -104,9 +119,9 @@ class VictimThichNghi(VictimToanTri):
     def __init__(self, owner: str, c_V: float, window: int = 24, H: int = 24, w: int = 1, t_vao: int = 0,
                  nguong: float = 0.10, c_von: float | None = None, vi_tri: str = "tren",
                  cach_uoc: str = "tat_ca", luat: str = "cua_so24", nua_doi: float = 72.0,
-                 he_so_phi: float = 1.0, cong_bo: Any = None):
+                 he_so_phi: float = 1.0, cong_bo: Any = None, L_tran: float | None = None):
         super().__init__(owner, V=float("nan"), c_V=c_V, w=w, t_vao=t_vao, nguong=nguong, c_von=c_von,
-                         vi_tri=vi_tri, he_so_phi=he_so_phi, cong_bo=cong_bo)
+                         vi_tri=vi_tri, he_so_phi=he_so_phi, cong_bo=cong_bo, L_tran=L_tran)
         if luat not in ("cua_so24", "ewma72", "bo_arb"):
             raise ValueError(f"luật ước không hợp lệ: {luat}")
         if luat == "bo_arb":
