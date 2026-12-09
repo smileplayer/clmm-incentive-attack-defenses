@@ -41,6 +41,18 @@ BIEN_PHAP_TDSC = {
     "pwrd": {"name": "pwrd", "H": 168, "w_min": 10, "delta": 1.0},
     "pwrd1d": {"name": "pwrd", "H": 168, "w_min": 10, "delta": 1.0, "han_co": 24},
 }
+HE_SO_PWRD = (1.5, 2.0, 10.0)
+
+
+def bien_phap_he_so(muc) -> dict:
+    """PWR+D với hệ số cảnh báo khác 4 (bài TDSC dùng 4): tên pwrd<10·he_so>, vd 1,5 → pwrd15, 10 → pwrd100."""
+    return {f"pwrd{round(h * 10)}": dict(BIEN_PHAP_TDSC["pwrd"], he_so=float(h)) for h in muc}
+
+
+def file_tdsc_heso(bien_the: str) -> str:
+    return f"ket_qua/gd2/tomtat_tdsc_heso_{bien_the}.csv"
+
+
 BIEN_PHAP_TDSC_CU = {"khong": None, "pwr": BIEN_PHAP_TDSC["pwr"], "pwrd": BIEN_PHAP_TDSC["pwrd"],
                      "pwrd_rua": BIEN_PHAP_TDSC["pwrd"]}
 VU_TUONG_CU = ["VU_0x380a_26369", "VU_0x430d_58118", "VU_0x430d_59769", "VU_0x8a37_20556", "VU_0x9485_-53450",
@@ -83,6 +95,7 @@ KHOA = ["scenario_id", "bp", "victim_type", "seed"]
 KHOA_FARM = ["scenario_id", "farm_share", "bp", "victim_type", "seed"]
 KHOA_F = ["scenario_id", "m_LA", "bp", "victim_type", "seed"]
 KHOA_TDSC = ["scenario_id", "bp", "victim_type", "ke_tan_cong", "seed"]
+TDSC_CHE_DO = ("tdsc", "tdsc_wid", "tdsc_cu", "tdsc_heso")
 
 
 def to_hop_k_nho(k_muc: list[float] | None = None) -> list[dict]:
@@ -367,7 +380,7 @@ def _viec_tdsc_wid(ds: list[dict], seeds: int, bien_the: str = "f001") -> list[t
 
 
 def danh_sach_viec(che_do: str, seeds: int, nhanh: bool = False, k_muc: list[float] | None = None,
-                   bien_the: str = "f001") -> list[tuple]:
+                   bien_the: str = "f001", he_so: list[float] | None = None) -> list[tuple]:
     ds = (to_hop_k_nho(k_muc) if che_do == "k_nho" else to_hop_luoi() if che_do == "luoi"
           else json.loads(FILE_TO_HOP.read_text(encoding="utf-8")))
     if nhanh:
@@ -416,6 +429,12 @@ def danh_sach_viec(che_do: str, seeds: int, nhanh: bool = False, k_muc: list[flo
                dict(cfg={"khong_ke_tan_cong": False, "bg_tuoi_dau": 720, "n_victims": 0}, cot={"ke_tan_cong": 1}))
               for vu in ds for sd in range(seeds)]
         return chinh + nn
+    if che_do == "tdsc_heso":
+        bang = bien_phap_he_so(HE_SO_PWRD if he_so is None else he_so)
+        return [(vu, bp, vt, sd, None, bang,
+                 dict(cfg={"khong_ke_tan_cong": not co, "bg_tuoi_dau": 720, "pwr_bong": True},
+                      cot={"ke_tan_cong": int(co)}))
+                for vu in ds for bp in bang for vt in LOAI_VICTIM for sd in range(seeds) for co in (True, False)]
     if che_do == "tdsc_cu":
         from scenarios.quet_vu_that import danh_sach_vu
         cu = [v for v in danh_sach_vu() if v["id"] in VU_TUONG_CU]
@@ -519,7 +538,8 @@ def so_moi_gio(vao_moi: str = "ket_qua/gd2/tomtat_moi_gio_f001.csv", vao_cu: str
 def chay(seeds: int, out: Path, nhanh: bool = False, farm: bool = False, k_nho: bool = False,
          luoi: bool = False, bien_the: str = "goc", phat: bool = False, F: bool = False, V: bool = False,
          k_muc: list[float] | None = None, luat: str | None = None, phat_b7: bool = False,
-         moi_gio: bool = False, tdsc: bool = False, tdsc_wid: bool = False, tdsc_cu: bool = False) -> None:
+         moi_gio: bool = False, tdsc: bool = False, tdsc_wid: bool = False, tdsc_cu: bool = False,
+         tdsc_heso: bool = False, he_so: list[float] | None = None) -> None:
     warnings.filterwarnings("ignore")
     che_do = ("farm" if farm else "k_nho" if k_nho else "luoi" if luoi else "phat" if phat else "F" if F
               else "V" if V else "chinh")
@@ -533,11 +553,13 @@ def chay(seeds: int, out: Path, nhanh: bool = False, farm: bool = False, k_nho: 
         che_do = "tdsc"
     if tdsc_cu:
         che_do = "tdsc_cu"
+    if tdsc_heso:
+        che_do = "tdsc_heso"
     if tdsc_wid:
         if not (bien_the == "f001" or bien_the.startswith("f001_")):
             raise ValueError("tdsc_wid dựng c_V_von theo họ biến thể f001 (phí 0,01%)")
         che_do = "tdsc_wid"
-    khoa = (KHOA_B7 if che_do == "phat_b7" else KHOA_TDSC if che_do in ("tdsc", "tdsc_wid", "tdsc_cu")
+    khoa = (KHOA_B7 if che_do == "phat_b7" else KHOA_TDSC if che_do in TDSC_CHE_DO
             else KHOA if che_do.startswith("luat_") or che_do in ("chinh", "luoi", "phat", "V", "moi_gio")
             else KHOA_F if che_do == "F" else KHOA_FARM)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -551,13 +573,13 @@ def chay(seeds: int, out: Path, nhanh: bool = False, farm: bool = False, k_nho: 
     def ma(vu, bp, vt, sd, fs, *_, ex=None):
         if che_do == "phat_b7":
             return (vu["id"], bp, vt, str(int(ex["cot"]["bao_phat"])), str(float(ex["cot"]["kappa"])), str(sd))
-        if che_do in ("tdsc", "tdsc_wid", "tdsc_cu"):
+        if che_do in TDSC_CHE_DO:
             return (vu["id"], bp, vt, str(ex["cot"]["ke_tan_cong"]), str(sd))
         if "_m_LA" in vu:
             return (vu["id"], str(vu["_m_LA"]), bp, vt, str(sd))
         return (vu["id"], bp, vt, str(sd)) if fs is None else (vu["id"], str(fs), bp, vt, str(sd))
 
-    viec = [v for v in danh_sach_viec(che_do, seeds, nhanh, k_muc, bien_the=bien_the) if ma(*v[:5], ex=v[6] if len(v) > 6 else None) not in da_co]
+    viec = [v for v in danh_sach_viec(che_do, seeds, nhanh, k_muc, bien_the=bien_the, he_so=he_so) if ma(*v[:5], ex=v[6] if len(v) > 6 else None) not in da_co]
     print(f"[{che_do}] {len(da_co)} lượt đã có, còn {len(viec)} lượt → {out}")
     t0 = time.time()
     with out.open("a", encoding="utf-8", newline="") as f:
@@ -567,7 +589,7 @@ def chay(seeds: int, out: Path, nhanh: bool = False, farm: bool = False, k_nho: 
                              ex[0]["cot"] if ex else None)
             if w is None:
                 thieu = [k for k in r if cot and k not in cot]
-                if thieu and che_do in ("tdsc", "tdsc_wid", "tdsc_cu"):
+                if thieu and che_do in TDSC_CHE_DO:
                     raise ValueError(f"{out} đo bằng mã cũ, thiếu cột {thieu[:6]}; nối tiếp sẽ bỏ các cột này. "
                                      "Dùng --out file mới.")
                 cot = cot or list(r)
@@ -599,6 +621,9 @@ if __name__ == "__main__":
     nhom.add_argument("--tdsc", action="store_true", help="E2 bài TDSC: BIEN_PHAP_TDSC (có PWR), mặc định phí 0,01%%")
     nhom.add_argument("--tdsc_wid", action="store_true", help="E2 bài TDSC, width fee: lưới α × w0 kiểu S3, phí 0,01%%")
     nhom.add_argument("--tdsc_cu", action="store_true", help="E2 bài TDSC, khối tường cũ: vụ hiệu chỉnh × PWR/PWR+D × tồn kho")
+    nhom.add_argument("--tdsc_heso", action="store_true",
+                      help="E2 bài TDSC: độ nhạy PWR+D theo hệ số cảnh báo (pwrd15/20/100), cùng ô với --tdsc; ghi file riêng")
+    ap.add_argument("--he_so", default=None, help="với --tdsc_heso: các hệ số cách nhau dấu phẩy (mặc định 1.5,2,10)")
     ap.add_argument("--tau_nn", type=float, default=None, help="B7: giờ nạn nhân dự kiến giữ vị thế (mặc định một cửa sổ = 24); dùng kèm --out khác")
     ap.add_argument("--so_phat_b7", action="store_true", help="B7: in bảng tóm tắt từ tomtat_phat_b7_f001.csv rồi thoát")
     ap.add_argument("--so_moi_gio", action="store_true", help="B8: in bảng so kẻ tấn công moi_gio với cố định rồi thoát")
@@ -631,7 +656,8 @@ if __name__ == "__main__":
               .to_string(index=False))
         raise SystemExit
     if a.bien_the is None:
-        a.bien_the = "f001" if (a.luat or a.phat_b7 or a.moi_gio or a.tdsc or a.tdsc_wid or a.tdsc_cu) else "goc"
+        a.bien_the = "f001" if (a.luat or a.phat_b7 or a.moi_gio or a.tdsc or a.tdsc_wid or a.tdsc_cu
+                                or a.tdsc_heso) else "goc"
     k_muc = [float(x) for x in a.k_muc.split(",")] if a.k_muc else None
     che = ("farm_" if a.farm else ("knho_rat_" if k_muc else "knho_") if a.k_nho else "luoi_" if a.luoi else "phat_" if a.phat
            else "F_" if a.F else "V_" if a.V else "")
@@ -642,8 +668,9 @@ if __name__ == "__main__":
                 else f"ket_qua/gd2/tomtat_tdsc_{bt[:-1] or 'goc'}.csv" if a.tdsc
                 else f"ket_qua/gd2/tomtat_tdsc_wid_{bt[:-1] or 'goc'}.csv" if a.tdsc_wid
                 else f"ket_qua/gd2/tomtat_tdsc_cu_{bt[:-1] or 'goc'}.csv" if a.tdsc_cu
+                else file_tdsc_heso(a.bien_the) if a.tdsc_heso
                 else f"ket_qua/gd2/tomtat_{che}{bt}{a.phien}.csv")
     TAU_NN = a.tau_nn
     out = a.out or (mac_dinh.replace(".csv", "_nhanh.csv") if a.nhanh else mac_dinh)
     chay(a.seeds, Path(out), a.nhanh, a.farm, a.k_nho, a.luoi, a.bien_the, a.phat, a.F, a.V, k_muc, a.luat, a.phat_b7, a.moi_gio, a.tdsc,
-         a.tdsc_wid, a.tdsc_cu)
+         a.tdsc_wid, a.tdsc_cu, a.tdsc_heso, [float(x) for x in a.he_so.split(",")] if a.he_so else None)
