@@ -12,7 +12,8 @@ from pathlib import Path
 import numpy as np
 
 from scenarios.batch import FILE_TO_HOP, cau_hinh
-from scenarios.quet_gd2 import BIEN_PHAP, BIEN_PHAP_PHAT, LOAI_VICTIM, dong_ket_qua, loi_nhuan_dia_chi
+from scenarios.quet_gd2 import (BIEN_PHAP, BIEN_PHAP_PHAT, COT_C_V_GOP, LOAI_VICTIM, dong_ket_qua, kiem_noi_tiep,
+                                loi_nhuan_dia_chi, ti_so_kich_ban)
 from scenarios.run import run_frame
 
 THU_MUC = Path("ket_qua/gd2/tim_kiem")
@@ -49,6 +50,8 @@ def cau_hinh_luot(vu: dict, bp: str, victim: str, theta: dict) -> dict:
     bp_cfg = dict(BANG_TK[bp] or {})
     bp_cfg.pop("_cfg", None)
     cfg.update(defense=bp_cfg if bp_cfg.get("name") else None, victim_type=victim, attacker_farm_share=0.0)
+    if "_he_so_c_V" in vu:
+        cfg[COT_C_V_GOP] = vu["_he_so_c_V"]
     return cfg
 
 
@@ -123,6 +126,13 @@ def _doc_khoa(p: Path, khoa: list[str]) -> set[tuple]:
         return {tuple(r[k] for k in khoa) for r in csv.DictReader(f)}
 
 
+def _doc_cot(p: Path) -> list | None:
+    if not p.exists() or p.stat().st_size == 0:
+        return None
+    with p.open(encoding="utf-8", newline="") as f:
+        return csv.DictReader(f).fieldnames
+
+
 def _doc_theta(p: Path) -> dict[tuple, dict]:
     if not p.exists() or p.stat().st_size == 0:
         return {}
@@ -134,15 +144,19 @@ def _doc_theta(p: Path) -> dict[tuple, dict]:
 
 
 def lam_viec(vu: dict, bp: str, victim: str, n_thu: int, seed_hl, seed_kiem, theta_co: dict | None,
-             kiem_xong: set) -> dict:
+             kiem_xong: set, c_V_gop: bool = False) -> dict:
     warnings.filterwarnings("ignore")
     t0 = time.time()
+    h = None
+    if c_V_gop:
+        h = 1.0 if victim == "omniscient" else ti_so_kich_ban(vu)
+        vu = dict(vu, _he_so_c_V=h)
     ts = None
     if theta_co is None:
         kq = tim_kiem(vu, bp, victim, n_thu, seed_hl)
         ts = {"scenario_id": vu["id"], "bp": bp, "victim_type": victim, **{k: kq[k] for k in TEN_THETA},
               "obj_tot": kq["obj_tot"], "obj_goc": kq["obj_goc"], "n_thu": n_thu, "n_danh_gia": kq["n_danh_gia"],
-              "seed_hl": " ".join(map(str, seed_hl)), "giay": round(time.time() - t0, 1)}
+              "seed_hl": " ".join(map(str, seed_hl)), "giay": round(time.time() - t0, 1), **({} if h is None else {COT_C_V_GOP: h})}
         theta = {k: kq[k] for k in TEN_THETA}
     else:
         theta = theta_co
@@ -151,7 +165,8 @@ def lam_viec(vu: dict, bp: str, victim: str, n_thu: int, seed_hl, seed_kiem, the
         for sd in seed_kiem:
             if (vu["id"], bp, victim, kieu, str(sd)) in kiem_xong:
                 continue
-            r = dong_ket_qua(vu_tham_so(vu, th), bp, victim, sd, bang=BANG_TK)
+            r = dong_ket_qua(vu_tham_so(vu, th), bp, victim, sd, bang=BANG_TK,
+                             **({} if h is None else {"cfg_them": {COT_C_V_GOP: h}, "cot_them": {COT_C_V_GOP: h}}))
             r = {"kieu": kieu, **{f"th_{k}": th[k] for k in TEN_THETA}, **r}
             r["loi_tang_them"] = r["dc_excess"] + r["dc_farm_pnl"]
             dong.append(r)
@@ -187,10 +202,13 @@ def _goi(args):
 
 
 def chay(n_thu: int = 200, thu_muc: Path = THU_MUC, hau_to: str = "", vu_chon=None, bp_chon=None,
-         victim_chon=None, seed_hl=SEED_HL, seed_kiem=SEED_KIEM, tien_trinh: int = 1, ds_vu: list | None = None) -> None:
+         victim_chon=None, seed_hl=SEED_HL, seed_kiem=SEED_KIEM, tien_trinh: int = 1, ds_vu: list | None = None,
+         c_V_gop: bool = False) -> None:
     warnings.filterwarnings("ignore")
     thu_muc.mkdir(parents=True, exist_ok=True)
     p_ts, p_kiem = thu_muc / f"tham_so{hau_to}.csv", thu_muc / f"kiem{hau_to}.csv"
+    for p in (p_ts, p_kiem):
+        kiem_noi_tiep(p, _doc_cot(p), c_V_gop)
     ds = ds_vu if ds_vu is not None else json.loads(FILE_TO_HOP.read_text(encoding="utf-8"))
     if vu_chon:
         ds = [v for v in ds if v["id"] in vu_chon]
@@ -206,7 +224,7 @@ def chay(n_thu: int = 200, thu_muc: Path = THU_MUC, hau_to: str = "", vu_chon=No
                        if (vu["id"], bp, vt, k, str(s)) not in kiem_xong]
                 if th is None or con:
                     xong = {x for x in kiem_xong if x[:3] == (vu["id"], bp, vt)}
-                    viec.append((vu, bp, vt, n_thu, list(seed_hl), list(seed_kiem), th, xong))
+                    viec.append((vu, bp, vt, n_thu, list(seed_hl), list(seed_kiem), th, xong, c_V_gop))
     print(f"[tim_kiem] {len(viec)} việc (vụ × biện pháp × nạn nhân) còn thiếu, n_thu = {n_thu}, "
           f"{tien_trinh} tiến trình → {p_ts}, {p_kiem}")
     g_ts, g_kiem = _GhiCSV(p_ts), _GhiCSV(p_kiem)
@@ -242,11 +260,12 @@ def _pct(a: np.ndarray, b: np.ndarray) -> float:
     return float(100 * (np.mean(a[ok]) - np.mean(b[ok])) / abs(np.mean(b[ok])))
 
 
-def tom_tat(thu_muc: Path = THU_MUC, nhanh: bool = False):
+def tom_tat(thu_muc: Path = THU_MUC, nhanh: bool = False, c_V_gop: bool = False):
     import pandas as pd
 
     def doc(ten):
-        ds = [p for p in sorted(thu_muc.glob(f"{ten}*.csv")) if ("_nhanh" in p.name) == nhanh]
+        ds = [p for p in sorted(thu_muc.glob(f"{ten}*.csv")) if ("_nhanh" in p.name) == nhanh
+              and ("_cVgop" in p.name) == c_V_gop]
         return pd.concat([pd.read_csv(p) for p in ds], ignore_index=True)
     kiem, ts = doc("kiem"), doc("tham_so")
     kiem = kiem.drop_duplicates(KHOA_KIEM)
@@ -288,14 +307,18 @@ if __name__ == "__main__":
     ap.add_argument("--thu_muc", default=str(THU_MUC))
     ap.add_argument("--nhanh", action="store_true", help="2 vụ × {khong, cap05} × n_thu 20 × 3 seed HL + 3 seed kiểm")
     ap.add_argument("--tom_tat", action="store_true", help="chỉ in bảng tóm tắt từ các file đã có")
+    ap.add_argument("--c_V_gop", action="store_true",
+                    help="nhân c_V của nạn nhân thích nghi với tỉ số khối lượng gộp / khối lượng farmer của kịch bản; file ra thêm đuôi _cVgop")
     a = ap.parse_args()
     tach = (lambda s: [x.strip() for x in s.split(",") if x.strip()] if s else None)
     tm = Path(a.thu_muc)
+    a.hau_to += "_cVgop" if a.c_V_gop else ""
     if a.tom_tat:
-        tom_tat(tm, a.nhanh)
+        tom_tat(tm, a.nhanh, a.c_V_gop)
     elif a.nhanh:
         ds = json.loads(FILE_TO_HOP.read_text(encoding="utf-8"))[:2]
         chay(a.n_thu if a.n_thu != 200 else 20, tm, "_nhanh" + a.hau_to, [v["id"] for v in ds],
-             tach(a.bien_phap) or ["khong", "cap05"], tach(a.victim), SEED_HL[:3], SEED_KIEM[:3], a.tien_trinh)
+             tach(a.bien_phap) or ["khong", "cap05"], tach(a.victim), SEED_HL[:3], SEED_KIEM[:3], a.tien_trinh, c_V_gop=a.c_V_gop)
     else:
-        chay(a.n_thu, tm, a.hau_to, tach(a.vu), tach(a.bien_phap), tach(a.victim), SEED_HL, SEED_KIEM, a.tien_trinh)
+        chay(a.n_thu, tm, a.hau_to, tach(a.vu), tach(a.bien_phap), tach(a.victim), SEED_HL, SEED_KIEM, a.tien_trinh,
+             c_V_gop=a.c_V_gop)

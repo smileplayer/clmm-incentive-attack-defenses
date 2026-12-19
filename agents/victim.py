@@ -19,6 +19,26 @@ def mau_u_vao(rng, n: int):
     return np.interp(rng.random(n), np.linspace(0.0, 1.0, len(U_VAO_THAT)), U_VAO_THAT)
 
 
+def rut_phan_ung(cau_hinh: dict | None, rng, n: int) -> list[tuple[bool, int]] | None:
+    """Rút thăm phản ứng của n nạn nhân khi tường bị rút. cau_hinh = {"p": xác suất nhận ra, "d": trễ (bước) cố định
+    hoặc danh sách để lấy mẫu đều}. None (mặc định) = không phản ứng, như bản cũ. Trả [(thay, d)] theo thứ tự nạn nhân.
+    Thăm rút từ rng riêng (run.py), không chạm dòng ngẫu nhiên nền/giá."""
+    if cau_hinh is None:
+        return None
+    if "p" not in cau_hinh or "d" not in cau_hinh:
+        raise ValueError("victim_phan_ung cần cả p và d")
+    p = float(cau_hinh["p"])
+    if not 0.0 <= p <= 1.0:
+        raise ValueError("victim_phan_ung.p phải trong [0, 1]")
+    d = cau_hinh["d"]
+    ds = list(d) if isinstance(d, (list, tuple)) else [d]
+    if not ds or any(int(x) != x or x < 0 for x in ds):
+        raise ValueError("victim_phan_ung.d phải là số nguyên ≥ 0 hoặc danh sách khác rỗng các số đó")
+    u = rng.random(n)
+    chon = rng.integers(0, len(ds), n)
+    return [(bool(u[k] < p), int(ds[int(chon[k])])) for k in range(n)]
+
+
 def l_v_sao(f: float, V: float, L_A: float, c_V: float) -> float:
     if L_A <= 0:
         return 0.0
@@ -45,6 +65,16 @@ class VictimToanTri:
         self.tick_lower: int | None = None
         self.tick_upper: int | None = None
         self.vi_the: list[int] = []
+        self.t_phan_ung: int | None = None
+        self.da_rut_het = False
+
+    def rut_het(self, pool: Any) -> None:
+        for pid in list(self.vi_the):
+            L_p = next((p.liquidity for p in pool.positions(self.owner) if p.id == pid), 0.0)
+            if L_p > 0:
+                pool.burn(pid)
+            self.vi_the.remove(pid)
+        self.da_rut_het = True
 
     def L_hien_tai(self, pool: Any) -> float:
         return sum(p.liquidity for p in pool.positions(self.owner) if p.id in self.vi_the)
@@ -65,6 +95,10 @@ class VictimToanTri:
 
     def act(self, t: int, pool: Any, market: Market) -> None:
         self.quan_sat(t, pool)
+        if self.t_phan_ung is not None and t >= self.t_phan_ung:
+            if not self.da_rut_het:
+                self.rut_het(pool)
+            return
         if t < self.t_vao:
             return
         V = self.uoc_V(t, pool)
@@ -95,7 +129,10 @@ class VictimToanTri:
             for pid in reversed(list(self.vi_the)):
                 if can_rut <= 0:
                     break
-                L_p = next(p.liquidity for p in pool.positions(self.owner) if p.id == pid)
+                L_p = next((p.liquidity for p in pool.positions(self.owner) if p.id == pid), None)
+                if L_p is None:
+                    self.vi_the.remove(pid)
+                    continue
                 rut = min(L_p, can_rut)
                 pool.burn(pid, None if rut >= L_p else rut)
                 can_rut -= rut

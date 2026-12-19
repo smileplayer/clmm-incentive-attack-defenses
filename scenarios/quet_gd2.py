@@ -105,6 +105,13 @@ KHOA_FARM = ["scenario_id", "farm_share", "bp", "victim_type", "seed"]
 KHOA_F = ["scenario_id", "m_LA", "bp", "victim_type", "seed"]
 KHOA_TDSC = ["scenario_id", "bp", "victim_type", "ke_tan_cong", "seed"]
 TDSC_CHE_DO = ("tdsc", "tdsc_wid", "tdsc_cu", "tdsc_heso", "tdsc_nn")
+COT_C_V_GOP = "he_so_c_V_thich_nghi"
+
+
+def kiem_noi_tiep(out, cot: list | None, c_V_gop: bool) -> None:
+    """Chặn nối tiếp file đo bằng cách đặt c_V kia. cot: tiêu đề của file đã có, None nếu chưa có file."""
+    if cot is not None and (COT_C_V_GOP in cot) != c_V_gop:
+        raise ValueError(f"{out} đo với c_V_gop = {not c_V_gop}, không nối tiếp được. Dùng --out file khác.")
 
 
 def to_hop_k_nho(k_muc: list[float] | None = None) -> list[dict]:
@@ -145,7 +152,7 @@ def phat_lai_ban_thang(df, owner: str = "attacker:0", c_A: float | None = None) 
 
     from agents.farmer import Farmer
     from defenses.pwr import PWR
-    from engine import Pool
+    from engine import be_phat_lai
     from scenarios.run import _tao_thuong
     meta = df.attrs["meta"]
     fee = float(meta["fee"])
@@ -158,7 +165,8 @@ def phat_lai_ban_thang(df, owner: str = "attacker:0", c_A: float | None = None) 
         return None
     i, j = int(vt[0]), int(xa[-1])
     bo = ev.owner.astype(str).str.startswith(("attacker:", "victim:")).to_numpy()
-    pool = Pool(fee, float(ev.sqrt_price_after.iloc[i - 1]))
+    pool = be_phat_lai(meta, fee, float(ev.sqrt_price_after.iloc[i - 1]))
+    g_gia, P_dau = meta.get("gioi_han_gia"), pool.sqrt_price ** 2
     truoc = ev.iloc[:i]
     ma = _dung_lai_vi_the(pool, truoc[(truoc.kind != "swap") & ~bo[:i]])
 
@@ -208,8 +216,9 @@ def phat_lai_ban_thang(df, owner: str = "attacker:0", c_A: float | None = None) 
                     farmer[o] = tao_farmer(o, int(r.t))
                 pe = float(meta["pe_farmer"][r.t]) * P_cf_truoc / float(P_that[r.t - 1])
                 v_cf, u = farmer[o].ke_hoach(pool, pe)
-                if v_cf > 1e-9 and u > 0:
-                    farmer[o].v_cua_so += pool.swap(o, False, amount_in=v_cf).amount_in
+                z_max = None if g_gia is None else math.sqrt(pe * (1 + g_gia))
+                if v_cf > 1e-9 and u > 0 and (z_max is None or pool.sqrt_price < z_max):
+                    farmer[o].v_cua_so += pool.swap(o, False, amount_in=v_cf, sqrt_price_limit=z_max).amount_in
                 continue
             la_xa = r.owner == owner and xuong
             if la_xa and z_dung is not None and pool.sqrt_price <= z_dung:
@@ -219,6 +228,11 @@ def phat_lai_ban_thang(df, owner: str = "attacker:0", c_A: float | None = None) 
             if pool.liquidity <= 0 and not la_xa:
                 hut += 1
                 continue
+            if g_gia is not None and not la_xa:
+                lim = math.sqrt((P_dau if math.isnan(P_cf_truoc) else P_cf_truoc) * (1 - g_gia if xuong else 1 + g_gia))
+                if (pool.sqrt_price <= lim) if xuong else (pool.sqrt_price >= lim):
+                    hut += 1
+                    continue
             kq = pool.swap(str(r.owner), xuong, amount_in=v, sqrt_price_limit=lim)
             if la_xa:
                 out, x_sold, x_xin = out + kq.amount_out, x_sold + kq.amount_in, x_xin + v
@@ -258,6 +272,8 @@ def loi_nhuan_dia_chi(df, owner: str = "attacker:0") -> dict:
         r.update(dc_ban_thang=bt["ban_thang"], dc_phat_lai_hut=bt["hut"],
                  dc_lai_ban_thang=bt["ban_thang"] - x_xa * c_A, dc_excess=paper - bt["ban_thang"])
         r["dc_loi_them"] = r["dc_lai_tan_cong"] - r["dc_lai_ban_thang"]
+    elif x_xa == 0 and meta.get("t_rut") is not None:
+        r.update(dc_ban_thang=0.0, dc_lai_ban_thang=0.0, dc_excess=0.0, dc_loi_them=r["dc_lai_tan_cong"])
     return r
 
 
@@ -304,6 +320,7 @@ def dong_ket_qua(vu: dict, bp: str, victim: str, seed: int, farm_share: float | 
     cfg_them = dict(cfg_them or {})
     kb = cfg_them.pop("_kappa_kb", None)
     ne = cfg_them.pop("_ne", None)
+    ba_gia = cfg_them.pop("_ba_gia", False)
     cfg.update(cfg_them)
     if ne:
         from agents.evasion import cau_hinh_ne
@@ -362,7 +379,39 @@ def dong_ket_qua(vu: dict, bp: str, victim: str, seed: int, farm_share: float | 
                  sub_att=r["dc_farm_sub"], chi_phi_farm_att=r["dc_farm_cost"],
                  sub_att_treo=m["subsidy_pending_attacker"], subsidy_clawed=m["subsidy_clawed"])
     r.update({k: v for k, v in summarize(df).items() if k not in r})
+    if ba_gia:
+        from metrics.phases import phases as _pha3
+        from metrics.pnl import GIA_THIET_HAI, victim_loss as _vl3
+        ph3 = _pha3(df)
+        for c in GIA_THIET_HAI:
+            df.attrs["meta"] = {**m, "gia_thiet_hai": c}
+            v3 = _vl3(df, ph3) if ph3["breached"] else None
+            r[f"loss_{c}"] = NAN if v3 is None else float(v3.loc["TOTAL", "loss_full"]) if len(v3) else 0.0
+        df.attrs["meta"] = m
+    if m.get("wall_an_theo_kq") is not None:
+        kq = [x for x in m["wall_an_theo_kq"] if x["t_vao"] is not None]
+        r.update(theo_n_vao=len(kq), theo_phi=sum(x["phi"] for x in kq), theo_il=sum(x["il"] for x in kq),
+                 theo_lai=sum(x["lai"] for x in kq), theo_phat=sum(x["phat"] for x in kq),
+                 theo_bi_xuyen=sum(1 for x in kq if x["bi_xuyen"]), theo_L=sum(x["L"] for x in kq),
+                 theo_t_vao=" ".join(str(x["t_vao"]) for x in kq), theo_t_ra=" ".join(str(x["t_ra"]) for x in kq),
+                 pwr_giu_theo=m.get("pwr_giu_theo"), pld_theo=m.get("pld_bao_dong_theo"), theo_loss_full=0.0)
+        from metrics.phases import phases as _pha
+        from metrics.pnl import victim_loss as _vl
+        ph = _pha(df)
+        if ph["breached"]:
+            vl = _vl(df, ph)
+            if len(vl):
+                r["theo_loss_full"] = float(vl.drop(index="TOTAL").filter(like="theo:", axis=0)["loss_full"].sum())
     return r
+
+
+def ti_so_kich_ban(vu: dict, bien_the: str = "goc", cfg_them: dict | None = None) -> float:
+    """Tỉ số V_gộp/V_farmer của kịch bản, đo ở lượt có kẻ tấn công, không biện pháp, kẻ tấn công không farm."""
+    from scenarios.hieu_chinh_V import ti_so_V_gop
+    cfg = cau_hinh(vu) if bien_the == "goc" else cau_hinh_bien_the(vu, bien_the)
+    cfg["L_A"] = cfg["L_A"] * float(vu.get("_m_LA", 1.0))
+    cfg.update({k: v for k, v in (cfg_them or {}).items() if not k.startswith("_")}, khong_ke_tan_cong=False)
+    return ti_so_V_gop(cfg)
 
 
 def _viec_tdsc_wid(ds: list[dict], seeds: int, bien_the: str = "f001") -> list[tuple]:
@@ -557,7 +606,10 @@ def chay(seeds: int, out: Path, nhanh: bool = False, farm: bool = False, k_nho: 
          luoi: bool = False, bien_the: str = "goc", phat: bool = False, F: bool = False, V: bool = False,
          k_muc: list[float] | None = None, luat: str | None = None, phat_b7: bool = False,
          moi_gio: bool = False, tdsc: bool = False, tdsc_wid: bool = False, tdsc_cu: bool = False,
-         tdsc_heso: bool = False, he_so: list[float] | None = None, tdsc_nn: bool = False) -> None:
+         tdsc_heso: bool = False, he_so: list[float] | None = None, tdsc_nn: bool = False,
+         c_V_gop: bool = False) -> None:
+    if c_V_gop and V:
+        raise ValueError("--c_V_gop không dùng cùng --V: cách ước V đổi theo biện pháp nên không có một tỉ số chung")
     warnings.filterwarnings("ignore")
     che_do = ("farm" if farm else "k_nho" if k_nho else "luoi" if luoi else "phat" if phat else "F" if F
               else "V" if V else "chinh")
@@ -589,6 +641,7 @@ def chay(seeds: int, out: Path, nhanh: bool = False, farm: bool = False, k_nho: 
             rd = csv.DictReader(f)
             cot = rd.fieldnames
             da_co = {tuple(row[k] for k in khoa) for row in rd}
+        kiem_noi_tiep(out, cot or [], c_V_gop)
 
     def ma(vu, bp, vt, sd, fs, *_, ex=None):
         if che_do == "phat_b7":
@@ -602,11 +655,21 @@ def chay(seeds: int, out: Path, nhanh: bool = False, farm: bool = False, k_nho: 
     viec = [v for v in danh_sach_viec(che_do, seeds, nhanh, k_muc, bien_the=bien_the, he_so=he_so) if ma(*v[:5], ex=v[6] if len(v) > 6 else None) not in da_co]
     print(f"[{che_do}] {len(da_co)} lượt đã có, còn {len(viec)} lượt → {out}")
     t0 = time.time()
+    ti_so: dict[str, float] = {}
     with out.open("a", encoding="utf-8", newline="") as f:
         w = None
         for i, (vu, bp, vt, sd, fs, bang, *ex) in enumerate(viec):
-            r = dong_ket_qua(vu, bp, vt, sd, fs, bang, bien_the, ex[0]["cfg"] if ex else LUAT[luat][1] if luat else None,
-                             ex[0]["cot"] if ex else None)
+            cfg_them = ex[0]["cfg"] if ex else LUAT[luat][1] if luat else None
+            cot_them = ex[0]["cot"] if ex else None
+            if c_V_gop:
+                h = 1.0
+                if vt != "omniscient":
+                    if vu["id"] not in ti_so:
+                        ti_so[vu["id"]] = ti_so_kich_ban({k: v for k, v in vu.items() if k != "_m_LA"}, bien_the, cfg_them)
+                    h = ti_so[vu["id"]]
+                    cfg_them = {**(cfg_them or {}), COT_C_V_GOP: h}
+                cot_them = {**(cot_them or {}), COT_C_V_GOP: h}
+            r = dong_ket_qua(vu, bp, vt, sd, fs, bang, bien_the, cfg_them, cot_them)
             if w is None:
                 thieu = [k for k in r if cot and k not in cot]
                 if thieu and che_do in TDSC_CHE_DO:
@@ -645,6 +708,9 @@ if __name__ == "__main__":
                       help="E2 bài TDSC: độ nhạy PWR+D theo hệ số cảnh báo (pwrd15/20/100), cùng ô với --tdsc; ghi file riêng")
     nhom.add_argument("--tdsc_nn", action="store_true",
                       help="E2 bài TDSC: 10 nạn nhân thích nghi, giờ vào theo dữ liệu thật, trần L mỗi ví; ghi file riêng")
+    ap.add_argument("--c_V_gop", action="store_true",
+                    help="nhân c_V của nạn nhân thích nghi với tỉ số V_gộp/V_farmer đo theo từng kịch bản; file ra thêm đuôi _cVgop")
+    ap.add_argument("--m_LA", default=None, help="với --F: các cỡ tường cách nhau dấu phẩy thay cho 0.25,0.5,1,2,4; dùng kèm --out khác")
     ap.add_argument("--he_so", default=None, help="với --tdsc_heso: các hệ số cách nhau dấu phẩy (mặc định 1.5,2,10)")
     ap.add_argument("--tau_nn", type=float, default=None, help="B7: giờ nạn nhân dự kiến giữ vị thế (mặc định một cửa sổ = 24); dùng kèm --out khác")
     ap.add_argument("--so_phat_b7", action="store_true", help="B7: in bảng tóm tắt từ tomtat_phat_b7_f001.csv rồi thoát")
@@ -656,6 +722,10 @@ if __name__ == "__main__":
     ap.add_argument("--bien_the", default=None, help="biến thể môi trường (scenarios.batch.BIEN_THE); f001 = phí 0,01%%")
     ap.add_argument("--phien", default="v4", help="hậu tố file; v5 = thêm L_khac, phí và lợi ròng nạn nhân")
     a = ap.parse_args()
+    if a.m_LA:
+        if not a.F:
+            ap.error("--m_LA chỉ dùng với --F")
+        M_LA = [float(x) for x in a.m_LA.split(",")]
     if a.so_luat:
         import pandas as pd
         pd.set_option("display.width", 250, "display.max_columns", 30)
@@ -693,7 +763,10 @@ if __name__ == "__main__":
                 else file_tdsc_heso(a.bien_the) if a.tdsc_heso
                 else file_tdsc_nn(a.bien_the) if a.tdsc_nn
                 else f"ket_qua/gd2/tomtat_{che}{bt}{a.phien}.csv")
+    if a.c_V_gop:
+        mac_dinh = mac_dinh.replace(".csv", "_cVgop.csv")
     TAU_NN = a.tau_nn
     out = a.out or (mac_dinh.replace(".csv", "_nhanh.csv") if a.nhanh else mac_dinh)
     chay(a.seeds, Path(out), a.nhanh, a.farm, a.k_nho, a.luoi, a.bien_the, a.phat, a.F, a.V, k_muc, a.luat, a.phat_b7, a.moi_gio, a.tdsc,
-         a.tdsc_wid, a.tdsc_cu, a.tdsc_heso, [float(x) for x in a.he_so.split(",")] if a.he_so else None, a.tdsc_nn)
+         a.tdsc_wid, a.tdsc_cu, a.tdsc_heso, [float(x) for x in a.he_so.split(",")] if a.he_so else None, a.tdsc_nn,
+         a.c_V_gop)

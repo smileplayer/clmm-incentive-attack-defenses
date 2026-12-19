@@ -67,10 +67,22 @@ def test_ks_log_hop_lognormal():
 
 def test_do_luong_nen_cuong_do_va_ty_le_mua():
     a0 = [-1e18] * 4 + [1e18] * 6
-    sw = pd.DataFrame(dict(block=np.arange(10) * 100 + 1000.0, a0=a0, a1=[-x * 2 for x in a0],
+    from metrics.thoi_gian_block import BLOCK_MAXWELL
+    b0 = BLOCK_MAXWELL + 1000
+    sw = pd.DataFrame(dict(block=np.arange(10) * 100 + b0 + 0.0, a0=a0, a1=[-x * 2 for x in a0],
                            L=[1e20] * 10, sqrtP=[1.0] * 10))
-    r = do_luong_nen(sw, 1000, 1000 + 9600)
+    r = do_luong_nen(sw, b0, b0 + 9600)
     assert r["n_swap_mau"] == 10 and r["swap_moi_gio"] == pytest.approx(600.0)
     assert r["ty_le_mua0_lenh"] == pytest.approx(0.4) and r["ty_le_mua0_khoi_luong"] == pytest.approx(0.4)
     assert r["kt_token1_p50"] == pytest.approx(2.0)
     assert r["kt_chuan_p50"] == pytest.approx(2e18 / 1e20)
+
+
+def test_do_luong_nen_gio_theo_thoi_gian_that():
+    from metrics.thoi_gian_block import BLOCK_MAXWELL
+    b0 = BLOCK_MAXWELL - 100_000
+    sw = pd.DataFrame(dict(block=np.arange(10) * 100 + b0 + 0.0, a0=[-1e18] * 10, a1=[2e18] * 10, L=[1e20] * 10, sqrtP=[1.0] * 10))
+    assert do_luong_nen(sw, b0, b0 + 9600)["gio_pha"] == pytest.approx(4.0)
+    moc = pd.DataFrame(dict(block=[b0, b0 + 9600], ts=[0, 9600 * 1.25]))
+    r = do_luong_nen(sw, b0, b0 + 9600, moc)
+    assert r["gio_pha"] == pytest.approx(9600 * 1.25 / 3600) and r["swap_moi_gio"] == pytest.approx(10 * 120 / r["gio_pha"])

@@ -11,12 +11,12 @@ import numpy as np
 import pandas as pd
 
 from metrics.phases import phases
+from metrics.thoi_gian_block import block_cach, gio_giua, gio_tuong_doi
 
 GOC = Path(__file__).resolve().parents[1]
 SIM = GOC / "ket_qua" / "rq1_tohop"
 THAT = GOC / "ket_qua" / "that"
 RA = GOC / "ket_qua" / "rq1" / "ngoai_mau.csv"
-BLOCK_GIO = 4800
 TRUOC = (-7, -1)
 THAM_CHIEU = (-13, -7)
 
@@ -75,11 +75,12 @@ def _doc_json(f) -> dict:
     return json.load(open(f, encoding="utf-8"))
 
 
-def doc_that() -> pd.DataFrame:
-    lt = pd.read_csv(THAT / "phan_phoi" / "lich_tan_cong.csv")
+def doc_that(that: Path = THAT, vu_goc: Path | None = None) -> pd.DataFrame:
+    lt = pd.read_csv(Path(that) / "phan_phoi" / "lich_tan_cong.csv")
     dong = []
     for r in lt.itertuples():
-        dr = THAT / "vu" / os.path.basename(str(r.thu_muc).rstrip("/\\"))
+        dr = Path(vu_goc or Path(that) / "vu") / os.path.basename(str(r.thu_muc).rstrip("/\\"))
+        moc = pd.read_csv(dr / "moc.csv") if (dr / "moc.csv").exists() else None
         out = dict(vu_id=r.vu_id, so_nan_nhan=int(r.n_victim), tre_nan_nhan_gio=math.nan, ty_so_truoc_sap=math.nan)
         out.update({f"h{h}": math.nan for h in range(-7, -1)})
         pv = dr / f"phan_vai_{r.vu_id}.csv"
@@ -96,7 +97,7 @@ def doc_that() -> pd.DataFrame:
                 dau = v.groupby("vi")["block"].min()
                 dau = dau[(dau >= r.t_m) & (dau <= r.t_b)]
                 if len(dau):
-                    out["tre_nan_nhan_gio"] = float((dau.min() - r.t_m) / BLOCK_GIO)
+                    out["tre_nan_nhan_gio"] = float(gio_giua(r.t_m, dau.min(), moc))
         ts = dr / f"tom_tat_vu_{r.vu_id}.json"
         ts = ts if ts.exists() else dr / "tom_tat_vu.json"
         sf = dr / "swap_day_du.csv"
@@ -104,11 +105,11 @@ def doc_that() -> pd.DataFrame:
             xa = _doc_json(ts).get("token_bi_xa")
             s = pd.read_csv(sf, usecols=["block", "amount0", "amount1"], dtype=str)
             s["block"] = s["block"].astype(int)
-            phu = s["block"].min() <= r.t_b + THAM_CHIEU[0] * BLOCK_GIO and s["block"].max() >= r.t_b - BLOCK_GIO
+            phu = s["block"].min() <= block_cach(r.t_b, THAM_CHIEU[0] * 3600, moc) and s["block"].max() >= block_cach(r.t_b, -3600, moc)
             if xa in (0, 1) and phu:
                 q = "amount1" if xa == 0 else "amount0"
                 s["v"] = s[q].astype(float).abs()
-                s["h"] = np.floor((s["block"] - r.t_b) / BLOCK_GIO).astype(int)
+                s["h"] = np.floor(gio_tuong_doi(s["block"].to_numpy(), r.t_b, moc) + 1e-9).astype(int)
                 vol = s.groupby("h")["v"].sum()
                 out["ty_so_truoc_sap"] = ty_so_hai_cua_so(vol)
                 out.update(ho_so(vol))
@@ -136,8 +137,10 @@ def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--sim", default=str(SIM))
     ap.add_argument("--ra", default=str(RA))
+    ap.add_argument("--that", default=str(THAT), help="thư mục có phan_phoi/lich_tan_cong.csv")
+    ap.add_argument("--vu_goc", default=None, help="thư mục chứa các thư mục vụ (mặc định <that>/vu); chỉ đọc")
     a = ap.parse_args(argv)
-    sim, that = doc_mo_phong(Path(a.sim)), doc_that()
+    sim, that = doc_mo_phong(Path(a.sim)), doc_that(Path(a.that), Path(a.vu_goc) if a.vu_goc else None)
     kq = pd.DataFrame([
         so_sanh(that["tre_nan_nhan_gio"], sim["tre_nan_nhan_gio"], "tre_nan_nhan_gio", True,
                 "sim = victim_delay 30 áp đặt; thật chỉ tính ví ứng viên mint đầu trong cửa sổ tải >= t_m"),

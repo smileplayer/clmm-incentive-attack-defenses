@@ -10,7 +10,8 @@ from agents.do_rong import l_tren_von
 from engine import amounts_for_liquidity, sqrt_price_at_tick
 from scenarios.batch import MUC, cau_hinh, cau_hinh_bien_the, to_hop_rq1
 from scenarios.hieu_chinh import LV_chia_LA, do_sap
-from scenarios.quet_gd2 import K_NHO, LOAI_VICTIM, loi_nhuan_dia_chi
+from scenarios.hieu_chinh_V import ti_so_V_gop
+from scenarios.quet_gd2 import COT_C_V_GOP, K_NHO, LOAI_VICTIM, kiem_noi_tiep, loi_nhuan_dia_chi
 from scenarios.run import run_frame
 
 NAN = float("nan")
@@ -124,8 +125,11 @@ def chi_so_victim(df) -> dict:
 
 
 def dong_ket_qua(vu: dict, alpha: float, w0: int, victim: str, seed: int, w_A: int | None = None,
-                 lam: float | None = None) -> dict:
+                 lam: float | None = None, he_so: float | None = None) -> dict:
+    """he_so: None = không dùng c_V gộp, không thêm cột; số = nhân c_V của nạn nhân thích nghi."""
     cfg = cau_hinh_gd3(vu, alpha, w0, victim, w_A or 1, lam)
+    if he_so is not None:
+        cfg[COT_C_V_GOP] = he_so
     df = run_frame(cfg, seed)
     m = df.attrs["meta"]
     sw = df[df.kind == "swap"]
@@ -141,7 +145,13 @@ def dong_ket_qua(vu: dict, alpha: float, w0: int, victim: str, seed: int, w_A: i
     r.update(loi_nhuan_dia_chi(df))
     for k, d in enumerate(m["lp_lanh_manh_kq"]):
         r.update({f"lp{k}_{c}": d[c] for c in ("w", "phi_tren_von", "trong_dai", "L_gia", "truot")})
-    return r
+    return r if he_so is None else {**r, COT_C_V_GOP: he_so}
+
+
+def ti_so_gd3(vu: dict) -> float:
+    """Một tỉ số cho mỗi kịch bản, đo khi chia phí như cũ, tường một tick, nạn nhân không tính rủi ro: đó là chi phí vốn
+    của nạn nhân, không được đổi theo φ, w_A hay λ."""
+    return ti_so_V_gop(cau_hinh_gd3(vu, 0.0, 0, "adaptive"))
 
 
 def danh_sach_viec(seeds: int, nhanh: bool = False, w_A: bool = False, rui_ro: bool = False) -> list[tuple]:
@@ -160,7 +170,8 @@ def danh_sach_viec(seeds: int, nhanh: bool = False, w_A: bool = False, rui_ro: b
     return [(vu, a, w0, vt, sd, None) for vu in ds for a, w0 in phi for vt in LOAI_VICTIM for sd in range(seeds)]
 
 
-def chay(seeds: int, out: Path, nhanh: bool = False, w_A: bool = False, rui_ro: bool = False) -> None:
+def chay(seeds: int, out: Path, nhanh: bool = False, w_A: bool = False, rui_ro: bool = False,
+         c_V_gop: bool = False) -> None:
     warnings.filterwarnings("ignore")
     out.parent.mkdir(parents=True, exist_ok=True)
     da_co, cot = set(), None
@@ -169,6 +180,7 @@ def chay(seeds: int, out: Path, nhanh: bool = False, w_A: bool = False, rui_ro: 
             rd = csv.DictReader(f)
             cot = rd.fieldnames
             da_co = {tuple(row[k] for k in (KHOA_RR if rui_ro else KHOA_WA if w_A else KHOA)) for row in rd}
+        kiem_noi_tiep(out, cot or [], c_V_gop)
 
     def ma(vu, a, w0, vt, sd, wa, lam=None):
         return (vu["id"], str(a), str(w0), *([] if wa is None else [str(wa)]), *([] if lam is None else [str(lam)]),
@@ -176,10 +188,18 @@ def chay(seeds: int, out: Path, nhanh: bool = False, w_A: bool = False, rui_ro: 
     viec = [v for v in danh_sach_viec(seeds, nhanh, w_A, rui_ro) if ma(*v) not in da_co]
     print(f"[gd3] {len(da_co)} lượt đã có, còn {len(viec)} lượt → {out}")
     t0 = time.time()
+    ti_so: dict[str, float] = {}
     with out.open("a", encoding="utf-8", newline="") as f:
         w = None
         for i, v in enumerate(viec):
-            r = dong_ket_qua(*v)
+            h = None
+            if c_V_gop:
+                h = 1.0
+                if v[3] != "omniscient":
+                    if v[0]["id"] not in ti_so:
+                        ti_so[v[0]["id"]] = ti_so_gd3(v[0])
+                    h = ti_so[v[0]["id"]]
+            r = dong_ket_qua(*v, he_so=h)
             if w is None:
                 cot = cot or list(r)
                 w = csv.DictWriter(f, fieldnames=cot, extrasaction="ignore")
@@ -203,6 +223,8 @@ if __name__ == "__main__":
     ap.add_argument("--w0", type=int, nargs="+", default=None,
                     help="thay lưới w₀ (vd --w0 1000 2000), nới lưới độ rộng; file ra thêm hậu tố _w0lon")
     ap.add_argument("--bien_the", default="goc", help="biến thể môi trường (scenarios.batch.BIEN_THE); f001 = phí 0,01%%; file ra thêm hậu tố")
+    ap.add_argument("--c_V_gop", action="store_true",
+                    help="nhân c_V của nạn nhân thích nghi với tỉ số khối lượng gộp / khối lượng farmer của kịch bản; file ra thêm đuôi _cVgop")
     a = ap.parse_args()
     goc = ("ket_qua/gd3/tomtat_ruiro.csv" if a.rui_ro else "ket_qua/gd3/tomtat_wA.csv" if a.w_A
            else "ket_qua/gd3/tomtat.csv")
@@ -212,5 +234,7 @@ if __name__ == "__main__":
     if a.bien_the != "goc":
         BIEN_THE_GD3 = a.bien_the
         goc = goc.replace(".csv", f"_{a.bien_the}.csv")
+    if a.c_V_gop:
+        goc = goc.replace(".csv", "_cVgop.csv")
     out = a.out or (goc.replace(".csv", "_nhanh.csv") if a.nhanh else goc)
-    chay(a.seeds, Path(out), a.nhanh, a.w_A, a.rui_ro)
+    chay(a.seeds, Path(out), a.nhanh, a.w_A, a.rui_ro, a.c_V_gop)

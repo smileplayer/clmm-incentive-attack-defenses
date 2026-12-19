@@ -65,7 +65,7 @@ def _gia(monkeypatch):
     import scenarios.quet_vu_that as q
     monkeypatch.setattr(q, "danh_sach_vu", lambda k_max=0.99, min_=False: [{"id": "A", "attacker_inventory": 1.0, "t_0": 5, "t_m": 1, "k_that": 0.5},
                                                                           {"id": "B", "attacker_inventory": 1.0, "t_0": 5, "t_m": 1, "k_that": 0.6}])
-    monkeypatch.setattr(q, "dong_ket_qua", lambda vu, bp, vt, sd, *a: {"scenario_id": vu["id"], "bp": bp, "victim_type": vt, "seed": sd, "x": sd})
+    monkeypatch.setattr(q, "dong_ket_qua", lambda vu, bp, vt, sd, *a, **k: {"scenario_id": vu["id"], "bp": bp, "victim_type": vt, "seed": sd, "x": sd})
     return q
 
 

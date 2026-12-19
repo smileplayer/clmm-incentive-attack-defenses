@@ -35,7 +35,10 @@ class Farmer:
         self.chu_tuong = "attacker:0"
         self.pwr_bong: Any = None
         self.giu_lai_tong = self.giu_lai_tuong = 0.0
+        self.tien_to_theo: str | None = None
+        self.giu_lai_theo = 0.0
         self._cua_so = None
+        self.gioi_han_gia: float | None = None
 
     @property
     def v_thuong(self) -> float:
@@ -93,13 +96,18 @@ class Farmer:
         giu = min(r.amount_in, pw.delta * y)
         self.giu_lai_tong += giu
         self.giu_lai_tuong += giu * pw.y_cua_chu(pool, r, self.chu_tuong) / y
+        if self.tien_to_theo is not None:
+            self.giu_lai_theo += giu * pw.y_cua_tien_to(pool, r, self.tien_to_theo) / y
 
     def act(self, t: int, pool: Any, market: Market) -> None:
         if t // self.window != self._cua_so:
             self._cua_so, self.v_cua_so, self.e_cua_so = t // self.window, 0.0, 0.0
         v, u = self.ke_hoach(pool, market.external_price(t))
         if v > 1e-9 and u > 0:
-            r = pool.swap(self.owner, zero_for_one=False, amount_in=v)
+            z_max = None if self.gioi_han_gia is None else math.sqrt(market.external_price(t) * (1 + self.gioi_han_gia))
+            if z_max is not None and pool.sqrt_price >= z_max:
+                return
+            r = pool.swap(self.owner, zero_for_one=False, amount_in=v, sqrt_price_limit=z_max)
             self.v_cua_so += r.amount_in
             if self.pwr is not None:
                 e = self.pwr.du_dieu_kien(pool, r)

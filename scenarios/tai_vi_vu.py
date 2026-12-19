@@ -10,12 +10,12 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from metrics.thoi_gian_block import block_cach, giay_giua, gio_giua
 from scenarios import lay_log_bsc as L
 from scenarios.tai_vu_that import BANG_VU, _o, doc_bang_vu
 
-GIAY_BLOCK_MAC_DINH = 0.75
-BLOCK_MOI_GIO = 4800
-CUA_SO_RUT_DO_NHAY = (100, 1200, 4800)
+CUA_SO_RUT_GIAY, CUA_SO_SAP_GIAY = 900, 225
+CUA_SO_RUT_DO_NHAY_GIAY = (75, 900, 3600)
 COT_LENH = ["tx_hash", "from", "to", "token_id", "block", "loai_npm", "liquidity"]
 COT_VI_SWAP = ["tx_hash", "from", "block"]
 NPM_CHU_KY = {
@@ -29,11 +29,20 @@ NPM_MAC_DINH = frozenset({"0x46a15b0b27311cedf172ab29e4f4766fbe7f4364"})
 
 
 def giay_moi_block(moc: pd.DataFrame) -> float:
-    if len(moc) < 2:
-        return GIAY_BLOCK_MAC_DINH
+    """Giây/block trung bình trên moc (dùng để ước cửa sổ TẢI dữ liệu). Thiếu moc thì theo mốc nâng cấp ở block của moc."""
     d = moc.sort_values("block")
-    db = float(d["block"].iloc[-1] - d["block"].iloc[0])
-    return float(d["ts"].iloc[-1] - d["ts"].iloc[0]) / db if db > 0 else GIAY_BLOCK_MAC_DINH
+    db = float(d["block"].iloc[-1] - d["block"].iloc[0]) if len(d) >= 2 else 0.0
+    if db > 0:
+        return float(d["ts"].iloc[-1] - d["ts"].iloc[0]) / db
+    if len(d) == 0:
+        raise ValueError("moc.csv rỗng: không đổi được giờ ra block")
+    b = float(d["block"].iloc[0])
+    return giay_giua(b, b + 1)
+
+
+def cua_so_block(t_b: int, giay: float, moc: pd.DataFrame | None = None) -> int:
+    """Số block của cửa sổ dài `giay` giây kết thúc tại t_b."""
+    return int(t_b) - block_cach(int(t_b), -giay, moc)
 
 
 def gio_ra_block(gio: float, moc: pd.DataFrame) -> int:
@@ -393,7 +402,8 @@ def phan_vai(su_kien: pd.DataFrame, vi_lenh: pd.DataFrame, swap: pd.DataFrame, v
     return bang, dict(ev=ev, ban_chung=ban_chung, che_do=che_do, t_m=t_m, t_b=t_b, token_xa=token_xa, cua_so_rut=cua_so_rut, cua_so_sap=cua_so_sap)
 
 
-def do_nhay_cua_so_rut(ev: pd.DataFrame, swap: pd.DataFrame, t_b: int, cac_cua_so=CUA_SO_RUT_DO_NHAY) -> pd.DataFrame:
+def do_nhay_cua_so_rut(ev: pd.DataFrame, swap: pd.DataFrame, t_b: int, cac_cua_so: tuple[int, ...]) -> pd.DataFrame:
+    """`cac_cua_so` tính bằng block (đổi từ CUA_SO_RUT_DO_NHAY_GIAY bằng cua_so_block)."""
     sw = _sap_xep(swap)
     kq = []
     for w in cac_cua_so:
@@ -410,7 +420,8 @@ def tom_tat_vu(bang: pd.DataFrame, ctx: dict, swap: pd.DataFrame, chi_tiet: dict
     ev, tb, w = ctx["ev"], ctx["t_b"], ctx["cua_so_rut"]
     sw = _sap_xep(swap)
     cuoi = lambda m: sw[m].iloc[-1] if m.any() else None
-    truoc, tai, sau = cuoi(sw.block <= tb - w), cuoi(sw.block <= tb), cuoi(sw.block <= tb + 2 * BLOCK_MOI_GIO)
+    moc = ctx.get("moc")
+    truoc, tai, sau = cuoi(sw.block <= tb - w), cuoi(sw.block <= tb), cuoi(sw.block <= block_cach(tb, 7200, moc))
     lhd = int(truoc["liquidity_active"]) if truoc is not None else None
     d0 = {k: v for k, v in l_rong_theo_vi(ev, tb - w).items() if v > 0}
     tong0 = sum(d0.values())
@@ -428,7 +439,7 @@ def tom_tat_vu(bang: pd.DataFrame, ctx: dict, swap: pd.DataFrame, chi_tiet: dict
         tick_truoc_sap=(int(truoc["tick"]) if truoc is not None else None), tick_tai_t_b=(int(tai["tick"]) if tai is not None else None),
         tick_sau_2_gio=(int(sau["tick"]) if sau is not None else None),
         so_vi_con_lai_luc_sap=int(len(cl)), L_con_lai_luc_sap=int(cl.L_tb.sum()) if len(cl) else 0,
-        gio_tu_t_m_den_lan_rut_dau=((int(rut.block_rut_dau.min()) - ctx["t_m"]) / BLOCK_MOI_GIO if len(rut) else None), t_m=ctx["t_m"], t_b=tb)
+        gio_tu_t_m_den_lan_rut_dau=(gio_giua(ctx["t_m"], int(rut.block_rut_dau.min()), moc) if len(rut) else None), t_m=ctx["t_m"], t_b=tb)
 
 
 def doc_dia_chi_bai_goc(path: Path | str = BANG_VU) -> pd.DataFrame:
@@ -507,8 +518,12 @@ def _chon_token(sw: pd.DataFrame, t_b: int, cua_so_sap: int, ep: int | None) -> 
 
 def chay(vao: Path, rpc: L.RPC, truoc_gio: float, sau_gio: float, swap_lon: int, buoc: int, tat_ca_lenh: bool,
          rong_max: int | None, nhanh: bool, token_dg: int | None, chi_gan: bool, token_xa_ep: int | None = None,
-         cua_so_rut: int = 1200, cua_so_sap: int = 300, nguong_ban: float = 0.01, che_do: str = "chua",
-         chu_so: int = 18, phan: tuple[int, int] | None = None) -> pd.DataFrame | None:
+         cua_so_rut: int | None = None, cua_so_sap: int | None = None, nguong_ban: float = 0.01, che_do: str = "chua",
+         chu_so: int = 18, phan: tuple[int, int] | None = None, cua_so_rut_giay: float = CUA_SO_RUT_GIAY,
+         cua_so_sap_giay: float = CUA_SO_SAP_GIAY) -> pd.DataFrame | None:
+    """cua_so_rut / cua_so_sap (block) chỉ để ép tay; mặc định đổi từ *_giay quanh t_b của từng vụ."""
+    w_rut = lambda t_b: cua_so_rut if cua_so_rut is not None else cua_so_block(t_b, cua_so_rut_giay, moc)
+    w_sap = lambda t_b: cua_so_sap if cua_so_sap is not None else cua_so_block(t_b, cua_so_sap_giay, moc)
     vao = Path(vao)
     ra = vao / "nhanh" if nhanh else vao
     ra.mkdir(parents=True, exist_ok=True)
@@ -538,7 +553,7 @@ def chay(vao: Path, rpc: L.RPC, truoc_gio: float, sau_gio: float, swap_lon: int,
             if token_dg is None:
                 for v in vu.itertuples():
                     try:
-                        toks.append(_chon_token(sw0, int(v.t_b), cua_so_sap, token_xa_ep)[0])
+                        toks.append(_chon_token(sw0, int(v.t_b), w_sap(int(v.t_b)), token_xa_ep)[0])
                     except ValueError as e:
                         print(f"  vụ {v.vu_id}: chưa xác định token bị xả ({e}); xếp swap lớn theo token1")
                         toks.append(1)
@@ -561,15 +576,17 @@ def chay(vao: Path, rpc: L.RPC, truoc_gio: float, sau_gio: float, swap_lon: int,
             print("(chưa có swap đầy đủ)")
             continue
         try:
-            tk, ct = _chon_token(sw, int(v.t_b), cua_so_sap, token_xa_ep)
+            ws_v, wr_v = w_sap(int(v.t_b)), w_rut(int(v.t_b))
+            tk, ct = _chon_token(sw, int(v.t_b), ws_v, token_xa_ep)
         except ValueError as e:
             print(f"KHÔNG XÁC ĐỊNH ĐƯỢC token bị xả: {e}\n  (thử --token_xa 0|1 để ép)")
             continue
         if ct:
-            print(f"token bị xả: token{tk} (ròng vào bể trong ±{cua_so_sap} block: token0 {ct['net0'] / h:+,.1f}, token1 {ct['net1'] / h:+,.1f}; "
+            print(f"token bị xả: token{tk} (ròng vào bể trong ±{ws_v} block: token0 {ct['net0'] / h:+,.1f}, token1 {ct['net1'] / h:+,.1f}; "
                   f"tick {ct['tick_truoc']} → {ct['tick_sau']})")
-        bang, ctx = phan_vai(su, vl, sw, vs, int(v.tick_lower), int(v.tick_upper), int(v.t_m), int(v.t_b), tk, cua_so_rut, cua_so_sap,
+        bang, ctx = phan_vai(su, vl, sw, vs, int(v.tick_lower), int(v.tick_upper), int(v.t_m), int(v.t_b), tk, wr_v, ws_v,
                              nguong_ban, che_do)
+        ctx["moc"] = moc
         tt = tom_tat_vu(bang, ctx, sw, ct)
         hau = "" if len(vu) == 1 else f"_{v.vu_id}"
         bang.to_csv(ra / f"phan_vai{hau}.csv")
@@ -588,7 +605,7 @@ def chay(vao: Path, rpc: L.RPC, truoc_gio: float, sau_gio: float, swap_lon: int,
                if k != "dong_tien_rong_cua_so"}
         print("tóm tắt:", json.dumps(gon, ensure_ascii=False))
         print("độ nhạy cửa sổ rút (block):")
-        dn = do_nhay_cua_so_rut(ctx["ev"], sw, int(v.t_b))
+        dn = do_nhay_cua_so_rut(ctx["ev"], sw, int(v.t_b), tuple(cua_so_block(int(v.t_b), g, moc) for g in CUA_SO_RUT_DO_NHAY_GIAY))
         print(dn.to_string(index=False, formatters={"L_rut": "{:.3e}".format, "L_hoat_dong": "{:.3e}".format, "ty_le": "{:.1%}".format}))
         m = dc[(dc.pool == v.pool) & (dc.t_m == v.t_m) & (dc.t_b == v.t_b)]
         if len(m):
@@ -643,8 +660,10 @@ if __name__ == "__main__":
     ap.add_argument("--swap_lon", type=int, default=200, help="chỉ tra ví gửi cho bấy nhiêu swap lớn nhất")
     ap.add_argument("--token_dg", type=int, default=None, choices=[0, 1], help="token dùng xếp swap lớn ở bước 3 (mặc định: token bị xả tự nhận)")
     ap.add_argument("--token_xa", type=int, default=None, choices=[0, 1], help="ép token bị xả (mặc định tự nhận theo dòng tiền ròng và chiều tick)")
-    ap.add_argument("--cua_so_rut", type=int, default=1200, help="block trước t_b để tính cờ rut_truoc_sap (1.200 ≈ 15 phút)")
-    ap.add_argument("--cua_so_sap", type=int, default=300, help="± block quanh t_b để nhận token bị xả và tính cờ ban_lon")
+    ap.add_argument("--cua_so_rut_giay", type=float, default=CUA_SO_RUT_GIAY, help="giây trước t_b để tính cờ rut_truoc_sap (mặc định 15 phút)")
+    ap.add_argument("--cua_so_sap_giay", type=float, default=CUA_SO_SAP_GIAY, help="± giây quanh t_b để nhận token bị xả và tính cờ ban_lon")
+    ap.add_argument("--cua_so_rut", type=int, default=None, help="ép cửa sổ rút bằng block (bỏ qua --cua_so_rut_giay)")
+    ap.add_argument("--cua_so_sap", type=int, default=None, help="ép cửa sổ sập bằng block (bỏ qua --cua_so_sap_giay)")
     ap.add_argument("--nguong_ban", type=float, default=0.01, help="tỷ trọng tối thiểu trong lượng bán của cửa sổ để có cờ ban_lon")
     ap.add_argument("--che_do_tuong", choices=["chua", "dung"], default="chua", help="vị thế tính là tại tường: chứa trọn tường hoặc đúng khoảng tường")
     ap.add_argument("--chu_so", type=int, default=18, help="số chữ số thập phân của token, chỉ dùng khi in")
@@ -673,7 +692,8 @@ if __name__ == "__main__":
         for d in dirs:
             try:
                 chay(d, rpc, a.truoc, a.sau, a.swap_lon, a.buoc, a.tat_ca_lenh, a.rong_max, a.nhanh, a.token_dg, a.chi_gan,
-                     a.token_xa, a.cua_so_rut, a.cua_so_sap, a.nguong_ban, a.che_do_tuong, a.chu_so, phan)
+                     a.token_xa, a.cua_so_rut, a.cua_so_sap, a.nguong_ban, a.che_do_tuong, a.chu_so, phan, a.cua_so_rut_giay,
+                     a.cua_so_sap_giay)
             except L.HetHanMuc as e:
                 raise SystemExit(f"Hết hạn mức hoặc khóa hỏng: {e}. Đổi BSC_RPC_KEY sang tài khoản khác rồi chạy lại đúng lệnh; "
                                  "phần đã tải được giữ nguyên.") from e

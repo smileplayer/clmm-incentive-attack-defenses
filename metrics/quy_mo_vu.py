@@ -7,13 +7,16 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from scenarios.quet_vu_that import L_A_MP
 from scenarios.tai_vu_that import _o
 
 GOC = Path(__file__).resolve().parents[1]
-BANG = GOC.parent / "00_Bai_goc" / "manual-validation-events-table.md"
-TOP5 = GOC.parent / "00_Bai_goc" / "top5-pool-loss-tb.md"
+BAI_GOC = next((p / "00_Bai_goc" for p in (GOC.parent, GOC.parents[1]) if (p / "00_Bai_goc").is_dir()), GOC.parent / "00_Bai_goc")
+BANG = BAI_GOC / "manual-validation-events-table.md"
+TOP5 = BAI_GOC / "top5-pool-loss-tb.md"
 VAO = GOC / "ket_qua" / "that" / "kich_ban_vu.csv"
 RA = GOC / "ket_qua" / "that" / "quy_mo_vu.csv"
+THAM_SO = GOC / "ket_qua" / "that" / "tham_so_vu.csv"
 
 
 def _f(x: str) -> float:
@@ -42,7 +45,20 @@ def doc_thiet_hai_that(bang: Path = BANG, top5: Path = TOP5) -> pd.DataFrame:
     return out
 
 
-def bang(vao: pd.DataFrame, that: pd.DataFrame) -> pd.DataFrame:
+BE_WBNB = ("0x7d94", "0xce94", "0xf8f0")
+
+
+def he_so_usd(tham_so: pd.DataFrame) -> pd.Series:
+    """USD ứng với một token1 của mô phỏng, theo vu_id. Mô phỏng đặt mọi vụ ở tường L_A_MP, giá 1; bể thật có tường L_A,
+    giá Alpha P nên tiền quote của cùng một cú sập gấp L_A/L_A_MP·√P lần, chia 10^18 (quote là stablecoin 18 chữ số; bể WBNB ra NaN).
+    Alpha là token0 (huong −1): P = 1,0001^tick; Alpha là token1 (huong +1): P = 1,0001^−tick."""
+    P = 1.0001 ** (-tham_so["huong"] * tham_so["tick_tuong"].astype(float))
+    h = (tham_so["L_A"] / L_A_MP * np.sqrt(P) / 1e18).where(~tham_so["vu_id"].str.startswith(BE_WBNB))
+    return pd.Series(h.to_numpy(), index=tham_so["vu_id"].to_numpy())
+
+
+def bang(vao: pd.DataFrame, that: pd.DataFrame, tham_so: pd.DataFrame | None = None) -> pd.DataFrame:
+    """tham_so (bảng tham_so_vu): thêm he_so_usd và thiet_hai_sim_usd. Chỉ cột USD so được giữa các vụ."""
     s = vao[vao["bp"] == "khong"].copy()
     s["vu_id"] = s["scenario_id"].str.replace("VU_", "", regex=False)
     g = (s.groupby(["scenario_id", "vu_id", "victim_type"])
@@ -52,6 +68,10 @@ def bang(vao: pd.DataFrame, that: pd.DataFrame) -> pd.DataFrame:
     g["ty_so"] = g["thiet_hai_sim_token1"] / g["thiet_hai_that_usd"].where(g["thiet_hai_that_usd"] > 0)
     cot = ["scenario_id", "victim_type", "k", "n_seed", "thiet_hai_sim_token1", "thiet_hai_that_usd", "ty_so",
            "chinh_xac", "n_victim"]
+    if tham_so is not None:
+        g["he_so_usd"] = g["vu_id"].map(he_so_usd(tham_so))
+        g["thiet_hai_sim_usd"] = g["thiet_hai_sim_token1"] * g["he_so_usd"]
+        cot += ["he_so_usd", "thiet_hai_sim_usd"]
     return g[cot].rename(columns={"scenario_id": "vu"})
 
 
@@ -64,14 +84,16 @@ def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--vao", default=str(VAO))
     ap.add_argument("--ra", default=str(RA))
+    ap.add_argument("--tham_so", default=str(THAM_SO), help="bảng tham số đã dùng để chạy --vao (tham_so_vu.csv hoặc tham_so_vu_swap.csv)")
     a = ap.parse_args(argv)
-    b = bang(pd.read_csv(a.vao), doc_thiet_hai_that())
+    b = bang(pd.read_csv(a.vao), doc_thiet_hai_that(), pd.read_csv(a.tham_so))
     Path(a.ra).parent.mkdir(parents=True, exist_ok=True)
     b.to_csv(a.ra, index=False)
     print(b.round(3).to_string(index=False))
     for vt, g in b.groupby("victim_type"):
-        print(f"Spearman sim vs thật ({vt}): {spearman(g['thiet_hai_sim_token1'], g['thiet_hai_that_usd']):.2f}"
-              f" (n = {g[['thiet_hai_sim_token1', 'thiet_hai_that_usd']].dropna().shape[0]})")
+        print(f"Spearman sim vs thật, cùng đơn vị USD ({vt}): {spearman(g['thiet_hai_sim_usd'], g['thiet_hai_that_usd']):.2f}"
+              f" (n = {g[['thiet_hai_sim_usd', 'thiet_hai_that_usd']].dropna().shape[0]}; chưa đổi đơn vị: "
+              f"{spearman(g['thiet_hai_sim_token1'], g['thiet_hai_that_usd']):.2f}, không dùng)")
 
 
 if __name__ == "__main__":

@@ -89,6 +89,7 @@ class Pool:
         self._next_id = 1
         self.sau_mint: Callable[[int, str, int, int], None] | None = None
         self.phi_tick: dict[int, float] = {}
+        self.het_thanh_khoan = "dung"
 
     def _check_range(self, tick_lower: int, tick_upper: int) -> None:
         if tick_lower >= tick_upper:
@@ -303,6 +304,9 @@ class Pool:
             nxt = self._next_initialized(down, tick)
             if nxt is None:
                 if L <= 0:
+                    if self.het_thanh_khoan == "toi_gioi_han":
+                        z = max(limit, sqrt_price_at_tick(MIN_TICK)) if down else min(limit, sqrt_price_at_tick(MAX_TICK))
+                        tick, L, Lw = tick_at_sqrt_price(z), 0.0, 0.0
                     break
                 z_tick = None
                 target = limit

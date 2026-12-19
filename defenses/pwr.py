@@ -79,6 +79,24 @@ class PWR:
                 y += v_i * min(1.0, Y / L_i) * self._Y(cua_chu, tick) / Y
         return y
 
+    def y_cua_tien_to(self, pool: Any, res: Any, tien_to: str) -> float:
+        """Như y_cua_chu nhưng gộp mọi chủ có tên bắt đầu bằng tien_to (ví dụ "theo:" = wall ăn theo)."""
+        if not res.doan:
+            return 0.0
+        lots = self.lot_tre_hep(pool)
+        t = pool.t
+        cua = [(st.pos.tick_lower, st.pos.tick_upper, st.pos.liquidity) for st in pool._positions.values()
+               if st.pos.owner.startswith(tien_to) and st.pos.liquidity > 0 and t - st.t_mint < self.H
+               and st.pos.tick_upper - st.pos.tick_lower < self.w_min]
+        if not cua:
+            return 0.0
+        y = 0.0
+        for tick, v_i, L_i in res.doan:
+            Y = self._Y(lots, tick)
+            if L_i > 0 and Y > 0:
+                y += v_i * min(1.0, Y / L_i) * self._Y(cua, tick) / Y
+        return y
+
     def pi_cua(self, pool: Any, res: Any) -> float:
         return self.y_cua(pool, res) / res.amount_in if res.amount_in > 0 else 0.0
 

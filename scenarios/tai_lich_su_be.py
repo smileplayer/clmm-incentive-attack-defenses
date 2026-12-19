@@ -13,6 +13,8 @@ from scenarios.tai_vu_that import BANG_DOI_CHUNG, BANG_VU, doc_bang_vu, doc_doi_
 
 GOC = Path("ket_qua/that")
 LICH_SU = GOC / "lich_su"
+_DU_AN = Path(__file__).resolve().parents[1]
+NOI_DOC = (_DU_AN / LICH_SU, _DU_AN.parents[1] / "04_Simulator" / LICH_SU)
 LO_MAC_DINH = 26_000_000
 BLOCK_MOI_LAN = 5000
 KICH_TOI_THIEU = 500
@@ -71,8 +73,14 @@ def khoang_tiep(cur_hi: int, cua_so: list[tuple[int, int]], kich: int, lo: int) 
     return dau, cur_hi
 
 
-def doc_lich_su(pool: str, truoc_block: int, goc: Path = LICH_SU, vu: Path | None = None) -> pd.DataFrame:
-    thu = goc / pool[:10].lower()
+def doc_lich_su(pool: str, truoc_block: int, goc: Path | None = None, vu: Path | None = None) -> pd.DataFrame:
+    """Sự kiện LP của bể trước `truoc_block`. Bể không có thư mục lịch sử: trả bảng rỗng. Không có cả thư mục lich_su:
+    báo lỗi, vì chạy tiếp sẽ dựng nền thiếu LP mà không ai biết."""
+    if goc is None:
+        goc = next((p for p in NOI_DOC if p.is_dir()), NOI_DOC[0])
+    if not Path(goc).is_dir():
+        raise FileNotFoundError(f"không thấy thư mục lịch sử LP {goc} (lich_su); tải bằng scenarios.tai_lich_su_be hoặc truyền goc")
+    thu = Path(goc) / pool[:10].lower()
     fs = sorted(thu.glob("*/su_kien.csv")) if thu.exists() else []
     if vu is not None and Path(vu).exists():
         fs += sorted(f for f in Path(vu).glob(pool[:10].lower() + "_*/su_kien.csv") if not f.parent.name.endswith("_nhanh"))

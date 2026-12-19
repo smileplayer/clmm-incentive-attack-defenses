@@ -10,13 +10,13 @@ import pandas as pd
 
 from metrics.danh_gia_vu_that import doan_doi_chung_co_du_lieu, thu_muc_cho_vu
 from metrics.phat_hien_that import gio_block
+from metrics.thoi_gian_block import block_cach, gio_giua
 from scenarios.tai_vu_that import BANG_DOI_CHUNG, BANG_VU, GOC, doc_bang_vu, doc_doi_chung, ke_hoach
 
 NGUONG_BOI = 3
 NGUONG_LAT = 0.02
 MAU_MOI, MAU_DAI = 4800, 40
 HE_SO_MAU = MAU_MOI / MAU_DAI
-BLOCK_GIO = 4800
 PHAN_VI = (10, 25, 50, 75, 90, 99)
 RA = GOC / "phan_phoi"
 
@@ -169,8 +169,8 @@ def phan_vi(x: np.ndarray, tien_to: str) -> dict:
     return {f"{tien_to}_p{p}": (float(np.percentile(x, p)) if len(x) else math.nan) for p in PHAN_VI}
 
 
-def do_luong_nen(sw: pd.DataFrame, b_dau: float, b_cuoi: float) -> dict:
-    gio = max(0.0, (b_cuoi - b_dau) / BLOCK_GIO)
+def do_luong_nen(sw: pd.DataFrame, b_dau: float, b_cuoi: float, moc: pd.DataFrame | None = None) -> dict:
+    gio = max(0.0, gio_giua(b_dau, b_cuoi, moc))
     s = sw[(sw["block"] >= b_dau) & (sw["block"] < b_cuoi)]
     s = s[np.isfinite(s["a0"]) & np.isfinite(s["a1"]) & (s["a1"] != 0)]
     n = len(s)
@@ -215,19 +215,20 @@ def chay(vu_df: pd.DataFrame, ke: list[dict], doan_dc: list[tuple[str, Path]], r
         lich_rows.append(dict(vu_id=v.vu_id, pool=v.pool, n_victim=v.n_victim, t_m=v.t_m, t_b=v.t_b, nen_L_24h=nen,
                               thu_muc=key, **lt))
         b_rut = lt.get("gio_rut_dau_block", math.nan)
-        pha = [("truoc_tuong", v.t_m - 24 * BLOCK_GIO, v.t_m),
+        pha = [("truoc_tuong", block_cach(v.t_m, -86400, moc), v.t_m),
                ("prep", v.t_m, b_rut if b_rut == b_rut else v.t_b)]
         for ten, b0, b1 in pha:
             b0 = max(b0, float(sw["block"].min()))
-            nen_rows.append(dict(kieu="vu", id=v.vu_id, pha=ten, **do_luong_nen(sw, b0, b1)))
+            nen_rows.append(dict(kieu="vu", id=v.vu_id, pha=ten, **do_luong_nen(sw, b0, b1, moc)))
         in_ra(f"  vụ {v.vu_id}: đỉnh {lt['L_dinh']:.3g}, dựng {lt['thoi_gian_dung_gio']}, giữ {lt['thoi_gian_giu_gio']}")
     dcs = doan_dc[:1] if nhanh else doan_dc
     for ten, d in dcs:
         sw = doc_swap(d)
         if sw.empty:
             continue
+        moc_dc = pd.read_csv(Path(d) / "moc.csv") if (Path(d) / "moc.csv").exists() else None
         nen_rows.append(dict(kieu="doi_chung", id=f"{ten}:{Path(d).name}", pha="doi_chung",
-                             **do_luong_nen(sw, float(sw["block"].min()), float(sw["block"].max()) + MAU_DAI)))
+                             **do_luong_nen(sw, float(sw["block"].min()), float(sw["block"].max()) + MAU_DAI, moc_dc)))
         in_ra(f"  đối chứng {ten}: {len(sw)} swap mẫu")
     lich, nen = pd.DataFrame(lich_rows), pd.DataFrame(nen_rows)
     tt = tom_tat(lich, nen)

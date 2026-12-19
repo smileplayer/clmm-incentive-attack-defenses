@@ -16,15 +16,23 @@ class Attacker:
                  w: int = 1, dung_tuong: list[tuple[int, float]] | None = None,
                  t_0: int | None = None, nguong_victim: float | None = None, so_buoc_xa: int = 1,
                  vi_tri: str = "tren", so_lat_rut: int = 1, kappa_gio: float | None = None,
-                 moi_gio: dict | None = None):
+                 moi_gio: dict | None = None, tre_xa: int = 0, kho_ti_le: float | None = None):
         if t_0 is None and nguong_victim is None:
             raise ValueError("cần t_0 hoặc nguong_victim")
         self.owner = owner
         self.L_A, self.w, self.c_A = L_A, w, c_A
         self.kho = kho_token0
+        if kho_ti_le is not None and not kho_ti_le >= 0:
+            raise ValueError("kho_ti_le phải ≥ 0")
+        self.kho_ti_le = kho_ti_le
+        self.x_nap_tuong = 0.0
+        self.kho_dau = kho_token0
         self.lich = dung_tuong if dung_tuong is not None else [(t_m, 1.0)]
         self.t_0, self.nguong_victim = t_0, nguong_victim
         self.so_buoc_xa = so_buoc_xa
+        if int(tre_xa) != tre_xa or tre_xa < 0:
+            raise ValueError("tre_xa phải là số nguyên ≥ 0")
+        self.tre_xa = int(tre_xa)
         if so_lat_rut < 1:
             raise ValueError("so_lat_rut phải ≥ 1")
         self.so_lat_rut = so_lat_rut
@@ -57,11 +65,16 @@ class Attacker:
         self.tuong.append(pid)
         self._ghi_mint(pid, t, pool, a0, a1)
 
+    tach_xa_10 = False
+
     def z_dung(self, pool: Any) -> float:
         return math.sqrt(self.c_A / (1 - pool.fee)) if self.c_A > 0 else 0.0
 
     def dang_xa(self, t: int) -> bool:
-        return self.t_rut is not None and self.t_rut <= t < self.t_rut + self.so_buoc_xa
+        if self.t_rut is None:
+            return False
+        dau = self.t_rut + self.tre_xa
+        return dau <= t < dau + self.so_buoc_xa
 
     def _L_victim(self, pool: Any) -> float:
         return sum(p.liquidity for p in pool.positions()
@@ -73,6 +86,9 @@ class Attacker:
     def _ghi_mint(self, pid: int, t: int, pool: Any, a0: float, a1: float) -> None:
         self._t_mint[pid] = t
         self.von_tuong += a1 + a0 * pool.sqrt_price ** 2
+        if self.kho_ti_le is not None and self.t_rut is None:
+            self.x_nap_tuong += a0
+            self.kho = self.kho_dau = self.kho_ti_le * self.x_nap_tuong
 
     def _ke_hoach_giu(self, t: int, pool: Any) -> int:
         D = pool.phat_rut_som
@@ -177,6 +193,13 @@ class Attacker:
             z_dung = self.z_dung(pool)
             if pool.sqrt_price <= z_dung:
                 return
+            z_10 = math.sqrt(0.9) * 1.0001 ** (self.tick_lower / 2) * (1 + 1e-10) if self.tach_xa_10 else 0.0
+            if z_dung < z_10 < pool.sqrt_price:
+                r = pool.swap(self.owner, zero_for_one=True, amount_in=luong, sqrt_price_limit=z_10)
+                self.kho -= r.amount_in
+                luong -= r.amount_in
+                if luong <= 0:
+                    return
             r = pool.swap(self.owner, zero_for_one=True, amount_in=luong,
                           sqrt_price_limit=z_dung if z_dung > 0 else None)
             self.kho -= r.amount_in

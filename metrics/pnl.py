@@ -105,6 +105,20 @@ def w_max_tu_meta(df: pd.DataFrame) -> int:
     return int(wv) if isinstance(wv, (int, float)) and wv == wv and wv >= 1 else 1
 
 
+GIA_THIET_HAI = ("hai_gio", "tu_lenh_sap", "sau_lenh_sap")
+
+
+def gia_mot_gio(df: pd.DataFrame, ph: dict, t_b: int, bo_lenh_sap: bool = False) -> float:
+    """Giá Alpha như Lu (tr. 1774): trung bình theo khối lượng trong một giờ kể từ t_b. Giờ mô phỏng chứa cả lệnh trước
+    cú sập, nên lấy từ lệnh đầu tiên làm giá giảm quá 10% so với tường (định nghĩa t_b của Lu) tới hết giờ sau.
+    Mô phỏng xả bằng một, hai lệnh lớn, nên chính lệnh làm sập chiếm gần hết khối lượng; bo_lenh_sap: không tính nó."""
+    s = df[(df["kind"] == "swap") & df["t"].isin([t_b, t_b + 1])].sort_values(["t", "seq"])
+    ra = ((s["t"] == t_b) & (s["sqrt_price_after"].astype(float) ** 2 < 0.9 * 1.0001 ** ph["wall_tick_lower"])).to_numpy()
+    s = s.iloc[int(ra.argmax()) + int(bo_lenh_sap) if ra.any() else 0:]
+    x = float(s["amount0"].abs().sum())
+    return float(s["amount1"].abs().sum()) / x if x > 0 else float("nan")
+
+
 def victim_loss(df: pd.DataFrame, ph: dict, end: str = "t_b", victims: set[str] | None = None,
                 w_max: int | None = None, khong_sap: str = "loi") -> pd.DataFrame:
     co_tb = ph.get(end if end == "t_b" else "t_oot") is not None and ph.get("t_b") is not None
@@ -127,6 +141,11 @@ def victim_loss(df: pd.DataFrame, ph: dict, end: str = "t_b", victims: set[str] 
     else:
         t_b_p = t_b
     p_alpha = float((P[t_b_p] + P.get(t_b_p + 1, P[t_b_p])) / 2)
+    cach = (df.attrs.get("meta") or {}).get("gia_thiet_hai") or "hai_gio"
+    if cach not in GIA_THIET_HAI:
+        raise ValueError(f"gia_thiet_hai không hợp lệ: {cach!r} (chọn {list(GIA_THIET_HAI)})")
+    if cach != "hai_gio" and (p1 := gia_mot_gio(df, ph, t_b, cach == "sau_lenh_sap")) == p1:
+        p_alpha = p1
     s = df[df["kind"] == "step"].sort_values(["t", "seq"]).groupby("t").last()
     z_end = float(s.loc[te, "sqrt_price_after"])
 
@@ -188,7 +207,7 @@ def _truoc_burn_tuong(df: pd.DataFrame, ph: dict) -> int | None:
 
 def ban_thang(df: pd.DataFrame, ph: dict, x_ban: float, bo_owner: set[str] | frozenset = frozenset(),
               alpha_cost: float | None = None, fee: float | None = None) -> dict:
-    from engine import Pool
+    from engine import be_phat_lai
     meta = df.attrs.get("meta", {})
     if fee is None:
         fee = meta.get("fee")
@@ -204,7 +223,7 @@ def ban_thang(df: pd.DataFrame, ph: dict, x_ban: float, bo_owner: set[str] | fro
     lo, hi = ph["wall_tick_lower"], ph["wall_tick_upper"]
     mb = ev[ev["kind"].isin(["mint", "burn"])].copy()
     mb["dL"] = np.where(mb["kind"] == "mint", 1.0, -1.0) * mb["liquidity"].astype(float)
-    pool = Pool(float(fee), z, tick_spacing=int((df.attrs.get("meta") or {}).get("tick_spacing", 1) or 1))
+    pool = be_phat_lai(meta, float(fee), z, tick_spacing=int((df.attrs.get("meta") or {}).get("tick_spacing", 1) or 1))
     for pid, g in mb.groupby("position_id"):
         L = float(g["dL"].sum())
         a, b, u = int(g["tick_lower"].iloc[0]), int(g["tick_upper"].iloc[0]), str(g["owner"].iloc[0])

@@ -250,3 +250,25 @@ def test_doc_vi_lenh_gop_cac_phan(tmp_path):
     assert _da_co_lenh(tmp_path) == {"0xa", "0xb"}
     assert set(_doc_vi_lenh(tmp_path).tx_hash) == {"0xa", "0xb"}
     assert _doc_vi_lenh(tmp_path / "khong_co").empty
+
+
+def test_cua_so_block_theo_thoi_gian():
+    from metrics.thoi_gian_block import BLOCK_MAXWELL
+    from scenarios.tai_vi_vu import CUA_SO_RUT_DO_NHAY_GIAY, cua_so_block
+    assert cua_so_block(BLOCK_MAXWELL + 50_000, 900) == 1200
+    assert cua_so_block(BLOCK_MAXWELL - 50_000, 900) == 600
+    moc = pd.DataFrame(dict(block=[0, 100_000], ts=[0, 150_000]))
+    assert cua_so_block(50_000, 900, moc) == 600
+    assert CUA_SO_RUT_DO_NHAY_GIAY == (75, 900, 3600)
+
+
+def test_tom_tat_vu_gio_tu_t_m_theo_timestamp():
+    from scenarios.tai_vi_vu import tom_tat_vu
+    ev = pd.DataFrame(columns=["block", "kind", "chu", "L"])
+    bang = pd.DataFrame(dict(rut_truoc_sap=[True], ban_lon=[False], con_lai_luc_sap=[False], L_rut=[5], block_rut_dau=[9500], block_rut_cuoi=[9600],
+                             ty_trong_ban=[0.0], ban_token_xa=[0], L_tb=[0]), index=["0xa"])
+    sw = pd.DataFrame(dict(block=[9000, 10_000], tx_index=[0, 0], log_index=[0, 0], liquidity_active=[1, 1], tick=[0, 5]))
+    ctx = dict(ev=ev, t_m=1000, t_b=10_000, cua_so_rut=600, cua_so_sap=150, token_xa=0, che_do="chua",
+               ban_chung=dict(tong_ban=0, token_dg_ra=0, do_phu=0.0), moc=pd.DataFrame(dict(block=[0, 20_000], ts=[0, 30_000])))
+    tt = tom_tat_vu(bang, ctx, sw)
+    assert tt["gio_tu_t_m_den_lan_rut_dau"] == pytest.approx(8500 * 1.5 / 3600)

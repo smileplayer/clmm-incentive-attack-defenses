@@ -11,7 +11,7 @@ from pathlib import Path
 import pandas as pd
 
 from engine import MAX_TICK, MIN_TICK
-from scenarios.quet_gd2 import BIEN_PHAP, dong_ket_qua
+from scenarios.quet_gd2 import BIEN_PHAP, COT_C_V_GOP, dong_ket_qua, kiem_noi_tiep, ti_so_kich_ban
 
 GOC = Path("ket_qua/that")
 L_A_MP = 4e8
@@ -21,6 +21,27 @@ SAP_MAX = 0.95
 SUC_CHUA_VONG = 0.6e-5
 VONG_MAX = 300
 DU_KHO = 5.0
+DAT_THEO_LU = {"het_thanh_khoan": "toi_gioi_han", "gioi_han_gia": 0.05, "_ba_gia": True}
+
+
+def _kiem_theo_lu(out, cot: list | None, theo_lu: bool) -> None:
+    if cot is not None and ("theo_lu" in cot) != theo_lu:
+        raise ValueError(f"{out} đo với theo_lu = {not theo_lu}, không nối tiếp được. Dùng --out file khác.")
+
+
+def _kiem_dong_sau(out, cot: list | None, dong_sau: bool) -> None:
+    if cot is not None and ("dong_sau" in cot) != dong_sau:
+        raise ValueError(f"{out} đo với dong_sau = {not dong_sau}, không nối tiếp được. Dùng --out file khác.")
+
+
+def dong_cua_vu(id_vu: str, f: Path | None = None) -> list[list[float]]:
+    """Giao dịch thật trong một giờ sau cú sập của vụ (metrics/dong_sau_sap.py). Giá chặn dưới ở đáy của cú xả mô phỏng
+    (−95%), để lúc phát lại bể không phải đi xuyên lớp thanh khoản nằm dưới đáy đó."""
+    f = GOC / "dong_sau_sap.json" if f is None else Path(f)
+    d = json.loads(f.read_text(encoding="utf-8"))
+    if id_vu[3:] not in d:
+        raise ValueError(f"dong_sau_sap chưa đo cho vụ {id_vu}; chạy python -m metrics.dong_sau_sap")
+    return [[max(r, 1 - SAP_MAX), y] for r, y in d[id_vu[3:]]["o"]]
 
 
 def _z(tick: float) -> float:
@@ -47,11 +68,11 @@ def kho_xa(sap: float, k: float, vt: list[list[float]], L_A: float = L_A_MP) -> 
     return tong
 
 
-def cau_hinh_vu(r, nen: dict, min_: bool = False) -> dict:
+def cau_hinh_vu(r, nen: dict, min_: bool = False, cot_giu: str = "gio_tuong") -> dict:
     vt = vi_the_nen(nen["mep"], nen["nen_xa"], nen["nen_kia"])
     gan = [(hi - lo, L) for lo, hi, L in vt if -1000 <= lo and hi <= 1000]
     L_gan = sum(w * L for w, L in gan) / max(sum(w for w, _ in gan), 1)
-    giu = int(min(max(round(r.gio_tuong), 24), 336))
+    giu = int(min(max(round(getattr(r, cot_giu)), 24), 336))
     b0 = sum(L for lo, hi, L in vt if lo <= 0 < hi) / L_A_MP
     lv = 1 / math.sqrt(float(r.k)) - 1
     k_mp = (1 + b0) / (lv + 1 + b0) ** 2
@@ -70,11 +91,31 @@ def cau_hinh_vu(r, nen: dict, min_: bool = False) -> dict:
     return cfg
 
 
-def danh_sach_vu(k_max: float = 0.99, min_: bool = False) -> list[dict]:
-    b = pd.read_csv(GOC / "tham_so_vu.csv")
-    nen = json.loads((GOC / "tham_so_vu_nen.json").read_text(encoding="utf-8"))
-    b = b[(b["k"] < k_max) & (b["sap_400"] < 0)]
-    return [cau_hinh_vu(r, nen[r.vu_id], min_) for r in b.itertuples(index=False)]
+BO_VU = {"cu": ["tham_so_vu"], "moi": ["tham_so_vu_moi"], "tat_ca": ["tham_so_vu", "tham_so_vu_moi"]}
+THAM_SO = {"cu": ("", "gio_tuong"), "swap": ("_swap", "gio_giu")}
+
+
+def danh_sach_vu(k_max: float = 0.99, min_: bool = False, bo_vu: str = "cu", goc: Path | None = None,
+                 tham_so: str = "cu") -> list[dict]:
+    """bo_vu: cu = 29 vụ Lu (tham_so_vu.csv, mặc định), moi = 12 vụ mới từ subgraph (tham_so_vu_moi.csv), tat_ca.
+    tham_so: cu = giá gốc theo block, giữ tường tới t_b (mặc định); swap = bộ file _swap, giữ tường tới t_0 (gio_giu)."""
+    if bo_vu not in BO_VU:
+        raise ValueError(f"bo_vu không hợp lệ: {bo_vu}")
+    if tham_so not in THAM_SO:
+        raise ValueError(f"tham_so không hợp lệ: {tham_so}")
+    duoi, cot_giu = THAM_SO[tham_so]
+    goc = GOC if goc is None else Path(goc)
+    ds = []
+    for ten in (t + duoi for t in BO_VU[bo_vu]):
+        b = pd.read_csv(goc / f"{ten}.csv")
+        nen = json.loads((goc / f"{ten}_nen.json").read_text(encoding="utf-8"))
+        b = b[(b["k"] < k_max) & (b["sap_400"] < 0)]
+        for r in b.itertuples(index=False):
+            c = cau_hinh_vu(r, nen[r.vu_id], min_, cot_giu)
+            gc = getattr(r, "ghi_chu", "")
+            c["ghi_chu"] = gc if isinstance(gc, str) else ""
+            ds.append(c)
+    return ds
 
 
 def _doc_da_co(f: Path) -> tuple[set, list | None]:
@@ -97,15 +138,25 @@ def gop(out: Path) -> int:
     return len(d)
 
 
-def chay(seeds: int, out: Path, nhanh: bool = False, k_max: float = 0.99, min_: bool = False,
-         phan: tuple[int, int] | None = None) -> None:
+def chay(seeds: int, out: Path, nhanh: bool = False, k_max: float = 1.01, min_: bool = False,
+         phan: tuple[int, int] | None = None, engine: str = "int_nhanh",
+         tham_so: str = "cu", c_V_gop: bool = False, theo_lu: bool = False, dong_sau: bool = False) -> None:
+    if dong_sau and not theo_lu:
+        raise ValueError("--dong_sau cần đi cùng --theo_lu (bể cạn thì giá phải chạy tới giới hạn lệnh)")
     warnings.filterwarnings("ignore")
-    ds, bps = danh_sach_vu(k_max, min_), list(BP_VU)
+    them = {} if tham_so == "cu" else {"tham_so": tham_so}
+    ds, bps = danh_sach_vu(k_max, min_, **them), list(BP_VU)
     if nhanh:
         ds, bps, seeds = ds[:2], bps[:2], 1
     da_co, cot = _doc_da_co(out)
+    kiem_noi_tiep(out, cot, c_V_gop)
+    _kiem_theo_lu(out, cot, theo_lu)
+    _kiem_dong_sau(out, cot, dong_sau)
     if phan is not None:
         da_p, cot_p = _doc_da_co(file_phan(out, phan[0]))
+        kiem_noi_tiep(file_phan(out, phan[0]), cot_p, c_V_gop)
+        _kiem_theo_lu(file_phan(out, phan[0]), cot_p, theo_lu)
+        _kiem_dong_sau(file_phan(out, phan[0]), cot_p, dong_sau)
         da_co |= da_p
         cot = cot_p or cot
         out = file_phan(out, phan[0])
@@ -115,12 +166,28 @@ def chay(seeds: int, out: Path, nhanh: bool = False, k_max: float = 0.99, min_: 
         viec = viec[phan[0]::phan[1]]
     print(f"{len(ds)} vụ; {len(da_co)} lượt đã có, còn {len(viec)} lượt → {out}", flush=True)
     t0 = time.time()
+    ti_so: dict[str, float] = {}
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("a", encoding="utf-8", newline="") as f:
         w = None
         for i, (vu, bp, vt, sd) in enumerate(viec):
-            r = dong_ket_qua(vu, bp, vt, sd, None, BP_VU, "f001")
-            r.update(kho=vu["attacker_inventory"], giu_tuong=vu["t_0"] - vu["t_m"], k_that=vu["k_that"], buoc_con=vu.get("buoc_con", 1), farm_phu=vu.get("farm_phu", float("nan")))
+            cfg_them, cot_them = {"engine": engine, **(DAT_THEO_LU if theo_lu else {})}, None
+            if dong_sau:
+                cfg_them["dong_sau_sap"] = dong_cua_vu(vu["id"])
+            if c_V_gop:
+                h = 1.0
+                if vt != "omniscient":
+                    if vu["id"] not in ti_so:
+                        ti_so[vu["id"]] = ti_so_kich_ban(vu, "f001", cfg_them)
+                    h = ti_so[vu["id"]]
+                    cfg_them[COT_C_V_GOP] = h
+                cot_them = {COT_C_V_GOP: h}
+            r = dong_ket_qua(vu, bp, vt, sd, None, BP_VU, "f001", cfg_them=cfg_them, cot_them=cot_them)
+            r.update(ghi_chu=vu.get("ghi_chu", ""), kho=vu["attacker_inventory"], giu_tuong=vu["t_0"] - vu["t_m"], k_that=vu["k_that"], buoc_con=vu.get("buoc_con", 1), farm_phu=vu.get("farm_phu", float("nan")))
+            if theo_lu:
+                r["theo_lu"] = 1
+            if dong_sau:
+                r["dong_sau"] = 1
             if w is None:
                 cot = cot or list(r)
                 w = csv.DictWriter(f, fieldnames=cot, extrasaction="ignore")
@@ -137,16 +204,22 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--seeds", type=int, default=5)
     ap.add_argument("--nhanh", action="store_true", help="2 vụ × 2 biện pháp × 1 seed, ghi file _nhanh")
-    ap.add_argument("--k_max", type=float, default=0.99, help="chỉ chạy vụ có k nhỏ hơn mức này")
+    ap.add_argument("--k_max", type=float, default=1.01, help="chỉ chạy vụ có k nhỏ hơn mức này (mặc định 1,01 để vụ k ≈ 1 không bị lọc)")
+    ap.add_argument("--engine", choices=["float", "int", "int_nhanh"], default="int_nhanh", help="mặc định int_nhanh (PoolInt không dừng ở biên word)")
     ap.add_argument("--min", dest="min_", action="store_true", help="bước thời gian mịn: khối lượng cày thật, nhiều vòng mua–bán mỗi giờ; ghi kich_ban_vu_min.csv")
+    ap.add_argument("--tham_so", choices=list(THAM_SO), default="cu", help="cu: tham_so_vu.csv (mặc định); swap: tham_so_vu_swap.csv (giá gốc theo swap, giữ tường tới t_0), file ra thêm đuôi _swap")
     ap.add_argument("--out", default=None)
     ap.add_argument("--chia", default=None, help="i/n: chạy phần i (0 ≤ i < n) của các lượt còn thiếu, ghi <out>_phan<i>.csv; mở n lệnh song song")
     ap.add_argument("--gop", action="store_true", help="gộp <out> và <out>_phan*.csv vào <out>, bỏ lượt trùng, rồi thoát")
+    ap.add_argument("--c_V_gop", action="store_true",
+                    help="nhân c_V của nạn nhân thích nghi với tỉ số khối lượng gộp / khối lượng farmer của kịch bản; file ra thêm đuôi _cVgop")
+    ap.add_argument("--theo_lu", action="store_true", help="V5 + V13: bể cạn thì giá chạy tới giới hạn lệnh, ghi thêm thiệt hại theo ba cách lấy giá (loss_*); file ra thêm đuôi _lu")
+    ap.add_argument("--dong_sau", action="store_true", help="phát lại giao dịch thật trong giờ sau cú sập (cần --theo_lu); file ra thêm đuôi _dong")
     a = ap.parse_args()
-    ten = "kich_ban_vu" + ("_min" if a.min_ else "") + ("_nhanh" if a.nhanh else "") + ".csv"
+    ten = "kich_ban_vu" + ("_min" if a.min_ else "") + THAM_SO[a.tham_so][0] + ("_cVgop" if a.c_V_gop else "") + ("_lu" if a.theo_lu else "") + ("_dong" if a.dong_sau else "") + ("_nhanh" if a.nhanh else "") + ".csv"
     out = Path(a.out or GOC / ten)
     if a.gop:
         print(f"đã gộp → {out}: {gop(out)} dòng")
     else:
         i, n = map(int, a.chia.split("/")) if a.chia else (0, 0)
-        chay(a.seeds, out, a.nhanh, a.k_max, a.min_, (i, n) if a.chia else None)
+        chay(a.seeds, out, a.nhanh, a.k_max, a.min_, (i, n) if a.chia else None, a.engine, a.tham_so, a.c_V_gop, a.theo_lu, a.dong_sau)
