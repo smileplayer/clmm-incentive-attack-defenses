@@ -3,6 +3,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from agents.ban_thi_truong import ban_xuong, doc_ti_phan
 from agents.base import Market, khoang_quanh_gia, tick_chua_gia
 
 
@@ -16,7 +17,8 @@ class Attacker:
                  w: int = 1, dung_tuong: list[tuple[int, float]] | None = None,
                  t_0: int | None = None, nguong_victim: float | None = None, so_buoc_xa: int = 1,
                  vi_tri: str = "tren", so_lat_rut: int = 1, kappa_gio: float | None = None,
-                 moi_gio: dict | None = None, tre_xa: int = 0, kho_ti_le: float | None = None):
+                 moi_gio: dict | None = None, tre_xa: int = 0, kho_ti_le: float | None = None,
+                 ti_phan_ban: float | None = None):
         if t_0 is None and nguong_victim is None:
             raise ValueError("cần t_0 hoặc nguong_victim")
         self.owner = owner
@@ -25,6 +27,8 @@ class Attacker:
         if kho_ti_le is not None and not kho_ti_le >= 0:
             raise ValueError("kho_ti_le phải ≥ 0")
         self.kho_ti_le = kho_ti_le
+        self.ti_phan_ban = doc_ti_phan(ti_phan_ban)
+        self.con_ban = 0.0
         self.x_nap_tuong = 0.0
         self.kho_dau = kho_token0
         self.lich = dung_tuong if dung_tuong is not None else [(t_m, 1.0)]
@@ -69,6 +73,9 @@ class Attacker:
 
     def z_dung(self, pool: Any) -> float:
         return math.sqrt(self.c_A / (1 - pool.fee)) if self.c_A > 0 else 0.0
+
+    def z_10(self) -> float:
+        return math.sqrt(0.9) * 1.0001 ** (self.tick_lower / 2) * (1 + 1e-10) if self.tach_xa_10 else 0.0
 
     def dang_xa(self, t: int) -> bool:
         if self.t_rut is None:
@@ -193,13 +200,11 @@ class Attacker:
             z_dung = self.z_dung(pool)
             if pool.sqrt_price <= z_dung:
                 return
-            z_10 = math.sqrt(0.9) * 1.0001 ** (self.tick_lower / 2) * (1 + 1e-10) if self.tach_xa_10 else 0.0
-            if z_dung < z_10 < pool.sqrt_price:
-                r = pool.swap(self.owner, zero_for_one=True, amount_in=luong, sqrt_price_limit=z_10)
-                self.kho -= r.amount_in
-                luong -= r.amount_in
+            if self.ti_phan_ban < 1.0:
+                tong = pool.quote_swap(True, amount_in=luong, sqrt_price_limit=z_dung if z_dung > 0 else None).amount_in
+                cua_att = self.ti_phan_ban * tong
+                self.con_ban, luong = luong - cua_att, cua_att
                 if luong <= 0:
                     return
-            r = pool.swap(self.owner, zero_for_one=True, amount_in=luong,
-                          sqrt_price_limit=z_dung if z_dung > 0 else None)
-            self.kho -= r.amount_in
+            for x in ban_xuong(pool, self.owner, luong, z_dung, self.z_10()):
+                self.kho -= x

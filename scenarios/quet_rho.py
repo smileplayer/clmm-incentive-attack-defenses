@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import sys
 import time
 import warnings
 from pathlib import Path
@@ -47,38 +48,117 @@ def danh_sach_kich_ban() -> list[dict]:
     return json.loads(FILE_TO_HOP.read_text(encoding="utf-8"))
 
 
-def chay_mot(vu: dict, ty_le: float | None, seed: int, bien_the: str) -> dict:
-    from scenarios.quet_gd2 import dong_ket_qua
+def chay_mot(vu: dict, ty_le: float | None, seed: int, bien_the: str, he_so: float | None = None) -> dict:
+    """he_so: None = c_V gốc, không thêm cột; số = nhân c_V của nạn nhân thích nghi, ghi cột he_so_c_V_thich_nghi."""
+    from scenarios.quet_gd2 import COT_C_V_GOP, dong_ket_qua
     bp = "khong" if ty_le is None else "cap_rho"
     bang = {bp: None if ty_le is None else {"name": "cap", "ty_le": ty_le}}
-    return dong_ket_qua(vu, bp, VICTIM, seed, None, bang, bien_the, dict(CFG_RHO))
+    cfg, cot = dict(CFG_RHO), None
+    if he_so is not None:
+        cfg[COT_C_V_GOP], cot = he_so, {COT_C_V_GOP: he_so}
+    return dong_ket_qua(vu, bp, VICTIM, seed, None, bang, bien_the, cfg, cot)
+
+
+def ti_so(vu: dict, bien_the: str) -> float:
+    """Tỉ số V_gộp/V_farmer của kịch bản, đo với đúng CFG_RHO của lưới này."""
+    from scenarios.quet_gd2 import ti_so_kich_ban
+    return ti_so_kich_ban({k: v for k, v in vu.items() if k != "_m_LA"}, bien_the, dict(CFG_RHO))
 
 
 def _k(m) -> float:
     return round(float(m), 6)
 
 
+def lam_kich_ban(vu: dict, mod, muc: list[float], seeds: int, bien_the: str, tol: float, c_V_gop: bool,
+                 da_co: set, tran: dict, vol0: float | None):
+    """Sinh từng dòng của một kịch bản, rồi ("xong", số lượt chạy). da_co: {(m, seed)} đã có; tran: {m: (c, ρ_vol0)};
+    mod cung cấp chay_mot và ti_so. Tỉ số c_V gộp đo một lần, dùng cho mọi ρ, trần và seed (kể cả lúc chia đôi)."""
+    from scenarios.quet_gd2 import COT_C_V_GOP
+    nho, n_chay = {}, 0
+    can_lam = any((_k(m), sd) not in da_co for m in [MUC_GOC, *muc] for sd in range(seeds))
+    h = mod.ti_so(vu, bien_the) if c_V_gop and can_lam else None
+    kw = {} if h is None else {"he_so": h}
+    them = {} if h is None else {COT_C_V_GOP: h}
+
+    def lay(c, sd):
+        nonlocal n_chay
+        if (c, sd) not in nho:
+            nho[(c, sd)] = mod.chay_mot(vu, None if c == MUC_GOC else c, sd, bien_the, **kw)
+            n_chay += 1
+        return nho[(c, sd)]
+
+    tran = dict(tran)
+    for sd in range(seeds):
+        if (MUC_GOC, sd) not in da_co:
+            r = lay(MUC_GOC, sd)
+            yield {**r, **them, "rho_muc": MUC_GOC, "ty_le": 1.0, "rho_vol0": 1.0}
+            if sd == 0:
+                vol0 = r["vol_farmer"]
+    for m in muc:
+        if all((_k(m), sd) in da_co for sd in range(seeds)):
+            continue
+        if _k(m) not in tran:
+            if vol0 is None:
+                vol0 = lay(MUC_GOC, 0)["vol_farmer"]
+            tran[_k(m)] = tim_tran(lambda c: lay(c, 0)["vol_farmer"] / vol0, m, tol)
+        c, v = tran[_k(m)]
+        for sd in range(seeds):
+            if (_k(m), sd) not in da_co:
+                yield {**lay(c, sd), **them, "rho_muc": m, "ty_le": c, "rho_vol0": v}
+    yield "xong", n_chay
+
+
+_HANG_DOI = None
+
+
+def _khoi_con(hang_doi) -> None:
+    global _HANG_DOI
+    _HANG_DOI = hang_doi
+
+
+def _viec_con(tham_so: tuple) -> None:
+    """Chạy một kịch bản trong tiến trình con, đẩy từng dòng về hàng đợi; lỗi gửi về dạng ("loi", sid, văn bản)."""
+    import importlib
+    import traceback
+    vu, mod_ten, muc, seeds, bien_the, tol, c_V_gop, da_co, tran, vol0 = tham_so
+    warnings.filterwarnings("ignore")
+    try:
+        mod = importlib.import_module(mod_ten)
+        for r in lam_kich_ban(vu, mod, muc, seeds, bien_the, tol, c_V_gop, da_co, tran, vol0):
+            _HANG_DOI.put(("xong", vu["id"], r[1]) if isinstance(r, tuple) else ("dong", vu["id"], r))
+    except BaseException:
+        _HANG_DOI.put(("loi", vu["id"], traceback.format_exc()))
+
+
 def chay(out: Path, ds: list[dict] | None = None, muc: list[float] | None = None, seeds: int = 10,
-         bien_the: str = "f001", tol: float = TOL) -> None:
+         bien_the: str = "f001", tol: float = TOL, c_V_gop: bool = False, luong: int = 1,
+         mod_thuc_thi: str | None = None) -> None:
+    """luong > 1: các kịch bản độc lập nhau, chạy song song theo kịch bản (spawn), tiến trình này giữ việc ghi file.
+    mod_thuc_thi: tên mô-đun cung cấp chay_mot và ti_so (mặc định chính mô-đun này; để test thay bản giả)."""
+    from scenarios.quet_gd2 import kiem_noi_tiep
     warnings.filterwarnings("ignore")
     ds = danh_sach_kich_ban() if ds is None else ds
     muc = MUC_RHO if muc is None else muc
+    mod_ten = mod_thuc_thi or __name__
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    cot, da_co, tran, vol0 = None, set(), {}, {}
+    cot, da_co, tran, vol0 = None, {}, {}, {}
     if out.exists() and out.stat().st_size > 0:
         with out.open(encoding="utf-8", newline="") as f:
             rd = csv.DictReader(f)
             cot = rd.fieldnames
+            kiem_noi_tiep(out, cot or [], c_V_gop)
             for r in rd:
                 sid, m, sd = r["scenario_id"], _k(r["rho_muc"]), int(r["seed"])
-                da_co.add((sid, m, sd))
-                tran[(sid, m)] = (float(r["ty_le"]), float(r["rho_vol0"]))
+                da_co.setdefault(sid, set()).add((m, sd))
+                if m != MUC_GOC:
+                    tran.setdefault(sid, {})[m] = (float(r["ty_le"]), float(r["rho_vol0"]))
                 if m == MUC_GOC and sd == 0:
                     vol0[sid] = float(r["vol_farmer"])
-    con = sum((vu["id"], _k(m), sd) not in da_co for vu in ds for m in [MUC_GOC, *muc] for sd in range(seeds))
-    print(f"[rho] {len(da_co)} dòng đã có, còn {con} dòng (chưa tính lượt chia đôi) → {out}")
-    t0, n_chay = time.time(), 0
+    con = sum((_k(m), sd) not in da_co.get(vu["id"], ()) for vu in ds for m in [MUC_GOC, *muc] for sd in range(seeds))
+    print(f"[rho] {sum(map(len, da_co.values()))} dòng đã có, còn {con} dòng (chưa tính lượt chia đôi), "
+          f"{luong} luồng → {out}")
+    t0, n_chay, xong = time.time(), 0, 0
     with out.open("a", encoding="utf-8", newline="") as f:
         w = None
 
@@ -92,37 +172,48 @@ def chay(out: Path, ds: list[dict] | None = None, muc: list[float] | None = None
             w.writerow(r)
             f.flush()
 
-        for i, vu in enumerate(ds):
-            sid = vu["id"]
-            nho = {}
-
-            def lay(c, sd):
-                nonlocal n_chay
-                if (c, sd) not in nho:
-                    nho[(c, sd)] = chay_mot(vu, None if c == MUC_GOC else c, sd, bien_the)
-                    n_chay += 1
-                return nho[(c, sd)]
-
-            for sd in range(seeds):
-                if (sid, MUC_GOC, sd) not in da_co:
-                    r = lay(MUC_GOC, sd)
-                    ghi({**r, "rho_muc": MUC_GOC, "ty_le": 1.0, "rho_vol0": 1.0})
-                    if sd == 0:
-                        vol0[sid] = r["vol_farmer"]
-            for m in muc:
-                if all((sid, _k(m), sd) in da_co for sd in range(seeds)):
-                    continue
-                if (sid, _k(m)) not in tran:
-                    if sid not in vol0:
-                        vol0[sid] = lay(MUC_GOC, 0)["vol_farmer"]
-                    tran[(sid, _k(m))] = tim_tran(lambda c: lay(c, 0)["vol_farmer"] / vol0[sid], m, tol)
-                c, v = tran[(sid, _k(m))]
-                for sd in range(seeds):
-                    if (sid, _k(m), sd) not in da_co:
-                        ghi({**lay(c, sd), "rho_muc": m, "ty_le": c, "rho_vol0": v})
+        def tien_do(them_chay):
+            nonlocal xong, n_chay
+            xong += 1
+            n_chay += them_chay
             da = time.time() - t0
-            print(f"{i + 1}/{len(ds)} kịch bản · {n_chay} lượt · {da:.0f}s · còn ≈ "
-                  f"{da / (i + 1) * (len(ds) - i - 1) / 60:.1f} phút")
+            print(f"{xong}/{len(ds)} kịch bản · {n_chay} lượt · {da:.0f}s · còn ≈ "
+                  f"{da / xong * (len(ds) - xong) / 60:.1f} phút")
+
+        def tham_so(vu):
+            sid = vu["id"]
+            return (vu, mod_ten, muc, seeds, bien_the, tol, c_V_gop, da_co.get(sid, set()), tran.get(sid, {}),
+                    vol0.get(sid))
+
+        if luong <= 1:
+            import importlib
+            mod = importlib.import_module(mod_ten) if mod_thuc_thi else sys.modules[__name__]
+            for vu in ds:
+                _, _, *con = tham_so(vu)
+                for r in lam_kich_ban(vu, mod, *con):
+                    if isinstance(r, tuple):
+                        tien_do(r[1])
+                    else:
+                        ghi(r)
+        else:
+            import multiprocessing as mp
+            ctx = mp.get_context("spawn")
+            hang = ctx.Queue()
+            viec = [vu for vu in ds]
+            with ctx.Pool(min(luong, max(1, len(viec))), initializer=_khoi_con, initargs=(hang,)) as pool:
+                for vu in viec:
+                    pool.apply_async(_viec_con, (tham_so(vu),))
+                con_lai = len(viec)
+                while con_lai:
+                    loai, sid, nd = hang.get()
+                    if loai == "dong":
+                        ghi(nd)
+                    elif loai == "xong":
+                        con_lai -= 1
+                        tien_do(nd)
+                    else:
+                        pool.terminate()
+                        raise RuntimeError(f"kịch bản {sid} lỗi ở tiến trình con:\n{nd}")
     print(f"Xong → {out}")
 
 
@@ -132,11 +223,14 @@ if __name__ == "__main__":
     ap.add_argument("--bien_the", default="f001", help="họ f001 (phí 0,01%%): f001, f001_sau045, f001_sau045_that…")
     ap.add_argument("--muc", type=float, nargs="*", default=None, help="các mức ρ (mặc định 0,1…0,9)")
     ap.add_argument("--nhanh", action="store_true", help="2 kịch bản × ρ {0,3; 0,7} × 1 seed")
+    ap.add_argument("--c_V_gop", action="store_true",
+                    help="nhân c_V của nạn nhân thích nghi với tỉ số V_gộp/V_farmer đo một lần cho mỗi kịch bản; file ra thêm đuôi _cVgop")
+    ap.add_argument("--luong", type=int, default=1, help="số tiến trình chạy song song theo kịch bản (mặc định 1)")
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
     ds = danh_sach_kich_ban()
     muc, seeds = a.muc, a.seeds
     if a.nhanh:
         ds, muc, seeds = ds[:2], [0.3, 0.7], 1
-    out = Path(a.out or f"ket_qua/gd2/quet_rho_{a.bien_the}{'_nhanh' if a.nhanh else ''}.csv")
-    chay(out, ds=ds, muc=muc, seeds=seeds, bien_the=a.bien_the)
+    out = Path(a.out or f"ket_qua/gd2/quet_rho_{a.bien_the}{'_cVgop' if a.c_V_gop else ''}{'_nhanh' if a.nhanh else ''}.csv")
+    chay(out, ds=ds, muc=muc, seeds=seeds, bien_the=a.bien_the, c_V_gop=a.c_V_gop, luong=a.luong)

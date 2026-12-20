@@ -1,0 +1,61 @@
+kich_ban_vu_swap_cVgop_lu_dong_pwr.csv 1760 dòng, trùng khóa 0
+
+thiệt hại nạn nhân, adaptive: % bị cắt so với không phòng thủ (cột khong: mức gốc, token1)
+bp                gio_giu    khong  cap50  cap05  delay168  dyncap  warn40    pwr   pwrd  pwrd1d
+scenario_id                                                                                     
+VU_0x9485_-59718     93.0  59990.6   43.0   82.0       0.0    63.0    60.0   87.0   98.0    98.0
+VU_0xa207_37261     101.0   1317.6   32.0   41.0       1.0    23.0    99.0   18.0   99.0  -153.0
+VU_0x8a37_20556     107.0   1744.7  100.0  100.0       0.0   100.0   100.0  100.0  100.0   100.0
+VU_0x9485_-53450    113.0    630.6  100.0  100.0       0.0   100.0   100.0  100.0  100.0   100.0
+VU_0x380a_26369     265.0    985.0  100.0  100.0       0.0   100.0   100.0    2.0  100.0   100.0
+VU_0x430d_58118     304.0    475.4   14.0   39.0       2.0     0.0   100.0  -15.0  100.0    29.0
+VU_0x430d_59769     318.0  12114.7   41.0   84.0       0.0    63.0    61.0   21.0   65.0    -6.0
+VU_0x985c_29918     326.0     21.2   33.0   59.0       0.0    43.0   100.0   11.0  100.0  -441.0
+  tường ≤ 168 giờ, gộp tổng: {'cap50': 44, 'cap05': 82, 'delay168': 0, 'dyncap': 64, 'warn40': 62, 'pwr': 86, 'pwrd': 98, 'pwrd1d': 93} | trung vị vụ: {'cap50': 72, 'cap05': 91, 'delay168': 0, 'dyncap': 82, 'warn40': 100, 'pwr': 94, 'pwrd': 100, 'pwrd1d': 99}
+  tường > 168 giờ, gộp tổng: {'cap50': 44, 'cap05': 84, 'delay168': 0, 'dyncap': 64, 'warn40': 65, 'pwr': 18, 'pwrd': 69, 'pwrd1d': 2} | trung vị vụ: {'cap50': 37, 'cap05': 72, 'delay168': 0, 'dyncap': 53, 'warn40': 100, 'pwr': 6, 'pwrd': 100, 'pwrd1d': 12}
+  cả 8 vụ, gộp tổng: {'cap50': 44, 'cap05': 82, 'delay168': 0, 'dyncap': 64, 'warn40': 63, 'pwr': 74, 'pwrd': 93, 'pwrd1d': 77} | trung vị vụ: {'cap50': 42, 'cap05': 83, 'delay168': 0, 'dyncap': 63, 'warn40': 100, 'pwr': 20, 'pwrd': 100, 'pwrd1d': 64}
+
+thiệt hại nạn nhân, omniscient: % bị cắt so với không phòng thủ (cột khong: mức gốc, token1)
+bp                gio_giu    khong  cap50  cap05  delay168  dyncap  warn40    pwr   pwrd  pwrd1d
+scenario_id                                                                                     
+VU_0x9485_-59718     93.0  57274.3   41.0   91.0       0.0    65.0    57.0  100.0  100.0   100.0
+VU_0xa207_37261     101.0   1308.0   70.0  100.0       0.0   100.0   100.0    2.0  100.0  -240.0
+VU_0x8a37_20556     107.0   1765.0  100.0  100.0       0.0   100.0   100.0  100.0  100.0   100.0
+VU_0x9485_-53450    113.0    643.3  100.0  100.0       0.0   100.0   100.0  100.0  100.0   100.0
+VU_0x380a_26369     265.0    986.2  100.0  100.0       0.0   100.0   100.0    0.0  100.0   100.0
+VU_0x430d_58118     304.0    594.6  100.0  100.0       0.0     0.0   100.0  -16.0  100.0    36.0
+VU_0x430d_59769     318.0  12186.6   43.0   96.0       0.0    68.0    61.0   -1.0   61.0  -320.0
+VU_0x985c_29918     326.0     19.6   78.0  100.0       0.0   100.0   100.0  -14.0  100.0  -494.0
+  tường ≤ 168 giờ, gộp tổng: {'cap50': 44, 'cap05': 91, 'delay168': 0, 'dyncap': 67, 'warn40': 59, 'pwr': 98, 'pwrd': 100, 'pwrd1d': 93} | trung vị vụ: {'cap50': 85, 'cap05': 100, 'delay168': 0, 'dyncap': 100, 'warn40': 100, 'pwr': 100, 'pwrd': 100, 'pwrd1d': 100}
+  tường > 168 giờ, gộp tổng: {'cap50': 50, 'cap05': 96, 'delay168': 0, 'dyncap': 67, 'warn40': 65, 'pwr': -1, 'pwrd': 65, 'pwrd1d': -274} | trung vị vụ: {'cap50': 89, 'cap05': 100, 'delay168': 0, 'dyncap': 84, 'warn40': 100, 'pwr': -8, 'pwrd': 100, 'pwrd1d': -142}
+  cả 8 vụ, gộp tổng: {'cap50': 45, 'cap05': 92, 'delay168': 0, 'dyncap': 67, 'warn40': 60, 'pwr': 80, 'pwrd': 94, 'pwrd1d': 25} | trung vị vụ: {'cap50': 89, 'cap05': 100, 'delay168': 0, 'dyncap': 100, 'warn40': 100, 'pwr': 1, 'pwrd': 100, 'pwrd1d': 68}
+
+lợi tăng thêm, adaptive: % bị cắt so với không phòng thủ (cột khong: mức gốc, token1)
+bp                gio_giu    khong  cap50  cap05  delay168  dyncap  warn40    pwr   pwrd  pwrd1d
+scenario_id                                                                                     
+VU_0x9485_-59718     93.0  79922.9   37.0   78.0       0.0    57.0    59.0   84.0   98.0    98.0
+VU_0xa207_37261     101.0   7927.2   15.0   23.0      -0.0    15.0    98.0   21.0   99.0    68.0
+VU_0x8a37_20556     107.0   2273.8  100.0  100.0       0.0   100.0   100.0  100.0  100.0   100.0
+VU_0x9485_-53450    113.0    620.6  100.0  100.0       0.0   100.0   100.0  100.0  100.0   100.0
+VU_0x380a_26369     265.0   3022.8  100.0  100.0       0.0   100.0   100.0   -1.0  100.0   100.0
+VU_0x430d_58118     304.0    454.0   13.0   42.0       1.0     0.0   100.0  -22.0  100.0    66.0
+VU_0x430d_59769     318.0  10298.1   34.0   81.0       0.0    57.0    59.0    5.0   60.0    22.0
+VU_0x985c_29918     326.0   3713.9   29.0   49.0       0.0    41.0   100.0   -0.0  100.0    11.0
+  tường ≤ 168 giờ, gộp tổng: {'cap50': 37, 'cap05': 74, 'delay168': 0, 'dyncap': 55, 'warn40': 64, 'pwr': 79, 'pwrd': 98, 'pwrd1d': 95} | trung vị vụ: {'cap50': 68, 'cap05': 89, 'delay168': 0, 'dyncap': 78, 'warn40': 99, 'pwr': 92, 'pwrd': 100, 'pwrd1d': 99}
+  tường > 168 giờ, gộp tổng: {'cap50': 44, 'cap05': 76, 'delay168': 0, 'dyncap': 60, 'warn40': 76, 'pwr': 2, 'pwrd': 76, 'pwrd1d': 34} | trung vị vụ: {'cap50': 32, 'cap05': 65, 'delay168': 0, 'dyncap': 49, 'warn40': 100, 'pwr': 0, 'pwrd': 100, 'pwrd1d': 44}
+  cả 8 vụ, gộp tổng: {'cap50': 38, 'cap05': 74, 'delay168': 0, 'dyncap': 55, 'warn40': 66, 'pwr': 66, 'pwrd': 94, 'pwrd1d': 85} | trung vị vụ: {'cap50': 36, 'cap05': 80, 'delay168': 0, 'dyncap': 57, 'warn40': 100, 'pwr': 13, 'pwrd': 100, 'pwrd1d': 83}
+
+lợi tăng thêm, omniscient: % bị cắt so với không phòng thủ (cột khong: mức gốc, token1)
+bp                gio_giu    khong  cap50  cap05  delay168  dyncap  warn40    pwr   pwrd  pwrd1d
+scenario_id                                                                                     
+VU_0x9485_-59718     93.0  74934.1   34.0   88.0       0.0    57.0    55.0  100.0  100.0   100.0
+VU_0xa207_37261     101.0   7943.4   61.0  100.0       0.0   100.0   100.0    8.0  100.0    57.0
+VU_0x8a37_20556     107.0   2299.1  100.0  100.0       0.0   100.0   100.0  100.0  100.0   100.0
+VU_0x9485_-53450    113.0    632.9  100.0  100.0       0.0   100.0   100.0  100.0  100.0   100.0
+VU_0x380a_26369     265.0   3026.5  100.0  100.0       0.0   100.0   100.0    0.0  100.0   100.0
+VU_0x430d_58118     304.0    549.7  100.0  100.0       0.0     0.0   100.0  -14.0  100.0    55.0
+VU_0x430d_59769     318.0  10356.5   37.0   95.0       0.0    62.0    59.0    5.0   59.0    -5.0
+VU_0x985c_29918     326.0   3715.7   75.0  100.0       0.0   100.0   100.0    0.0  100.0    11.0
+  tường ≤ 168 giờ, gộp tổng: {'cap50': 39, 'cap05': 90, 'delay168': 0, 'dyncap': 63, 'warn40': 61, 'pwr': 92, 'pwrd': 100, 'pwrd1d': 96} | trung vị vụ: {'cap50': 80, 'cap05': 100, 'delay168': 0, 'dyncap': 100, 'warn40': 100, 'pwr': 100, 'pwrd': 100, 'pwrd1d': 100}
+  tường > 168 giờ, gộp tổng: {'cap50': 57, 'cap05': 97, 'delay168': 0, 'dyncap': 75, 'warn40': 76, 'pwr': 3, 'pwrd': 76, 'pwrd1d': 18} | trung vị vụ: {'cap50': 88, 'cap05': 100, 'delay168': 0, 'dyncap': 81, 'warn40': 100, 'pwr': 0, 'pwrd': 100, 'pwrd1d': 33}
+  cả 8 vụ, gộp tổng: {'cap50': 42, 'cap05': 91, 'delay168': 0, 'dyncap': 65, 'warn40': 63, 'pwr': 76, 'pwrd': 96, 'pwrd1d': 83} | trung vị vụ: {'cap50': 88, 'cap05': 100, 'delay168': 0, 'dyncap': 100, 'warn40': 100, 'pwr': 6, 'pwrd': 100, 'pwrd1d': 78}

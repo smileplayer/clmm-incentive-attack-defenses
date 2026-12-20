@@ -13,6 +13,7 @@ import pandas as pd
 from agents.arb import Arbitrageur
 from agents.base import tick_chua_gia
 from agents.attacker import Attacker
+from agents.ban_thi_truong import BanThiTruong
 from agents.san_ngoai import SanNgoai, can_bang
 from agents.farmer import Farmer, thuong_log, thuong_tuyen_tinh
 from agents.do_rong import (
@@ -301,7 +302,7 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
     v_buoc = Q_eff / W / n_con
     pwr = PWR.tu_defense(defense)
     rua = bool(cfg.get("ton_kho_rua"))
-    pwrd = PWRD.tu_defense(defense, ton_kho=lambda o: att.kho if (o == att.owner and not rua) else 0.0)
+    pwrd = PWRD.tu_defense(defense, ton_kho=lambda o: att.ti_phan_ban * att.kho if (o == att.owner and not rua) else 0.0)
     if pwrd is not None:
         pool.sau_mint = lambda pid, o, lo, hi: pwrd.sau_mint(pool, pid, o, lo, hi)
     farmers = [Farmer(f"farmer:{k}", thuong_farmer, Q_tran, window=W, v_tran=v_buoc, pwr=pwr)
@@ -389,7 +390,8 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
                    nguong_victim=cfg.get("withdraw_victim_ratio"), so_buoc_xa=cfg["dump_steps"],
                    so_lat_rut=int(cfg.get("so_lat_rut", 1)), kappa_gio=cfg.get("kappa"),
                    moi_gio=({} if cfg.get("attacker_moi_gio") else None), tre_xa=cfg.get("tre_xa") or 0,
-                   kho_ti_le=cfg.get("kho_xa_ti_le"))
+                   kho_ti_le=cfg.get("kho_xa_ti_le"), ti_phan_ban=cfg.get("ti_phan_ban_att"))
+    ban_tt = BanThiTruong(att) if att.ti_phan_ban < 1.0 else None
     arb = Arbitrageur(von=cfg.get("arb_budget"))
     if m_att > 0:
         thuong_att = lambda v: m_att * thuong(v / m_att)
@@ -492,6 +494,8 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
             can_bang(pool, san)
         if not khong_att:
             att.act(t, pool, tt)
+            if ban_tt is not None:
+                ban_tt.act(t, pool, tt)
         if phan_ung is not None and att.t_rut == t:
             for v, (thay, d_pu) in zip(victims, phan_ung):
                 if thay:

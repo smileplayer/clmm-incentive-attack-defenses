@@ -86,6 +86,7 @@ class Pool:
         self._ticks: dict[int, _Tick] = {}
         self._sorted_ticks: list[int] = []
         self._positions: dict[int, _PositionState] = {}
+        self._phien_vi_the = 0
         self._next_id = 1
         self.sau_mint: Callable[[int, str, int, int], None] | None = None
         self.phi_tick: dict[int, float] = {}
@@ -160,6 +161,7 @@ class Pool:
 
     def mint(self, owner: str, tick_lower: int, tick_upper: int, liquidity: float) -> tuple[int, float, float]:
         self._check_range(tick_lower, tick_upper)
+        self._phien_vi_the += 1
         if liquidity <= 0:
             raise ValueError("liquidity phải dương")
         weight = 1.0 if self.fee_weight is None else float(self.fee_weight(tick_upper - tick_lower))
@@ -186,6 +188,7 @@ class Pool:
 
     def burn(self, position_id: int, liquidity: float | None = None) -> tuple[float, float]:
         st = self._state(position_id)
+        self._phien_vi_the += 1
         p = st.pos
         L = p.liquidity if liquidity is None else float(liquidity)
         if L < 0 or L > p.liquidity * (1 + 1e-12):

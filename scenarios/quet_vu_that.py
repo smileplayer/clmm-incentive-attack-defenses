@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import csv
 import json
 import math
@@ -11,11 +12,15 @@ from pathlib import Path
 import pandas as pd
 
 from engine import MAX_TICK, MIN_TICK
-from scenarios.quet_gd2 import BIEN_PHAP, COT_C_V_GOP, dong_ket_qua, kiem_noi_tiep, ti_so_kich_ban
+from scenarios.quet_gd2 import (BIEN_PHAP, BIEN_PHAP_TDSC, BIEN_PHAP_TDSC_H, COT_C_V_GOP, dong_ket_qua, file_phan, kiem_noi_tiep,
+                                ti_so_kich_ban)
 
 GOC = Path("ket_qua/that")
 L_A_MP = 4e8
 BP_VU = {k: BIEN_PHAP[k] for k in ("khong", "cap50", "cap25", "cap05", "delay168", "warn15", "warn40", "dyncap")}
+BP_VU_PWR = {**BP_VU, **{k: BIEN_PHAP_TDSC[k] for k in ("pwr", "pwrd", "pwrd1d")}}
+BP_VU_PWR_H = {**BP_VU_PWR, **BIEN_PHAP_TDSC_H}
+CFG_PWR = {"bg_tuoi_dau": 720, "pwr_bong": True}
 KHOA = ["scenario_id", "bp", "victim_type", "seed"]
 SAP_MAX = 0.95
 SUC_CHUA_VONG = 0.6e-5
@@ -32,6 +37,52 @@ def _kiem_theo_lu(out, cot: list | None, theo_lu: bool) -> None:
 def _kiem_dong_sau(out, cot: list | None, dong_sau: bool) -> None:
     if cot is not None and ("dong_sau" in cot) != dong_sau:
         raise ValueError(f"{out} đo với dong_sau = {not dong_sau}, không nối tiếp được. Dùng --out file khác.")
+
+
+def _kiem_pwr(out, cot: list | None, pwr: bool) -> None:
+    if cot is not None and ("pwr" in cot) != pwr:
+        raise ValueError(f"{out} đo với pwr = {not pwr}, không nối tiếp được. Dùng --out file khác.")
+
+
+def ten_file(min_: bool = False, tham_so: str = "cu", c_V_gop: bool = False, theo_lu: bool = False,
+             dong_sau: bool = False, pwr: bool = False, nhanh: bool = False) -> str:
+    return ("kich_ban_vu" + ("_min" if min_ else "") + THAM_SO[tham_so][0] + ("_cVgop" if c_V_gop else "") + ("_lu" if theo_lu else "")
+            + ("_dong" if dong_sau else "") + ("_pwr" if pwr else "") + ("_nhanh" if nhanh else "") + ".csv")
+
+
+class _DanhSachKhongSaoChep(list):
+    def __deepcopy__(self, memo):
+        return self
+
+
+class _TuDienKhongSaoChep(dict):
+    def __deepcopy__(self, memo):
+        return self
+
+
+@contextlib.contextmanager
+def chay_nhe_meta():
+    """Chỉ để chạy nhanh: pandas deepcopy df.attrs ở mỗi phép lọc; với pwrd, meta["pld_bao_dong"] có hàng chục nghìn bộ
+    (mỗi tick bị báo động một bộ) và với pwr/pwrd, meta["pwr_ghi"] có một bộ (t, seq, e) cho mỗi swap của farmer, nên mỗi
+    lượt mất hàng phút (pwr: 90% thời gian). Bọc hai cấu trúc đó để deepcopy trả chính nó (chỉ đọc), không đổi số liệu.
+    Đặt lại run_frame của quet_gd2 khi thoát."""
+    import scenarios.quet_gd2 as g
+    goc = g.run_frame
+
+    def nhe(cfg, seed):
+        df = goc(cfg, seed)
+        m = df.attrs["meta"]
+        if m.get("pld_bao_dong") is not None:
+            m["pld_bao_dong"] = _DanhSachKhongSaoChep(m["pld_bao_dong"])
+        if m.get("pwr_ghi") is not None:
+            m["pwr_ghi"] = _TuDienKhongSaoChep(m["pwr_ghi"])
+        return df
+
+    g.run_frame = nhe
+    try:
+        yield
+    finally:
+        g.run_frame = goc
 
 
 def dong_cua_vu(id_vu: str, f: Path | None = None) -> list[list[float]]:
@@ -126,10 +177,6 @@ def _doc_da_co(f: Path) -> tuple[set, list | None]:
         return {tuple(row[k] for k in KHOA) for row in rd}, rd.fieldnames
 
 
-def file_phan(out: Path, i: int) -> Path:
-    return out.with_name(f"{out.stem}_phan{i}.csv")
-
-
 def gop(out: Path) -> int:
     ds = [out] if out.exists() else []
     ds += sorted(out.parent.glob(f"{out.stem}_phan*.csv"))
@@ -138,25 +185,43 @@ def gop(out: Path) -> int:
     return len(d)
 
 
+def chon_bien_phap(bang: dict, bp: list[str] | None, pwr: bool, mac_dinh: dict | None = None) -> list[str]:
+    """Danh sách biện pháp cần chạy: mặc định mọi biện pháp của `mac_dinh` (không nêu thì của bảng); có `bp` thì đúng các
+    tên đó trong bảng (giữ thứ tự, bỏ trùng). Tên pwr*, pwrd* chỉ có khi bật --pwr; pwr336, pwr504, pwrd336, pwrd504 chỉ
+    chạy khi nêu trong `bp`."""
+    if bp is None:
+        return list(bang if mac_dinh is None else mac_dinh)
+    la = [b for b in bp if b not in bang]
+    if la:
+        goi_y = " (pwr, pwrd, pwrd1d, pwr336, pwr504, pwrd336, pwrd504 cần thêm --pwr)" if not pwr and any(b in BP_VU_PWR_H for b in la) else ""
+        raise ValueError(f"biện pháp không có: {la}; chọn trong {list(bang)}{goi_y}")
+    return list(dict.fromkeys(bp))
+
+
 def chay(seeds: int, out: Path, nhanh: bool = False, k_max: float = 1.01, min_: bool = False,
          phan: tuple[int, int] | None = None, engine: str = "int_nhanh",
-         tham_so: str = "cu", c_V_gop: bool = False, theo_lu: bool = False, dong_sau: bool = False) -> None:
+         tham_so: str = "cu", c_V_gop: bool = False, theo_lu: bool = False, dong_sau: bool = False,
+         pwr: bool = False, bp: list[str] | None = None) -> None:
     if dong_sau and not theo_lu:
         raise ValueError("--dong_sau cần đi cùng --theo_lu (bể cạn thì giá phải chạy tới giới hạn lệnh)")
     warnings.filterwarnings("ignore")
     them = {} if tham_so == "cu" else {"tham_so": tham_so}
-    ds, bps = danh_sach_vu(k_max, min_, **them), list(BP_VU)
+    bang = BP_VU_PWR_H if pwr else BP_VU
+    bps = chon_bien_phap(bang, bp, pwr, BP_VU_PWR if pwr else BP_VU)
+    ds = danh_sach_vu(k_max, min_, **them)
     if nhanh:
         ds, bps, seeds = ds[:2], bps[:2], 1
     da_co, cot = _doc_da_co(out)
     kiem_noi_tiep(out, cot, c_V_gop)
     _kiem_theo_lu(out, cot, theo_lu)
     _kiem_dong_sau(out, cot, dong_sau)
+    _kiem_pwr(out, cot, pwr)
     if phan is not None:
         da_p, cot_p = _doc_da_co(file_phan(out, phan[0]))
         kiem_noi_tiep(file_phan(out, phan[0]), cot_p, c_V_gop)
         _kiem_theo_lu(file_phan(out, phan[0]), cot_p, theo_lu)
         _kiem_dong_sau(file_phan(out, phan[0]), cot_p, dong_sau)
+        _kiem_pwr(file_phan(out, phan[0]), cot_p, pwr)
         da_co |= da_p
         cot = cot_p or cot
         out = file_phan(out, phan[0])
@@ -168,10 +233,10 @@ def chay(seeds: int, out: Path, nhanh: bool = False, k_max: float = 1.01, min_: 
     t0 = time.time()
     ti_so: dict[str, float] = {}
     out.parent.mkdir(parents=True, exist_ok=True)
-    with out.open("a", encoding="utf-8", newline="") as f:
+    with out.open("a", encoding="utf-8", newline="") as f, (chay_nhe_meta() if pwr else contextlib.nullcontext()):
         w = None
         for i, (vu, bp, vt, sd) in enumerate(viec):
-            cfg_them, cot_them = {"engine": engine, **(DAT_THEO_LU if theo_lu else {})}, None
+            cfg_them, cot_them = {"engine": engine, **(DAT_THEO_LU if theo_lu else {}), **(CFG_PWR if pwr else {})}, None
             if dong_sau:
                 cfg_them["dong_sau_sap"] = dong_cua_vu(vu["id"])
             if c_V_gop:
@@ -182,12 +247,14 @@ def chay(seeds: int, out: Path, nhanh: bool = False, k_max: float = 1.01, min_: 
                     h = ti_so[vu["id"]]
                     cfg_them[COT_C_V_GOP] = h
                 cot_them = {COT_C_V_GOP: h}
-            r = dong_ket_qua(vu, bp, vt, sd, None, BP_VU, "f001", cfg_them=cfg_them, cot_them=cot_them)
+            r = dong_ket_qua(vu, bp, vt, sd, None, bang, "f001", cfg_them=cfg_them, cot_them=cot_them)
             r.update(ghi_chu=vu.get("ghi_chu", ""), kho=vu["attacker_inventory"], giu_tuong=vu["t_0"] - vu["t_m"], k_that=vu["k_that"], buoc_con=vu.get("buoc_con", 1), farm_phu=vu.get("farm_phu", float("nan")))
             if theo_lu:
                 r["theo_lu"] = 1
             if dong_sau:
                 r["dong_sau"] = 1
+            if pwr:
+                r["pwr"] = 1
             if w is None:
                 cot = cot or list(r)
                 w = csv.DictWriter(f, fieldnames=cot, extrasaction="ignore")
@@ -200,7 +267,7 @@ def chay(seeds: int, out: Path, nhanh: bool = False, k_max: float = 1.01, min_: 
                 print(f"{i + 1}/{len(viec)} · {da:.0f}s · còn ≈ {da / (i + 1) * (len(viec) - i - 1) / 60:.1f} phút", flush=True)
 
 
-if __name__ == "__main__":
+def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--seeds", type=int, default=5)
     ap.add_argument("--nhanh", action="store_true", help="2 vụ × 2 biện pháp × 1 seed, ghi file _nhanh")
@@ -215,11 +282,18 @@ if __name__ == "__main__":
                     help="nhân c_V của nạn nhân thích nghi với tỉ số khối lượng gộp / khối lượng farmer của kịch bản; file ra thêm đuôi _cVgop")
     ap.add_argument("--theo_lu", action="store_true", help="V5 + V13: bể cạn thì giá chạy tới giới hạn lệnh, ghi thêm thiệt hại theo ba cách lấy giá (loss_*); file ra thêm đuôi _lu")
     ap.add_argument("--dong_sau", action="store_true", help="phát lại giao dịch thật trong giờ sau cú sập (cần --theo_lu); file ra thêm đuôi _dong")
-    a = ap.parse_args()
-    ten = "kich_ban_vu" + ("_min" if a.min_ else "") + THAM_SO[a.tham_so][0] + ("_cVgop" if a.c_V_gop else "") + ("_lu" if a.theo_lu else "") + ("_dong" if a.dong_sau else "") + ("_nhanh" if a.nhanh else "") + ".csv"
+    ap.add_argument("--pwr", action="store_true", help="E7 bài TDSC: chạy thêm pwr, pwrd, pwrd1d (nền đặt tuổi 720 giờ cho mọi biện pháp); file ra thêm đuôi _pwr")
+    ap.add_argument("--bp", default=None, help="chỉ chạy các biện pháp này, cách nhau dấu phẩy (ví dụ pwr,pwrd,pwrd1d; pwr*, pwrd* cần --pwr; pwr336, pwr504, pwrd336, pwrd504 chỉ chạy khi nêu ở đây); mặc định: mọi biện pháp của bảng như cũ")
+    a = ap.parse_args(argv)
+    ten = ten_file(a.min_, a.tham_so, a.c_V_gop, a.theo_lu, a.dong_sau, a.pwr, a.nhanh)
     out = Path(a.out or GOC / ten)
     if a.gop:
         print(f"đã gộp → {out}: {gop(out)} dòng")
     else:
         i, n = map(int, a.chia.split("/")) if a.chia else (0, 0)
-        chay(a.seeds, out, a.nhanh, a.k_max, a.min_, (i, n) if a.chia else None, a.engine, a.tham_so, a.c_V_gop, a.theo_lu, a.dong_sau)
+        chay(a.seeds, out, a.nhanh, a.k_max, a.min_, (i, n) if a.chia else None, a.engine, a.tham_so, a.c_V_gop, a.theo_lu, a.dong_sau, a.pwr,
+             None if a.bp is None else [b.strip() for b in a.bp.split(",") if b.strip()])
+
+
+if __name__ == "__main__":
+    main()

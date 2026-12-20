@@ -115,7 +115,76 @@ class PLD:
     def danh_gia_mint(self, pool: Any, tick_lower: int, tick_upper: int, token0: float,
                       cum: set[str] | None = None) -> list[int]:
         """Gọi ngay sau mint; trả các tick bị gắn cờ trong [tick_lower, tick_upper). `cum`: cụm tài trợ của minter, thanh
-        khoản của cụm không tính vào X(d)."""
+        khoản của cụm không tính vào X(d).
+
+        Cài đặt gộp: tập lot phủ tick chỉ đổi ở đầu mút lot nên r và L tính một lần cho mỗi đoạn giữa hai đầu mút (đúng
+        các phép cộng, đúng thứ tự như r() và q() từng tick); hồ sơ thanh khoản cũ tính một lần cho cả dải rồi lấy trung vị
+        cửa sổ N tick. Kết quả trùng từng bit với đánh giá từng tick."""
         tuoi = self.tuoi_be(pool)
         io = self.iota(pool, token0, cum) if token0 > 0 else 0.0
-        return [j for j in range(tick_lower, tick_upper) if self.bao_dong(self.r(pool, j), self.q(pool, j), io, tuoi)]
+        if tick_upper <= tick_lower:
+            return []
+        lots = self._lot(pool)
+        mo = {tick_lower, tick_upper}
+        for st in lots:
+            for b in (st.pos.tick_lower, st.pos.tick_upper):
+                if tick_lower < b < tick_upper:
+                    mo.add(b)
+        mo = sorted(mo)
+        doan = []
+        for a, b in zip(mo, mo[1:]):
+            tre = gia = 0.0
+            phu = []
+            for st in lots:
+                if self._phu(st, a):
+                    phu.append(st.pos.liquidity)
+                    if pool.t - st.t_mint < self.H:
+                        tre += st.pos.liquidity
+                    else:
+                        gia += st.pos.liquidity
+            L = sum(phu)
+            if gia > 0:
+                r = tre / gia
+            else:
+                r = math.inf if tre > 0 else 0.0
+            doan.append((a, b, r, L))
+        cho_q = tuoi >= self.gio_dau
+        can_q = [d for d in doan if cho_q and not self._chac_chan_bao_dong(d[2], io, tuoi)]
+        co_q = self._q_theo_doan(pool, can_q, tick_lower, tick_upper) if can_q else {}
+        kq = []
+        for a, b, r, L in doan:
+            if self._chac_chan_bao_dong(r, io, tuoi):
+                kq.extend(range(a, b))
+            elif a in co_q:
+                qs = co_q[a]
+                kq.extend(j for j in range(a, b) if self.bao_dong(r, qs[j - a], io, tuoi))
+        return kq
+
+    def _chac_chan_bao_dong(self, r: float, io: float, tuoi: int) -> bool:
+        """Báo động đã chắc chắn chỉ từ r và ι (không cần q): các nhánh của bao_dong() không phụ thuộc q."""
+        return self.bao_dong(r, -math.inf, io, tuoi)
+
+    def _q_theo_doan(self, pool: Any, doan: list, tick_lower: int, tick_upper: int) -> dict[int, list[float]]:
+        """q(tick) cho mọi tick trong các đoạn (a, b, r, L): L đã tính cho đoạn; trung vị cửa sổ N tick của thanh khoản
+        cũ lấy từ một hồ sơ chung."""
+        cu = self._lot_cu(pool)
+        nua = self.N // 2
+        goc = tick_lower - nua
+        sau = np.zeros(tick_upper - tick_lower + 2 * nua)
+        for st in cu:
+            a = max(st.pos.tick_lower - goc, 0)
+            b = min(st.pos.tick_upper - goc, len(sau))
+            if b > a:
+                sau[a:b] += st.pos.liquidity
+        cua_so = np.lib.stride_tricks.sliding_window_view(sau, self.N)
+        ra = {}
+        for a, b, r, L in doan:
+            tv = np.median(cua_so[a - tick_lower:b - tick_lower], axis=1).tolist()
+            qs = []
+            for trung_vi in tv:
+                if trung_vi > 0:
+                    qs.append(L / trung_vi)
+                else:
+                    qs.append(math.inf if L > 0 else 0.0)
+            ra[a] = qs
+        return ra

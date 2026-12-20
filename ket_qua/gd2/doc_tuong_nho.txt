@@ -1,0 +1,56 @@
+['tomtat_F_f001_v5_cVgop_h1.csv', 'tomtat_F_f001_v5_cVgop_m0.05.csv', 'tomtat_F_f001_v5_cVgop_m0.1.csv', 'tomtat_F_f001_v5_cVgop_m0.15.csv']
+33600 dòng, trùng 0 | dòng mỗi m {0.05: 4200, 0.1: 4200, 0.15: 4200, 0.25: 4200, 0.5: 4200, 1.0: 4200, 2.0: 4200, 4.0: 4200}
+
+adaptive, cỡ tường từ 0,25: nền 1305, 30 kịch bản
+   cap05        -65 [-76;-52]  m trung vị 0.25, chọn mức nhỏ nhất 97%
+   cap50        -31 [-38;-23]  m trung vị 0.25, chọn mức nhỏ nhất 67%
+   delay168     -16 [-32;-4]  m trung vị 0.50, chọn mức nhỏ nhất 47%
+   dyncap       -49 [-58;-38]  m trung vị 0.25, chọn mức nhỏ nhất 97%
+   warn15       -40 [-48;-33]  m trung vị 0.50, chọn mức nhỏ nhất 33%
+   warn40       -92 [-96;-88]  m trung vị 0.25, chọn mức nhỏ nhất 90%
+
+adaptive, cỡ tường từ 0,05: nền 1305, 30 kịch bản
+   cap05        -61 [-69;-50]  m trung vị 0.15, chọn mức nhỏ nhất 7%
+   cap50        -31 [-37;-23]  m trung vị 0.25, chọn mức nhỏ nhất 0%
+   delay168     -14 [-28;-3]  m trung vị 0.38, chọn mức nhỏ nhất 3%
+   dyncap       -51 [-60;-40]  m trung vị 0.15, chọn mức nhỏ nhất 3%
+   warn15       -43 [-51;-36]  m trung vị 0.50, chọn mức nhỏ nhất 0%
+   warn40       -88 [-93;-83]  m trung vị 0.15, chọn mức nhỏ nhất 3%
+   lợi trung bình theo m:
+bp    cap05  cap50  delay168  dyncap   khong  warn15  warn40
+m_LA                                                        
+0.05  297.0  194.0     232.0   279.0   147.0   120.0    67.0
+0.10  420.0  441.0     316.0   499.0   258.0   209.0   102.0
+0.15  502.0  667.0     457.0   628.0   469.0   373.0   151.0
+0.25  447.0  851.0     651.0   659.0   793.0   589.0    96.0
+0.50  231.0  683.0     977.0   351.0  1221.0   674.0     6.0
+1.00    5.0   69.0     429.0    18.0   581.0    30.0     2.0
+2.00    0.0    0.0       0.0     0.0     0.0     0.0     0.0
+4.00    0.0    0.0       0.0     0.0     0.0     0.0     0.0
+
+omniscient, cỡ tường từ 0,25: nền 1323, 30 kịch bản
+   cap05       -100 [-100;-100]  m trung vị 0.75, chọn mức nhỏ nhất 37%
+   cap50        -50 [-55;-45]  m trung vị 0.25, chọn mức nhỏ nhất 87%
+   delay168      -1 [-6;4]  m trung vị 0.50, chọn mức nhỏ nhất 33%
+   dyncap       -89 [-92;-86]  m trung vị 0.25, chọn mức nhỏ nhất 100%
+   warn15       -40 [-47;-32]  m trung vị 0.50, chọn mức nhỏ nhất 37%
+   warn40       -91 [-94;-87]  m trung vị 0.25, chọn mức nhỏ nhất 93%
+
+omniscient, cỡ tường từ 0,05: nền 1322, 30 kịch bản
+   cap05        -98 [-99;-98]  m trung vị 0.05, chọn mức nhỏ nhất 87%
+   cap50        -51 [-55;-47]  m trung vị 0.25, chọn mức nhỏ nhất 0%
+   delay168      -1 [-6;4]  m trung vị 0.50, chọn mức nhỏ nhất 0%
+   dyncap       -82 [-84;-78]  m trung vị 0.12, chọn mức nhỏ nhất 3%
+   warn15       -40 [-48;-33]  m trung vị 0.50, chọn mức nhỏ nhất 0%
+   warn40       -87 [-91;-81]  m trung vị 0.15, chọn mức nhỏ nhất 7%
+   lợi trung bình theo m:
+bp    cap05  cap50  delay168  dyncap   khong  warn15  warn40
+m_LA                                                        
+0.05   23.0  175.0     343.0   179.0   172.0   143.0    84.0
+0.10    6.0  370.0     464.0   278.0   279.0   229.0   119.0
+0.15    3.0  545.0     635.0   290.0   490.0   393.0   172.0
+0.25    2.0  644.0     879.0   144.0   810.0   607.0   122.0
+0.50    0.0  301.0    1259.0     0.0  1239.0   695.0     7.0
+1.00    0.0    0.0     568.0     0.0   593.0    33.0     2.0
+2.00    0.0    0.0       0.0     0.0     0.0     0.0     0.0
+4.00    0.0    0.0       0.0     0.0     0.0     0.0     0.0

@@ -1,0 +1,33 @@
+ket_qua/that/kich_ban_vu_min_swap_cVgop_lu_dong.csv 1280 lượt, 10 seed
+
+== loss_tu_lenh_sap (không phòng thủ), USD
+victim_type         adaptive  omniscient        that  chinh_xac  n_victim  omni/that  adap/that
+vu                                                                                             
+VU_0x380a_26369   1094042.31  1094370.76  2517305.17       True        22       0.43       0.43
+VU_0x430d_58118       294.24      313.17    10121.56      False         8       0.03       0.03
+VU_0x430d_59769     50448.41    50451.51    72660.47       True        10       0.69       0.69
+VU_0x8a37_20556    153145.82   153487.01    55738.05       True         4       2.75       2.75
+VU_0x9485_-53450    66385.86    66408.83    83087.30       True        10       0.80       0.80
+VU_0x9485_-59718   144953.32   151766.07    89648.26       True         2       1.69       1.62
+VU_0x985c_29918       649.46      649.52      908.54      False        24       0.71       0.71
+VU_0xa207_37261     22874.23    22879.06    24460.79      False        13       0.94       0.94
+tương quan hạng: {'omniscient': 0.83, 'adaptive': 0.83} | tỉ số trung vị: {'omniscient': np.float64(0.76), 'adaptive': np.float64(0.76)}
+
+== loss_hai_gio (không phòng thủ), USD
+victim_type        adaptive  omniscient        that  chinh_xac  n_victim  omni/that  adap/that
+vu                                                                                            
+VU_0x380a_26369   547327.82   547492.29  2517305.17       True        22       0.22       0.22
+VU_0x430d_58118      159.89      170.34    10121.56      False         8       0.02       0.02
+VU_0x430d_59769    25346.65    25348.21    72660.47       True        10       0.35       0.35
+VU_0x8a37_20556    74553.45    74719.54    55738.05       True         4       1.34       1.34
+VU_0x9485_-53450   33410.11    33421.68    83087.30       True        10       0.40       0.40
+VU_0x9485_-59718   71798.82    75173.36    89648.26       True         2       0.84       0.80
+VU_0x985c_29918      335.65      335.49      908.54      False        24       0.37       0.37
+VU_0xa207_37261    10701.51    10703.75    24460.79      False        13       0.44       0.44
+tương quan hạng: {'omniscient': 0.9, 'adaptive': 0.83} | tỉ số trung vị: {'omniscient': np.float64(0.39), 'adaptive': np.float64(0.39)}
+
+== Mức cắt, trung vị từng vụ, %
+adap lt {'cap05': -100.0, 'cap25': -100.0, 'cap50': -77.0, 'delay168': -0.0, 'dyncap': -86.0, 'warn15': -62.0, 'warn40': -100.0}
+adap loss_tu_lenh_sap {'cap05': -100.0, 'cap25': -100.0, 'cap50': -79.0, 'delay168': -0.0, 'dyncap': -88.0, 'warn15': -64.0, 'warn40': -100.0}
+omni lt {'cap05': -100.0, 'cap25': -100.0, 'cap50': -88.0, 'delay168': -0.0, 'dyncap': -100.0, 'warn15': -61.0, 'warn40': -100.0}
+omni loss_tu_lenh_sap {'cap05': -100.0, 'cap25': -100.0, 'cap50': -89.0, 'delay168': -0.0, 'dyncap': -100.0, 'warn15': -63.0, 'warn40': -100.0}

@@ -160,6 +160,7 @@ class PoolInt:
         self._ticks: dict[int, _TickInt] = {}
         self._sorted_ticks: list[int] = []
         self._positions: dict[int, _PositionStateInt] = {}
+        self._phien_vi_the = 0
         self._next_id = 1
         self.sau_mint: Callable[[int, str, int, int], None] | None = None
         self.phi_tick: dict[int, float] = {}
@@ -302,6 +303,7 @@ class PoolInt:
 
     def mint_int(self, owner: str, tick_lower: int, tick_upper: int, L: int) -> tuple[int, int, int]:
         self._check_range(tick_lower, tick_upper)
+        self._phien_vi_the += 1
         L = int(L)
         if L <= 0:
             raise ValueError("liquidity phải dương")
@@ -335,6 +337,7 @@ class PoolInt:
 
     def burn_int(self, position_id: int, L: int | None = None) -> tuple[int, int]:
         st = self._state(position_id)
+        self._phien_vi_the += 1
         p = st.pos
         L = st.L if L is None else int(L)
         if L < 0 or L > st.L:

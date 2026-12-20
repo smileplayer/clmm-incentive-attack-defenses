@@ -90,3 +90,165 @@ def test_chay_that_mot_kich_ban(tmp_path):
     assert goc.victim_type == "adaptive" and goc.bien_the == "f001"
     d = diem_tu_bang(b)
     assert len(d) == 1 and 0 < d.rho_obs.iloc[0] < 1
+
+
+TI_SO_GIA = {"A": 1.5, "B": 2.5, "C": 3.5}
+COT = "he_so_c_V_thich_nghi"
+
+
+def ghi_nhat_ky(dong):
+    import os
+    p = os.environ.get("RHO_NHAT_KY")
+    if p:
+        with open(f"{p}.{os.getpid()}", "a", encoding="utf-8") as f:
+            f.write(dong + "\n")
+
+
+def chay_mot(vu, ty_le, seed, bien_the, he_so=None):
+    """Bản giả cho mô-đun thực thi: vol_farmer = 100·c²·(1 + seed) nên chia đôi phải lặp nhiều lần."""
+    if vu["id"] == "LOI":
+        raise RuntimeError("hỏng giả")
+    ghi_nhat_ky(f"chay {vu['id']} {ty_le} {seed} {he_so}")
+    c = 1.0 if ty_le is None else ty_le
+    return {"scenario_id": vu["id"], "seed": seed, "vol_farmer": 100.0 * c * c * (1 + seed),
+            "phi_tuong": 10.0 * c, "LV_chia_LA": math.sqrt(c), "loi_tang_them": 5.0 * c,
+            "he_so_nhan": float("nan") if he_so is None else he_so}
+
+
+def ti_so(vu, bien_the):
+    ghi_nhat_ky(f"ti_so {vu['id']} {bien_the}")
+    return TI_SO_GIA[vu["id"]]
+
+
+@pytest.fixture
+def gia(monkeypatch, tmp_path):
+    monkeypatch.setattr(quet_rho, "chay_mot", chay_mot)
+    monkeypatch.setattr(quet_rho, "ti_so", ti_so)
+    nk = tmp_path / "nhat_ky.txt"
+    monkeypatch.setenv("RHO_NHAT_KY", str(nk))
+    return nk
+
+
+def nhat_ky(p):
+    return [x for q in sorted(p.parent.glob(p.name + ".*")) for x in q.read_text(encoding="utf-8").splitlines()]
+
+
+def xoa_nhat_ky(p):
+    for q in p.parent.glob(p.name + ".*"):
+        q.unlink()
+
+
+def test_c_V_gop_do_mot_lan_moi_kich_ban_va_truyen_moi_luot(tmp_path, gia):
+    out = tmp_path / "g.csv"
+    quet_rho.chay(out, ds=[{"id": "A"}, {"id": "B"}], muc=[0.3, 0.6], seeds=2, c_V_gop=True)
+    nk = nhat_ky(gia)
+    assert sorted(x for x in nk if x.startswith("ti_so")) == ["ti_so A f001", "ti_so B f001"]
+    chay = [x.split() for x in nk if x.startswith("chay")]
+    assert len(chay) > 12
+    for _, sid, _, _, he in chay:
+        assert float(he) == TI_SO_GIA[sid]
+    rows = doc(out)
+    assert len(rows) == 12
+    for r in rows:
+        assert float(r[COT]) == TI_SO_GIA[r["scenario_id"]] and float(r["he_so_nhan"]) == TI_SO_GIA[r["scenario_id"]]
+
+
+def test_tat_co_khong_do_ti_so_khong_them_cot(tmp_path, gia):
+    out = tmp_path / "t.csv"
+    quet_rho.chay(out, ds=[{"id": "A"}], muc=[0.3], seeds=1)
+    nk = nhat_ky(gia)
+    assert not [x for x in nk if x.startswith("ti_so")]
+    assert all(x.endswith(" None") for x in nk if x.startswith("chay"))
+    r = doc(out)
+    assert COT not in r[0] and all(math.isnan(float(x["he_so_nhan"])) for x in r)
+
+
+def test_ti_so_dung_cfg_rho_va_bien_the(monkeypatch):
+    from scenarios import quet_gd2
+    thay = []
+    monkeypatch.setattr(quet_gd2, "ti_so_kich_ban",
+                        lambda vu, bien_the="goc", cfg_them=None: thay.append((vu, bien_the, cfg_them)) or 1.7)
+    assert quet_rho.ti_so({"id": "A", "_m_LA": 2.0}, "f001_sau045_that") == 1.7
+    assert thay == [({"id": "A"}, "f001_sau045_that", quet_rho.CFG_RHO)]
+
+
+def test_chay_mot_that_truyen_he_so_vao_cfg(monkeypatch):
+    from scenarios import quet_gd2
+    nhan = []
+    monkeypatch.setattr(quet_gd2, "dong_ket_qua", lambda *a: nhan.append(a) or {})
+    quet_rho.chay_mot({"id": "A"}, 0.4, 3, "f001", he_so=2.25)
+    quet_rho.chay_mot({"id": "A"}, None, 3, "f001")
+    (_, _, vt, _, _, _, _, cfg1, *cot1), (_, _, _, _, _, _, _, cfg0, *cot0) = nhan
+    assert vt == "adaptive"
+    assert cfg1 == {**quet_rho.CFG_RHO, COT: 2.25} and cot1 == [{COT: 2.25}]
+    assert cfg0 == quet_rho.CFG_RHO and not any(cot0)
+
+
+def test_noi_tiep_khac_loai_bi_chan(tmp_path, gia):
+    ds = [{"id": "A"}]
+    cu, moi = tmp_path / "cu.csv", tmp_path / "moi.csv"
+    quet_rho.chay(cu, ds=ds, muc=[0.3], seeds=1)
+    quet_rho.chay(moi, ds=ds, muc=[0.3], seeds=1, c_V_gop=True)
+    b_cu, b_moi = cu.read_bytes(), moi.read_bytes()
+    with pytest.raises(ValueError, match="c_V_gop"):
+        quet_rho.chay(cu, ds=ds, muc=[0.3, 0.6], seeds=1, c_V_gop=True)
+    with pytest.raises(ValueError, match="c_V_gop"):
+        quet_rho.chay(moi, ds=ds, muc=[0.3, 0.6], seeds=1)
+    assert cu.read_bytes() == b_cu and moi.read_bytes() == b_moi
+    n = len(nhat_ky(gia))
+    quet_rho.chay(moi, ds=ds, muc=[0.3], seeds=1, c_V_gop=True)
+    assert len(nhat_ky(gia)) == n and moi.read_bytes() == b_moi
+
+
+def test_noi_tiep_khong_do_lai_ti_so_kich_ban_da_xong(tmp_path, gia):
+    out = tmp_path / "x.csv"
+    quet_rho.chay(out, ds=[{"id": "A"}], muc=[0.3], seeds=1, c_V_gop=True)
+    xoa_nhat_ky(gia)
+    quet_rho.chay(out, ds=[{"id": "A"}, {"id": "B"}], muc=[0.3], seeds=1, c_V_gop=True)
+    ti = [x for x in nhat_ky(gia) if x.startswith("ti_so")]
+    assert ti == ["ti_so B f001"]
+
+
+def khoa_dong(r):
+    return (r["scenario_id"], float(r["rho_muc"]), int(r["seed"]))
+
+
+def test_luong_song_song_trung_voi_tuan_tu(tmp_path, gia, capsys):
+    ds = [{"id": "A"}, {"id": "B"}, {"id": "C"}]
+    tt, ss = tmp_path / "tt.csv", tmp_path / "ss.csv"
+    quet_rho.chay(tt, ds=ds, muc=[0.3, 0.6], seeds=2, c_V_gop=True)
+    capsys.readouterr()
+    xoa_nhat_ky(gia)
+    quet_rho.chay(ss, ds=ds, muc=[0.3, 0.6], seeds=2, c_V_gop=True, luong=2, mod_thuc_thi=__name__)
+    ra = capsys.readouterr().out
+    a, b = doc(tt), doc(ss)
+    assert len(a) == len(b) == 18
+    assert sorted(a, key=khoa_dong) == sorted(b, key=khoa_dong)
+    nk = nhat_ky(gia)
+    assert sorted(x for x in nk if x.startswith("ti_so")) == ["ti_so A f001", "ti_so B f001", "ti_so C f001"]
+    assert "3/3" in ra and "còn" in ra
+
+
+def test_luong_chay_tiep_chi_lam_phan_thieu(tmp_path, gia):
+    ds = [{"id": "A"}, {"id": "B"}, {"id": "C"}]
+    out = tmp_path / "ss.csv"
+    quet_rho.chay(out, ds=ds, muc=[0.3, 0.6], seeds=2, luong=2, mod_thuc_thi=__name__)
+    rows = doc(out)
+    giu = [r for r in rows if not (r["scenario_id"] == "B" and float(r["rho_muc"]) == 0.6)]
+    giu = [r for r in giu if r["scenario_id"] != "C"]
+    with out.open("w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(giu)
+    xoa_nhat_ky(gia)
+    quet_rho.chay(out, ds=ds, muc=[0.3, 0.6], seeds=2, luong=2, mod_thuc_thi=__name__)
+    assert sorted(map(khoa_dong, doc(out))) == sorted(map(khoa_dong, rows))
+    cac = {x.split()[1] for x in nhat_ky(gia) if x.startswith("chay")}
+    assert cac == {"B", "C"}
+    assert sorted(doc(out), key=khoa_dong) == sorted(rows, key=khoa_dong)
+
+
+def test_luong_loi_o_tien_trinh_con_bao_len(tmp_path, gia):
+    with pytest.raises(RuntimeError, match="LOI"):
+        quet_rho.chay(tmp_path / "l.csv", ds=[{"id": "A"}, {"id": "LOI"}], muc=[0.3], seeds=1, luong=2,
+                      mod_thuc_thi=__name__)
