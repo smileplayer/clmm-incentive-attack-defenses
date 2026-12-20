@@ -5,7 +5,7 @@ import math
 import numpy as np
 import pandas as pd
 
-from metrics.phases import PHA, wall_liquidity
+from metrics.phases import PHA, khoang_tuong, mask_tuong, wall_liquidity
 from metrics.timeseries import build_timeseries, step_frame
 
 LN_CO_SO = math.log(1.0001)
@@ -42,11 +42,14 @@ def pool_liquidity(df: pd.DataFrame, ph: dict) -> dict:
                ratio_post_before=mean_post / mean_before if mean_before > 0 else float("nan"),
                L_max=float("nan"), L_at_tb=float("nan"), drop_at_tb=float("nan"))
     if ph["t_b"] is not None:
-        e = wall_liquidity(df)
-        e = e[(e["tick_lower"] == ph["wall_tick_lower"]) & (e["t"] <= ph["t_b"])]
-        L_max = float(e.loc[e["t"] >= ph["t_m"], "L_wall"].max())
-        L_tb = max(float(e["L_wall"].iloc[-1]), 0.0)
-        out.update(L_max=L_max, L_at_tb=L_tb, drop_at_tb=(L_max - L_tb) / L_max)
+        lo, hi, wt = khoang_tuong(ph)
+        e = wall_liquidity(df, hi - lo, wall=(lo, hi), wt=wt)
+        e = e[e["t"] <= ph["t_b"]]
+        sau_m = e.loc[e["t"] >= ph["t_m"], "L_wall"]
+        if len(e) and len(sau_m):
+            L_max = float(sau_m.max())
+            L_tb = max(float(e["L_wall"].iloc[-1]), 0.0)
+            out.update(L_max=L_max, L_at_tb=L_tb, drop_at_tb=(L_max - L_tb) / L_max if L_max > 0 else float("nan"))
     return out
 
 
@@ -86,10 +89,9 @@ def vwap(df: pd.DataFrame) -> pd.Series:
 
 
 def _gia_truoc_burn(df: pd.DataFrame, ph: dict) -> float:
-    lo, hi = ph["wall_tick_lower"], ph["wall_tick_upper"]
+    lo, hi, wt = khoang_tuong(ph)
     ev = df.sort_values(["t", "seq"]).reset_index(drop=True)
-    b = ev.index[(ev["kind"] == "burn") & (ev["t"] >= ph["t_0"]) & (ev["tick_lower"] == lo)
-                 & (ev["tick_upper"] == hi)]
+    b = ev.index[(ev["kind"] == "burn") & (ev["t"] >= ph["t_0"]) & mask_tuong(ev, lo, hi, wt)]
     if len(b) == 0 or b[0] == 0:
         return float("nan")
     return float(ev.loc[b[0] - 1, "sqrt_price_after"]) ** 2

@@ -9,7 +9,34 @@ CO_SO = 1.0001
 PHA = ("Before", "Prep", "Attack", "Post")
 
 
-def wall_liquidity(df: pd.DataFrame, width: int = 1) -> pd.DataFrame:
+def tick_tham_chieu(meta: dict, lo: int, hi: int) -> int:
+    """Tick tham chiếu của tường: meta["wall_tick"] nếu nằm trong [lo, hi), ngược lại lo."""
+    wt = (meta or {}).get("wall_tick")
+    return int(wt) if wt is not None and lo <= int(wt) < hi else int(lo)
+
+
+def mask_tuong(df: pd.DataFrame, lo: int, hi: int, wt: int) -> pd.Series:
+    """Mint/burn ở tường [lo, hi): nằm trọn trong [lo, hi) và phủ tick tham chiếu wt. Tường một tick: đúng (lo, hi)."""
+    return (df["kind"].isin(["mint", "burn"]) & (df["tick_lower"] >= lo) & (df["tick_upper"] <= hi)
+            & (df["tick_lower"] <= wt) & (df["tick_upper"] > wt)).fillna(False).astype(bool)
+
+
+def khoang_tuong(ph: dict) -> tuple[int, int, int]:
+    lo, hi = int(ph["wall_tick_lower"]), int(ph["wall_tick_upper"])
+    return lo, hi, int(ph.get("wall_tick_ref", lo))
+
+
+def wall_liquidity(df: pd.DataFrame, width: int = 1, wall: tuple[int, int] | None = None,
+                   wt: int | None = None) -> pd.DataFrame:
+    """Không có wall: các vị thế rộng đúng width, cộng dồn theo tick_lower. Có wall: các vị thế ở tường
+    (mask_tuong, tick tham chiếu wt, mặc định wall[0]), cộng dồn chung một đường. Cộng qua groupby vì pandas cộng bù sai số
+    ở đó, nên tường một tick trùng từng bit với cách cũ."""
+    if wall is not None:
+        lo, hi = int(wall[0]), int(wall[1])
+        mb = df[mask_tuong(df, lo, hi, lo if wt is None else int(wt))].copy().sort_values(["t", "seq"])
+        mb["dL"] = np.where(mb["kind"] == "mint", 1.0, -1.0) * mb["liquidity"].astype(float)
+        mb["L_wall"] = mb.groupby(np.zeros(len(mb), dtype=int))["dL"].cumsum()
+        return mb[["t", "seq", "tick_lower", "tick_upper", "dL", "L_wall"]].reset_index(drop=True)
     mb = df[df["kind"].isin(["mint", "burn"])].copy()
     mb = mb[(mb["tick_upper"] - mb["tick_lower"]) == width].sort_values(["t", "seq"])
     mb["dL"] = np.where(mb["kind"] == "mint", 1.0, -1.0) * mb["liquidity"].astype(float)
@@ -28,16 +55,20 @@ def phases(df: pd.DataFrame, width: int = 1, W: int = 24, breach: float = 0.10,
     if wall is None and meta.get("wall_range") is not None:
         wall = (int(meta["wall_range"][0]), int(meta["wall_range"][1]))
         width = wall[1] - wall[0]
-    wl = wall_liquidity(df, width)
-    if wl.empty:
-        raise ValueError(f"log không có mint/burn nào rộng {width} tick")
     if wall is None:
+        wl = wall_liquidity(df, width)
+        if wl.empty:
+            raise ValueError(f"log không có mint/burn nào rộng {width} tick")
         lo = int(wl.groupby("tick_lower")["L_wall"].max().idxmax())
+        hi = lo + width
+        wt = lo
+        e = wl[wl["tick_lower"] == lo].reset_index(drop=True)
     else:
-        lo = int(wall[0])
-        width = int(wall[1]) - lo
-    hi = lo + width
-    e = wl[wl["tick_lower"] == lo].reset_index(drop=True)
+        lo, hi = int(wall[0]), int(wall[1])
+        wt = tick_tham_chieu(meta, lo, hi)
+        e = wall_liquidity(df, hi - lo, wall=(lo, hi), wt=wt)
+        if e.empty:
+            raise ValueError(f"log không có mint/burn nào ở tường [{lo}, {hi}) phủ tick {wt}")
     peak = float(e["L_wall"].max())
 
     t_m = int(e["t"].iloc[0])
@@ -63,7 +94,7 @@ def phases(df: pd.DataFrame, width: int = 1, W: int = 24, breach: float = 0.10,
             t_b = int(sap.index[0])
 
     out = dict(
-        wall_tick_lower=lo, wall_tick_upper=hi, peak_liquidity=peak,
+        wall_tick_lower=lo, wall_tick_upper=hi, wall_tick_ref=wt, peak_liquidity=peak,
         t_m=t_m, t_50=t_50, t_peak=t_peak, t_0=t_0, t_0_burn=t_0_burn,
         t_oot=t_oot, seq_oot=seq_oot, t_b=t_b, breached=t_b is not None, W=W,
         delta_build=None if t_0 is None else t_0 - t_m,

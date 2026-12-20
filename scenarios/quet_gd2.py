@@ -110,6 +110,7 @@ KHOA_F = ["scenario_id", "m_LA", "bp", "victim_type", "seed"]
 KHOA_TDSC = ["scenario_id", "bp", "victim_type", "ke_tan_cong", "seed"]
 TDSC_CHE_DO = ("tdsc", "tdsc_wid", "tdsc_cu", "tdsc_heso", "tdsc_nn", "tdsc_H")
 COT_C_V_GOP = "he_so_c_V_thich_nghi"
+COT_ARB_TRUOC = "arb_truoc_nn"
 
 
 def file_phan(out: Path, i: int) -> Path:
@@ -140,10 +141,13 @@ def gop(out: Path, khoa: list[str]) -> int:
     return len(dong)
 
 
-def kiem_noi_tiep(out, cot: list | None, c_V_gop: bool) -> None:
-    """Chặn nối tiếp file đo bằng cách đặt c_V kia. cot: tiêu đề của file đã có, None nếu chưa có file."""
+def kiem_noi_tiep(out, cot: list | None, c_V_gop: bool, arb_truoc: bool = False) -> None:
+    """Chặn nối tiếp file đo bằng cách đặt c_V kia hoặc thứ tự arbitrageur kia (arb_truoc_nn). cot: tiêu đề của file đã
+    có, None nếu chưa có file."""
     if cot is not None and (COT_C_V_GOP in cot) != c_V_gop:
         raise ValueError(f"{out} đo với c_V_gop = {not c_V_gop}, không nối tiếp được. Dùng --out file khác.")
+    if cot is not None and (COT_ARB_TRUOC in cot) != arb_truoc:
+        raise ValueError(f"{out} đo với arb_truoc_nn = {not arb_truoc}, không nối tiếp được. Dùng --out file khác.")
 
 
 def to_hop_k_nho(k_muc: list[float] | None = None) -> list[dict]:
@@ -649,7 +653,7 @@ def chay(seeds: int, out: Path, nhanh: bool = False, farm: bool = False, k_nho: 
          moi_gio: bool = False, tdsc: bool = False, tdsc_wid: bool = False, tdsc_cu: bool = False,
          tdsc_heso: bool = False, he_so: list[float] | None = None, tdsc_nn: bool = False,
          c_V_gop: bool = False, F_pwr: bool = False, tdsc_H: bool = False,
-         chia: tuple[int, int] | None = None, chi_gop: bool = False) -> None:
+         chia: tuple[int, int] | None = None, chi_gop: bool = False, arb_truoc: bool = False) -> None:
     if c_V_gop and V:
         raise ValueError("--c_V_gop không dùng cùng --V: cách ước V đổi theo biện pháp nên không có một tỉ số chung")
     warnings.filterwarnings("ignore")
@@ -691,7 +695,7 @@ def chay(seeds: int, out: Path, nhanh: bool = False, farm: bool = False, k_nho: 
         with f.open(encoding="utf-8", newline="") as fh:
             rd = csv.DictReader(fh)
             ten, thay = rd.fieldnames, {tuple(row[k] for k in khoa) for row in rd}
-        kiem_noi_tiep(f, ten or [], c_V_gop)
+        kiem_noi_tiep(f, ten or [], c_V_gop, arb_truoc)
         return thay, ten
 
     da_co, cot = doc_da_co(out)
@@ -728,6 +732,9 @@ def chay(seeds: int, out: Path, nhanh: bool = False, farm: bool = False, k_nho: 
         for i, (vu, bp, vt, sd, fs, bang, *ex) in enumerate(viec):
             cfg_them = ex[0]["cfg"] if ex else LUAT[luat][1] if luat else None
             cot_them = ex[0]["cot"] if ex else None
+            if arb_truoc:
+                cfg_them = {**(cfg_them or {}), COT_ARB_TRUOC: True}
+                cot_them = {**(cot_them or {}), COT_ARB_TRUOC: 1}
             if c_V_gop:
                 h = 1.0
                 if vt != "omniscient":
@@ -782,6 +789,8 @@ def main(argv: list[str] | None = None) -> None:
                       help="E2 bài TDSC: 10 nạn nhân thích nghi, giờ vào theo dữ liệu thật, trần L mỗi ví; ghi file riêng")
     ap.add_argument("--c_V_gop", action="store_true",
                     help="nhân c_V của nạn nhân thích nghi với tỉ số V_gộp/V_farmer đo theo từng kịch bản; file ra thêm đuôi _cVgop")
+    ap.add_argument("--arb_truoc", action="store_true",
+                    help="cfg arb_truoc_nn: giá bể ra khỏi tick của giá ngoài thì arbitrageur kéo về trước khi nạn nhân nạp; file ra thêm đuôi _at")
     ap.add_argument("--m_LA", default=None, help="với --F: các cỡ tường cách nhau dấu phẩy thay cho 0.25,0.5,1,2,4; dùng kèm --out khác; với --F_pwr thay cho 0.05,0.1,0.15,0.25,0.5,1")
     ap.add_argument("--chia", default=None, help="i/n: chạy phần i (0 ≤ i < n) của các lượt còn thiếu, ghi <out>_phan<i>.csv; mở n lệnh song song")
     ap.add_argument("--gop", action="store_true", help="gộp <out> và <out>_phan*.csv vào <out>, bỏ lượt trùng, rồi thoát")
@@ -852,11 +861,13 @@ def main(argv: list[str] | None = None) -> None:
                 else f"ket_qua/gd2/tomtat_{che}{bt}{a.phien}.csv")
     if a.c_V_gop:
         mac_dinh = mac_dinh.replace(".csv", "_cVgop.csv")
+    if a.arb_truoc:
+        mac_dinh = mac_dinh.replace(".csv", "_at.csv")
     TAU_NN = a.tau_nn
     out = a.out or (mac_dinh.replace(".csv", "_nhanh.csv") if a.nhanh else mac_dinh)
     chay(a.seeds, Path(out), a.nhanh, a.farm, a.k_nho, a.luoi, a.bien_the, a.phat, a.F, a.V, k_muc, a.luat, a.phat_b7, a.moi_gio, a.tdsc,
          a.tdsc_wid, a.tdsc_cu, a.tdsc_heso, [float(x) for x in a.he_so.split(",")] if a.he_so else None, a.tdsc_nn,
-         a.c_V_gop, F_pwr=a.F_pwr, tdsc_H=a.tdsc_H, chia=chia, chi_gop=a.gop)
+         a.c_V_gop, F_pwr=a.F_pwr, tdsc_H=a.tdsc_H, chia=chia, chi_gop=a.gop, arb_truoc=a.arb_truoc)
 
 
 if __name__ == "__main__":

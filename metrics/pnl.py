@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 
 from metrics.indicators import vwap
+from metrics.phases import khoang_tuong, mask_tuong
 
 CO_SO = 1.0001
 
@@ -25,8 +26,8 @@ def _t_end(ph: dict, end: str, df: pd.DataFrame | None = None) -> int:
 
 
 def _lp_phu(df: pd.DataFrame, ph: dict, w_max: int) -> pd.DataFrame:
-    lo, hi = ph["wall_tick_lower"], ph["wall_tick_upper"]
-    mb = df[df["kind"].isin(["mint", "burn"]) & (df["tick_lower"] <= lo) & (df["tick_upper"] >= hi)
+    lo, hi, _ = khoang_tuong(ph)
+    mb = df[df["kind"].isin(["mint", "burn"]) & (df["tick_lower"] < hi) & (df["tick_upper"] > lo)
             & ((df["tick_upper"] - df["tick_lower"]) <= max(w_max, hi - lo))]
     mb = mb.sort_values(["t", "seq"]).copy()
     mb["dL"] = np.where(mb["kind"] == "mint", 1.0, -1.0) * mb["liquidity"].astype(float)
@@ -34,8 +35,8 @@ def _lp_phu(df: pd.DataFrame, ph: dict, w_max: int) -> pd.DataFrame:
 
 
 def _lp_tuong(df: pd.DataFrame, ph: dict) -> pd.DataFrame:
-    lo, hi = ph["wall_tick_lower"], ph["wall_tick_upper"]
-    mb = df[df["kind"].isin(["mint", "burn"]) & (df["tick_lower"] == lo) & (df["tick_upper"] == hi)]
+    lo, hi, wt = khoang_tuong(ph)
+    mb = df[mask_tuong(df, lo, hi, wt)]
     mb = mb.sort_values(["t", "seq"]).copy()
     mb["dL"] = np.where(mb["kind"] == "mint", 1.0, -1.0) * mb["liquidity"].astype(float)
     return mb
@@ -50,7 +51,7 @@ def identify_roles(df: pd.DataFrame, ph: dict, end: str = "t_b", w_max: int = 1,
                    khong_sap: str = "loi") -> dict:
     te = _t_end(ph, end, df if khong_sap == "moc_thay_the" else None)
     mb = _lp_tuong(df, ph)
-    mp = _lp_phu(df, ph, w_max) if w_max > 1 else mb
+    mp = _lp_phu(df, ph, w_max) if (w_max > 1 or ph["wall_tick_upper"] - ph["wall_tick_lower"] > 1) else mb
     L_cuoi = mp[mp["t"] <= te].groupby("owner")["dL"].sum()
     victims = set(L_cuoi[L_cuoi > 1e-9 * max(1.0, L_cuoi.abs().max())].index)
     trong = mb[(mb["t"] >= ph["t_m"]) & (mb["t"] <= te)]
@@ -199,9 +200,9 @@ def farm_pnl(df: pd.DataFrame, owner: str) -> dict:
 
 
 def _truoc_burn_tuong(df: pd.DataFrame, ph: dict) -> int | None:
-    lo, hi = ph["wall_tick_lower"], ph["wall_tick_upper"]
+    lo, hi, wt = khoang_tuong(ph)
     ev = df.sort_values(["t", "seq"]).reset_index(drop=True)
-    b = ev.index[(ev["kind"] == "burn") & (ev["t"] >= ph["t_0"]) & (ev["tick_lower"] == lo) & (ev["tick_upper"] == hi)]
+    b = ev.index[(ev["kind"] == "burn") & (ev["t"] >= ph["t_0"]) & mask_tuong(ev, lo, hi, wt)]
     return int(b[0]) if len(b) else None
 
 
@@ -220,14 +221,14 @@ def ban_thang(df: pd.DataFrame, ph: dict, x_ban: float, bo_owner: set[str] | fro
                     P_truoc=float("nan"))
     ev = df.sort_values(["t", "seq"]).reset_index(drop=True).iloc[:i]
     z = float(ev["sqrt_price_after"].iloc[-1])
-    lo, hi = ph["wall_tick_lower"], ph["wall_tick_upper"]
+    lo, hi, _ = khoang_tuong(ph)
     mb = ev[ev["kind"].isin(["mint", "burn"])].copy()
     mb["dL"] = np.where(mb["kind"] == "mint", 1.0, -1.0) * mb["liquidity"].astype(float)
     pool = be_phat_lai(meta, float(fee), z, tick_spacing=int((df.attrs.get("meta") or {}).get("tick_spacing", 1) or 1))
     for pid, g in mb.groupby("position_id"):
         L = float(g["dL"].sum())
         a, b, u = int(g["tick_lower"].iloc[0]), int(g["tick_upper"].iloc[0]), str(g["owner"].iloc[0])
-        if L <= 1e-12 * max(1.0, float(g["liquidity"].abs().max())) or (a == lo and b == hi) or u in bo_owner:
+        if L <= 1e-12 * max(1.0, float(g["liquidity"].abs().max())) or (a >= lo and b <= hi) or u in bo_owner:
             continue
         pool.mint(u, a, b, L)
     lim = None

@@ -48,21 +48,26 @@ def danh_sach_kich_ban() -> list[dict]:
     return json.loads(FILE_TO_HOP.read_text(encoding="utf-8"))
 
 
-def chay_mot(vu: dict, ty_le: float | None, seed: int, bien_the: str, he_so: float | None = None) -> dict:
-    """he_so: None = c_V gốc, không thêm cột; số = nhân c_V của nạn nhân thích nghi, ghi cột he_so_c_V_thich_nghi."""
-    from scenarios.quet_gd2 import COT_C_V_GOP, dong_ket_qua
+def chay_mot(vu: dict, ty_le: float | None, seed: int, bien_the: str, he_so: float | None = None,
+             arb_truoc: bool = False) -> dict:
+    """he_so: None = c_V gốc, không thêm cột; số = nhân c_V của nạn nhân thích nghi, ghi cột he_so_c_V_thich_nghi.
+    arb_truoc: bật cfg arb_truoc_nn, ghi cột arb_truoc_nn = 1."""
+    from scenarios.quet_gd2 import COT_ARB_TRUOC, COT_C_V_GOP, dong_ket_qua
     bp = "khong" if ty_le is None else "cap_rho"
     bang = {bp: None if ty_le is None else {"name": "cap", "ty_le": ty_le}}
     cfg, cot = dict(CFG_RHO), None
     if he_so is not None:
         cfg[COT_C_V_GOP], cot = he_so, {COT_C_V_GOP: he_so}
+    if arb_truoc:
+        cfg[COT_ARB_TRUOC], cot = True, {**(cot or {}), COT_ARB_TRUOC: 1}
     return dong_ket_qua(vu, bp, VICTIM, seed, None, bang, bien_the, cfg, cot)
 
 
-def ti_so(vu: dict, bien_the: str) -> float:
-    """Tỉ số V_gộp/V_farmer của kịch bản, đo với đúng CFG_RHO của lưới này."""
-    from scenarios.quet_gd2 import ti_so_kich_ban
-    return ti_so_kich_ban({k: v for k, v in vu.items() if k != "_m_LA"}, bien_the, dict(CFG_RHO))
+def ti_so(vu: dict, bien_the: str, arb_truoc: bool = False) -> float:
+    """Tỉ số V_gộp/V_farmer của kịch bản, đo với đúng CFG_RHO của lưới này (thêm arb_truoc_nn khi arb_truoc)."""
+    from scenarios.quet_gd2 import COT_ARB_TRUOC, ti_so_kich_ban
+    cfg = dict(CFG_RHO, **({COT_ARB_TRUOC: True} if arb_truoc else {}))
+    return ti_so_kich_ban({k: v for k, v in vu.items() if k != "_m_LA"}, bien_the, cfg)
 
 
 def _k(m) -> float:
@@ -70,15 +75,16 @@ def _k(m) -> float:
 
 
 def lam_kich_ban(vu: dict, mod, muc: list[float], seeds: int, bien_the: str, tol: float, c_V_gop: bool,
-                 da_co: set, tran: dict, vol0: float | None):
+                 da_co: set, tran: dict, vol0: float | None, arb_truoc: bool = False):
     """Sinh từng dòng của một kịch bản, rồi ("xong", số lượt chạy). da_co: {(m, seed)} đã có; tran: {m: (c, ρ_vol0)};
     mod cung cấp chay_mot và ti_so. Tỉ số c_V gộp đo một lần, dùng cho mọi ρ, trần và seed (kể cả lúc chia đôi)."""
-    from scenarios.quet_gd2 import COT_C_V_GOP
+    from scenarios.quet_gd2 import COT_ARB_TRUOC, COT_C_V_GOP
     nho, n_chay = {}, 0
     can_lam = any((_k(m), sd) not in da_co for m in [MUC_GOC, *muc] for sd in range(seeds))
-    h = mod.ti_so(vu, bien_the) if c_V_gop and can_lam else None
-    kw = {} if h is None else {"he_so": h}
-    them = {} if h is None else {COT_C_V_GOP: h}
+    kw_at = {"arb_truoc": True} if arb_truoc else {}
+    h = mod.ti_so(vu, bien_the, **kw_at) if c_V_gop and can_lam else None
+    kw = {**({} if h is None else {"he_so": h}), **kw_at}
+    them = {**({} if h is None else {COT_C_V_GOP: h}), **({COT_ARB_TRUOC: 1} if arb_truoc else {})}
 
     def lay(c, sd):
         nonlocal n_chay
@@ -120,11 +126,11 @@ def _viec_con(tham_so: tuple) -> None:
     """Chạy một kịch bản trong tiến trình con, đẩy từng dòng về hàng đợi; lỗi gửi về dạng ("loi", sid, văn bản)."""
     import importlib
     import traceback
-    vu, mod_ten, muc, seeds, bien_the, tol, c_V_gop, da_co, tran, vol0 = tham_so
+    vu, mod_ten, muc, seeds, bien_the, tol, c_V_gop, da_co, tran, vol0, arb_truoc = tham_so
     warnings.filterwarnings("ignore")
     try:
         mod = importlib.import_module(mod_ten)
-        for r in lam_kich_ban(vu, mod, muc, seeds, bien_the, tol, c_V_gop, da_co, tran, vol0):
+        for r in lam_kich_ban(vu, mod, muc, seeds, bien_the, tol, c_V_gop, da_co, tran, vol0, arb_truoc):
             _HANG_DOI.put(("xong", vu["id"], r[1]) if isinstance(r, tuple) else ("dong", vu["id"], r))
     except BaseException:
         _HANG_DOI.put(("loi", vu["id"], traceback.format_exc()))
@@ -132,7 +138,7 @@ def _viec_con(tham_so: tuple) -> None:
 
 def chay(out: Path, ds: list[dict] | None = None, muc: list[float] | None = None, seeds: int = 10,
          bien_the: str = "f001", tol: float = TOL, c_V_gop: bool = False, luong: int = 1,
-         mod_thuc_thi: str | None = None) -> None:
+         mod_thuc_thi: str | None = None, arb_truoc: bool = False) -> None:
     """luong > 1: các kịch bản độc lập nhau, chạy song song theo kịch bản (spawn), tiến trình này giữ việc ghi file.
     mod_thuc_thi: tên mô-đun cung cấp chay_mot và ti_so (mặc định chính mô-đun này; để test thay bản giả)."""
     from scenarios.quet_gd2 import kiem_noi_tiep
@@ -147,7 +153,7 @@ def chay(out: Path, ds: list[dict] | None = None, muc: list[float] | None = None
         with out.open(encoding="utf-8", newline="") as f:
             rd = csv.DictReader(f)
             cot = rd.fieldnames
-            kiem_noi_tiep(out, cot or [], c_V_gop)
+            kiem_noi_tiep(out, cot or [], c_V_gop, arb_truoc)
             for r in rd:
                 sid, m, sd = r["scenario_id"], _k(r["rho_muc"]), int(r["seed"])
                 da_co.setdefault(sid, set()).add((m, sd))
@@ -183,7 +189,7 @@ def chay(out: Path, ds: list[dict] | None = None, muc: list[float] | None = None
         def tham_so(vu):
             sid = vu["id"]
             return (vu, mod_ten, muc, seeds, bien_the, tol, c_V_gop, da_co.get(sid, set()), tran.get(sid, {}),
-                    vol0.get(sid))
+                    vol0.get(sid), arb_truoc)
 
         if luong <= 1:
             import importlib
@@ -225,6 +231,8 @@ if __name__ == "__main__":
     ap.add_argument("--nhanh", action="store_true", help="2 kịch bản × ρ {0,3; 0,7} × 1 seed")
     ap.add_argument("--c_V_gop", action="store_true",
                     help="nhân c_V của nạn nhân thích nghi với tỉ số V_gộp/V_farmer đo một lần cho mỗi kịch bản; file ra thêm đuôi _cVgop")
+    ap.add_argument("--arb_truoc", action="store_true",
+                    help="cfg arb_truoc_nn: giá bể ra khỏi tick của giá ngoài thì arbitrageur kéo về trước khi nạn nhân nạp; file ra thêm đuôi _at")
     ap.add_argument("--luong", type=int, default=1, help="số tiến trình chạy song song theo kịch bản (mặc định 1)")
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
@@ -232,5 +240,5 @@ if __name__ == "__main__":
     muc, seeds = a.muc, a.seeds
     if a.nhanh:
         ds, muc, seeds = ds[:2], [0.3, 0.7], 1
-    out = Path(a.out or f"ket_qua/gd2/quet_rho_{a.bien_the}{'_cVgop' if a.c_V_gop else ''}{'_nhanh' if a.nhanh else ''}.csv")
-    chay(out, ds=ds, muc=muc, seeds=seeds, bien_the=a.bien_the, c_V_gop=a.c_V_gop, luong=a.luong)
+    out = Path(a.out or f"ket_qua/gd2/quet_rho_{a.bien_the}{'_cVgop' if a.c_V_gop else ''}{'_at' if a.arb_truoc else ''}{'_nhanh' if a.nhanh else ''}.csv")
+    chay(out, ds=ds, muc=muc, seeds=seeds, bien_the=a.bien_the, c_V_gop=a.c_V_gop, luong=a.luong, arb_truoc=a.arb_truoc)

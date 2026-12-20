@@ -230,6 +230,21 @@ def he_so_c_V_thich_nghi(cfg: dict) -> float:
     return float(h)
 
 
+def arb_truoc_nn(cfg: dict) -> bool:
+    """Khóa `arb_truoc_nn` (vắng mặt hoặc False = như cũ, log trùng từng bit). True: khi kẻ tấn công chưa rút, nếu giá bể đã
+    ra khỏi tick của giá ngoài thì arbitrageur kéo về ngay trước vòng nạn nhân, nên nạn nhân nạp đúng tick tường và tường
+    được dựng ở tick của giá ngoài. Giá còn trong tick thì không can thiệp: lượt nạp thật ở tick tường của 8 vụ có trung
+    bình 66% là stable, giá không nằm giữa tick. Chưa hỗ trợ cùng `san_ngoai`. Phải là bool."""
+    b = cfg.get("arb_truoc_nn", False)
+    if not isinstance(b, bool):
+        raise ValueError(f"arb_truoc_nn phải là bool: {b!r}")
+    return b
+
+
+def ra_khoi_tick(pool: Pool, gia_ngoai: float) -> bool:
+    return tick_chua_gia(pool) != tick_at_sqrt_price(math.sqrt(gia_ngoai))
+
+
 def tao_dong_ngau_nhien(cfg: dict, seed: int) -> dict[str, np.random.Generator]:
     ma = cfg.get("scenario_id")
     goc = np.random.SeedSequence(seed if ma is None else [seed, zlib.crc32(str(ma).encode("utf-8"))])
@@ -266,6 +281,9 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
     if loai_victim not in ("omniscient", "adaptive"):
         raise ValueError(f"victim_type lạ: {loai_victim}")
     he_so_tn = he_so_c_V_thich_nghi(cfg)
+    arb_truoc = arb_truoc_nn(cfg)
+    if arb_truoc and cfg.get("san_ngoai") is not None:
+        raise ValueError("arb_truoc_nn chưa hỗ trợ sàn ngoài (san_ngoai)")
     dong = tao_dong_ngau_nhien(cfg, seed)
     rng_nen = dong["nen"]
     W, T, fee = cfg["subsidy_window"], cfg["steps"], cfg["fee"]
@@ -483,6 +501,8 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
             san.ban0 += (x0 := -sum(r["amount0"] for r in pool.log.rows[dau_farm:]
                                      if r["kind"] == "swap" and r["amount0"] < 0))
             san.ban_token0(x0)
+        if arb_truoc and att.t_rut is None and ra_khoi_tick(pool, tt.external_price(t)):
+            arb.act(t, pool, tt)
         for a in victims:
             a.act(t, pool, tt)
         for a in lp_lm:
