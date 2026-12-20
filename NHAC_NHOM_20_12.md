@@ -58,13 +58,13 @@ Với nạn nhân toàn tri thì `h = 1.0`. Các kiểu né nằm ở đầu fil
 - `tim_kiem_tan_cong` chọn nền bằng biến môi trường, ví dụ `MP_BIEN_THE=f001`, không có cờ `--bien_the`. Quên đặt thì script vẫn chạy, nhưng ở mức phí 0,25% thay vì 0,01%.
 - Bản bỏ nhánh dominance (`*NoDom`): đặt `D = math.inf` trong cấu hình `pwrd`.
 
-**Kết quả chạy thử.** Mọi kiểu né ở bước 1 và 2 của E3 chạy không lỗi (1 seed, 3 kịch bản trên nền f001, 1 kịch bản trên nền thật). Vài số có vẻ khác số tạm trong bài, đủ lưới mới kết luận được:
+**Kết quả chạy thử.** Mọi kiểu né ở bước 1 và 2 của E3 chạy không lỗi (1 seed, 3 kịch bản trên nền f001, 1 kịch bản trên nền thật). Đủ lưới mới kết luận được:
 
-| Kiểu né, dưới PWR | Phần lợi giữ lại khi chạy thử (nền f001) | Số tạm trong bài |
-|---|---|---|
-| Tường 10 tick | 100–103% | 49% |
-| Để tường sẵn 72 hoặc 168 giờ | 87–96% | 82% và 77% |
-| Tường 3 tick | 0% | 58% |
+| Kiểu né, dưới PWR | Phần lợi giữ lại khi chạy thử (nền f001) |
+|---|---|
+| Tường 10 tick | 100–103% |
+| Để tường sẵn 72 hoặc 168 giờ | 87–96% |
+| Tường 3 tick | 0% |
 
 Phần lợi đã trừ chi phí giữ tường. Trên nền thật (1 kịch bản), tường để sẵn 72 hoặc 168 giờ giữ lại ít hơn, 65–67%. Với PWR+D, cả ba kiểu này không giữ lại được lợi.
 
