@@ -42,6 +42,21 @@ Mức cắt khi kẻ tấn công tự chọn cỡ tường (30 kịch bản, 4 s
 - **dyncap chỉ có tác dụng ở vụ 22 (61%) và vụ 23 (49%)**, còn lại là 14% ở vụ 16 và 0–4% ở năm vụ kia. Bỏ vụ 22 thì còn 10%.
 - Thiếu tường thì kẻ tấn công vẫn giữ được 56% Δ (tường bằng 1% cỡ gốc). Tức là tường giải thích khoảng 44% phần lợi trong mô phỏng.
 
+**Độ nhạy: farmer trả phí cả lượt mua lẫn lượt bán lại** (mục 9 của file cần chốt). Cùng 30 kịch bản, 4 seed, thưởng 5 lần phí ở mọi kịch bản, tức 2,5 lần chi phí thật của farmer:
+
+| Biện pháp | Δ, một lượt (bảng trên) | Δ, hai lượt [95%] |
+|---|---|---|
+| PWR+D | 86% | 87% [79; 94] |
+| warn40 | 72% | 71% [69; 74] |
+| tắt hẳn thưởng | 66% | 66% [61; 73] |
+| cap05 | 64% | 63% [58; 71] |
+| PWR | 43% | **50%** [29; 66] |
+| cap50 | 34% | 34% [31; 37] |
+| dyncap | 19% | 20% [5; 40] |
+| delay168 | 18% | 18% [11; 31] |
+
+Chỉ PWR đổi đáng kể, vì farmer có lãi mỏng hơn nên bỏ cuộc sớm hơn khi bị trừ thưởng. PWR vẫn kém cap05 13 điểm [−41; 2], nhưng bỏ vụ 22 thì hai biện pháp ngang nhau (61%). Bảng đầy đủ: `ket_qua/gd2/doc_tn_that_v2_2chieu.txt`.
+
 **Độ nhạy: chốt nạn nhân lúc giá thủng (`victims_tb`).** Mới có bản 23/12, chưa chạy lại với số đo mới, nên không đưa vào bài. Ở bản đó thứ hạng giữ nguyên trừ dyncap, và PWR kém cap05 23 điểm [−45; −3]. Bảng: `ket_qua/gd2/doc_tn_that_tb.txt`.
 
 **Độ nhạy: đổi từng giả định về tác nhân.** Mỗi lưới 30 kịch bản, 4 seed, 7 biện pháp; số trong bảng là mức cắt Δ khi kẻ tấn công tự chọn cỡ tường.
@@ -98,7 +113,7 @@ Mức cắt Δ theo từng vụ (nạn nhân chạy theo phí, σ/phí = 4, 3 se
 
 - **Trần động (dyncap) tụt từ 86% xuống 28%.** Luật chỉ báo khi thanh khoản tăng mạnh so với trước. Ở vụ 4, 7, 16, 20, 21 bể đã dày sẵn nên không có cú tăng nào để báo. Áp luật này lên thanh khoản thật của 8 vụ cũng cho kết quả báo hay không báo như vậy.
 - **Cùng kết luận với lưới 30 kịch bản:** PWR một mình không hơn cap05. PWR không cắt được gì ở vụ 4, 7 và 22, vì ở đó có nhiều thanh khoản già hơn 168 giờ nên farmer vẫn được trả thưởng. Ở vụ 4 và 22 phần già là chính bức tường (55% và 83% tường lúc rút). Ở vụ 7 là một lô LP khác dày bằng 1,12 lần tường, đứng suốt từ lúc dựng tường.
-- **Kết quả của trả trễ và PWR phụ thuộc cách tính phí của farmer.** Bảng trên cho farmer trả phí một lượt mua. Ví cày thật mua rồi bán lại, tức trả hai lượt. Tính hai lượt thì delay168 từ 0 lên 93, PWR từ 55 lên 82, PWR 336 từ 81 lên 88, các biện pháp khác lệch không quá 1 điểm. Việc này cần nhóm chốt.
+- **Kết quả của trả trễ và PWR phụ thuộc cách tính phí của farmer.** Bảng trên cho farmer trả phí một lượt mua. Ví cày thật mua rồi bán lại, tức trả hai lượt. Tính hai lượt thì delay168 từ 0 lên 93, PWR từ 55 lên 82, PWR 336 từ 81 lên 88, các biện pháp khác lệch không quá 1 điểm. Hai số đầu còn phụ thuộc mức thưởng: bảng này đặt thưởng 4 lần phí, đổi sang 5 lần (gần số ước từ dữ liệu thật hơn) thì delay168 còn 37 và PWR còn 71 (1 seed). Đừng trích riêng con số 93. Việc này cần nhóm chốt (mục 9).
 - **Năm vụ 4, 7, 20, 21, 23 không phân biệt được các mức trần.** Ở đó cap50, cap05 và tắt hẳn thưởng đều ra đúng 100%, vì chỉ cần giảm một nửa thưởng là phí không còn bù nổi rủi ro và nạn nhân không nạp. Phân biệt được chỉ có vụ 8, 16, 22.
 - **Phân loại ví cày không đổi kết luận.** Nếu chỉ coi ví mua hoặc bán một chiều là không cày thưởng thì cap05 và tắt thưởng cắt 100%, cap50 83%, PWR 63%, dyncap 23%. Khác biệt nằm ở vụ 8 và 16, nên khi viết bài nên ghi cả hai cách như một khoảng.
 - **Vụ 8 phụ thuộc lúc đo nền:** nền ở tick tường bằng 0,77 lần tường lúc 6 giờ trước khi rút nhưng 1,77 lần trong giờ cuối.
@@ -149,3 +164,5 @@ $env:PYTHONIOENCODING="utf-8"; python -m scenarios.quet_tn_that --kieu that_v2 -
 - Thiệt hại ở hai lưới 30 kịch bản tính cả token nạn nhân đã rút từ trước theo giá sau sập. Thử lại trên 8 kịch bản bằng cách tính từng lô: cap05 63% → 60%, PWR 48,5% → 50%; cột Δ không bị ảnh hưởng.
 - LP bình thường không đổi hành vi khi có PWR; giá ngoài đứng yên; chưa trừ phí giao thức 33%.
 - 30 kịch bản chỉ dùng 8 vụ thật, nên khoảng tin cậy lấy mẫu lại theo vụ.
+- Đừng báo khoảng tin cậy theo seed ở bảng 8 vụ: phần lớn dòng vào là phát lại từ chuỗi nên các seed gần trùng nhau (độ lệch chuẩn trung vị 0,06%), trong khi đổi một giả định đo có thể làm một ô lệch 15–60 điểm.
+- Nạn nhân mô phỏng nạp sớm hơn thật ở vụ 8, 16, 21, 23. Thử cho vào đúng lúc ở vụ 8 và 16 (1 seed, trước bản sửa 24/12) thì mức cắt Δ đổi không quá 8 điểm, trừ warn40 ở vụ 16 (98% → 75%).

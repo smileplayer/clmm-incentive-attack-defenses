@@ -91,16 +91,25 @@ Thử trên 27 kịch bản (1 seed), PWR cắt 53% Δ theo code và 37% theo b�
 
 Mô phỏng cho farmer trả phí ở lượt mua. Ví cày thật mua rồi bán lại, và đo trên chuỗi thì tốn khoảng 0,02% mỗi vòng, đúng hai lần phí của pool 0,01%.
 
-Lựa chọn này đổi hẳn hai biện pháp ở 8 vụ thật. PWR với H = 336 giờ tăng từ 81% lên 88%, các biện pháp khác lệch không quá 1 điểm:
+Lựa chọn này đổi hẳn trả trễ và PWR; cap05, tắt thưởng, warn40 và PWR+D lệch không quá 1 điểm:
 
-| | Một lượt | Hai lượt |
-|---|---|---|
-| Trả trễ 168 giờ | 0% | 93% |
-| PWR | 55% | 82% |
+| Mức cắt Δ | Một lượt, thưởng 4 lần phí | Hai lượt, thưởng 4 lần phí | Hai lượt, thưởng 5 lần phí |
+|---|---|---|---|
+| Trả trễ 168 giờ, 8 vụ thật | 0% | 93% | 37% |
+| PWR, 8 vụ thật | 55% | 82% | 71% |
+| Trả trễ 168 giờ, lưới 30 kịch bản | 18% (thưởng 2, 4, 8 lần) | chưa chạy | 18% |
+| PWR, lưới 30 kịch bản | 43% (thưởng 2, 4, 8 lần) | chưa chạy | 50% |
 
-Lý do là tỉ số thưởng trên chi phí. Trả trễ chỉ làm farmer bỏ cuộc khi tỉ số dưới khoảng 2,3, mà số ước từ dữ liệu thật nằm trong khoảng 1–4.
+Cột cuối của 8 vụ thật mới chạy 1 seed (các seed gần trùng nhau).
 
-Đề xuất: lấy hai lượt làm bản chính, in bản một lượt làm độ nhạy, và không xếp hạng trả trễ. Nếu chốt vậy thì bảng 30 kịch bản và E3 phải chạy lại, nên cần quyết trước khi Hoàng chạy E3.
+Lý do là tỉ số thưởng trên chi phí. Trả trễ chỉ làm farmer bỏ cuộc khi tỉ số dưới khoảng 2,3. Hai lượt với thưởng 4 lần phí cho tỉ số 2, với 5 lần cho 2,5, tức nằm ngay hai bên ngưỡng. Số ước từ dữ liệu thật là khoảng 5 lần phí, nhưng chỉ chắc được tỉ số nằm trong khoảng 1–4. Vì vậy con số nào của trả trễ cũng chưa đáng tin. PWR đổi ít hơn và ở mọi cột vẫn dưới cap05 (92% ở 8 vụ, 63–64% ở lưới).
+
+Đề xuất:
+
+- Lấy hai lượt, thưởng 5 lần phí làm bản chính; in bản một lượt làm độ nhạy.
+- Không xếp hạng trả trễ. Viết là "chỉ có tác dụng khi thưởng dưới khoảng 2,3 lần chi phí của farmer".
+
+Nếu chốt vậy thì bảng 30 kịch bản trong bài và E3 phải chạy lại, nên cần quyết trước khi Hoàng chạy E3. Lưới tác nhân sát thật đã có sẵn bản hai lượt.
 
 ## 10. Cảnh báo cho ai
 
