@@ -49,11 +49,13 @@ def _swap_sap(df: pd.DataFrame, t_a: int, t_b: int) -> pd.DataFrame:
 
 def identify_roles(df: pd.DataFrame, ph: dict, end: str = "t_b", w_max: int = 1,
                    khong_sap: str = "loi") -> dict:
+    """Vai theo hành động của Lu et al. Nạn nhân: còn thanh khoản ở tường tại mốc `end`. Sai số cộng dồn của các lần nạp, rút tỉ lệ với
+    tường (peak_liquidity) nên ngưỡng "còn" cũng tính theo tường, không theo L còn lại: khi mọi LP đã rút hết, L còn lại chỉ là sai số."""
     te = _t_end(ph, end, df if khong_sap == "moc_thay_the" else None)
     mb = _lp_tuong(df, ph)
     mp = _lp_phu(df, ph, w_max) if (w_max > 1 or ph["wall_tick_upper"] - ph["wall_tick_lower"] > 1) else mb
     L_cuoi = mp[mp["t"] <= te].groupby("owner")["dL"].sum()
-    victims = set(L_cuoi[L_cuoi > 1e-9 * max(1.0, L_cuoi.abs().max())].index)
+    victims = set(L_cuoi[L_cuoi > 1e-9 * max(1.0, L_cuoi.abs().max(), float(ph["peak_liquidity"]))].index)
     trong = mb[(mb["t"] >= ph["t_m"]) & (mb["t"] <= te)]
     wall_prov = set(trong.loc[trong["kind"] == "mint", "owner"]) & set(trong.loc[trong["kind"] == "burn", "owner"])
     pressure = set(_swap_sap(df, ph["t_0"], te)["owner"])
@@ -228,7 +230,7 @@ def ban_thang(df: pd.DataFrame, ph: dict, x_ban: float, bo_owner: set[str] | fro
     for pid, g in mb.groupby("position_id"):
         L = float(g["dL"].sum())
         a, b, u = int(g["tick_lower"].iloc[0]), int(g["tick_upper"].iloc[0]), str(g["owner"].iloc[0])
-        if L <= 1e-12 * max(1.0, float(g["liquidity"].abs().max())) or (a >= lo and b <= hi) or u in bo_owner:
+        if L <= 1e-12 * max(1.0, float(g["liquidity"].abs().max())) or (a >= lo and b <= hi and not u.startswith("bg:")) or u in bo_owner:
             continue
         pool.mint(u, a, b, L)
     lim = None

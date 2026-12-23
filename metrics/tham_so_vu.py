@@ -61,19 +61,21 @@ def l_tuong_duong(mep: np.ndarray, L: np.ndarray, a: float, b: float) -> float:
     return float((Ld * np.diff(z)).sum() / (z[-1] - z[0]))
 
 
-def ho_so_nen(mep: np.ndarray, L: np.ndarray, tick_tuong: int, huong: int, mep_dung: bool = False) -> tuple[list[float], list[float]]:
-    """L trung bình từng dải MEP ở phía xả và phía kia. Mô phỏng (vi_the_nen) đặt tường ở [0, 1), xả xuống, tick tường
+def ho_so_nen(mep: np.ndarray, L: np.ndarray, tick_tuong: int, huong: int, mep_dung: bool = False,
+              cac_mep: list[int] | None = None) -> tuple[list[float], list[float]]:
+    """L trung bình từng dải `cac_mep` (mặc định MEP) ở phía xả và phía kia. Mô phỏng (vi_the_nen) đặt tường ở [0, 1), xả xuống, tick tường
     thuộc phía kia. mep_dung: lấy mép đúng như thế cho cả hai hướng; mặc định False giữ cách cũ, mép luôn ở
     tick_tuong + 1, nên vụ sập xuống (huong −1) bị lệch một tick."""
     goc = tick_tuong if mep_dung and huong < 0 else tick_tuong + 1
+    ds = MEP if cac_mep is None else cac_mep
 
     def dai(i: int, phia: int) -> tuple[float, float]:
-        lo, hi = MEP[i], MEP[i + 1]
+        lo, hi = ds[i], ds[i + 1]
         if phia > 0:
             return min(goc + lo, MAX_TICK), min(goc + hi, MAX_TICK)
         return max(goc - hi, MIN_TICK), max(goc - lo, MIN_TICK)
-    xa = [l_tuong_duong(mep, L, *dai(i, huong)) for i in range(len(MEP) - 1)]
-    kia = [l_tuong_duong(mep, L, *dai(i, -huong)) for i in range(len(MEP) - 1)]
+    xa = [l_tuong_duong(mep, L, *dai(i, huong)) for i in range(len(ds) - 1)]
+    kia = [l_tuong_duong(mep, L, *dai(i, -huong)) for i in range(len(ds) - 1)]
     return xa, kia
 
 

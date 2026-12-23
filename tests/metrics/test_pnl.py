@@ -56,3 +56,19 @@ def test_khong_sap_bao_loi(df):
     ph = phases(df[df["t"] < df.attrs["meta"]["t_0"]])
     with pytest.raises(ValueError):
         victim_loss(df, ph)
+
+
+def test_tuong_nap_rut_nhieu_mieng_khong_thanh_nan_nhan(df, ph):
+    """Tường nạp rồi rút hết bằng nhiều mảnh lẻ để lại sai số cộng dồn cỡ 1e-8 ở tổng L. Khi không còn LP nào kẹt, sai số đó từng
+    làm kẻ tấn công thành nạn nhân duy nhất."""
+    lp = df["kind"].isin(["mint", "burn"])
+    d = df[~(lp & (df["role"] == "victim"))].copy()
+    d["liquidity"] = d["liquidity"].astype(float)
+    con = d[d["kind"].isin(["mint", "burn"]) & (d["owner"] == "attacker:0") & (d["t"] <= ph["t_b"])]
+    du = (np.where(con["kind"] == "mint", 1.0, -1.0) * con["liquidity"]).sum()
+    assert abs(du) < 1e-6
+    d.loc[con.index[con["kind"] == "burn"][-1], "liquidity"] -= 2.2e-8 + du
+    assert (np.where(d.loc[con.index, "kind"] == "mint", 1.0, -1.0) * d.loc[con.index, "liquidity"]).sum() > 1e-9
+    d.attrs = df.attrs
+    assert identify_roles(d, ph)["victims"] == set()
+    assert len(victim_loss(d, ph)) == 0

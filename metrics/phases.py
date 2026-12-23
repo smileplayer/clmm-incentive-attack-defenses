@@ -16,8 +16,9 @@ def tick_tham_chieu(meta: dict, lo: int, hi: int) -> int:
 
 
 def mask_tuong(df: pd.DataFrame, lo: int, hi: int, wt: int) -> pd.Series:
-    """Mint/burn ở tường [lo, hi): nằm trọn trong [lo, hi) và phủ tick tham chiếu wt. Tường một tick: đúng (lo, hi)."""
-    return (df["kind"].isin(["mint", "burn"]) & (df["tick_lower"] >= lo) & (df["tick_upper"] <= hi)
+    """Mint/burn ở tường [lo, hi): nằm trọn trong [lo, hi) và phủ tick tham chiếu wt. Tường một tick: đúng (lo, hi). Thanh khoản nền
+    của mô phỏng (chủ "bg:") không phải tường hay nạn nhân dù trùng khoảng."""
+    return (~df["owner"].astype(str).str.startswith("bg:") & df["kind"].isin(["mint", "burn"]) & (df["tick_lower"] >= lo) & (df["tick_upper"] <= hi)
             & (df["tick_lower"] <= wt) & (df["tick_upper"] > wt)).fillna(False).astype(bool)
 
 

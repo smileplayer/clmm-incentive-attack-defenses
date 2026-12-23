@@ -24,7 +24,7 @@ import pandas as pd
 
 from engine import sqrt_price_at_tick
 from metrics.phases import phases
-from metrics.pnl import victim_loss
+from metrics.pnl import gia_mot_gio, victim_loss
 from scenarios import quet_gd2
 from scenarios.batch import FILE_TO_HOP, cau_hinh, cau_hinh_bien_the
 from scenarios.ghi_csv import cat_dong_cut, doc_dong_du
@@ -89,8 +89,8 @@ def _vu_con_tuong_theo_kich_ban(moc: str = "") -> dict[str, dict]:
 
 
 def vu_con_tuong(vu_id: str, moc: str = "") -> dict:
-    """Vụ thật gán cho kịch bản, chỉ lấy vụ mà ngay trước lúc rút tường còn ít nhất 1/5 thanh khoản ở tick
-    (`quet_vu_that.vu_con_tuong`)."""
+    """Vụ thật gán cho kịch bản, chỉ lấy vụ mà ngay trước lúc rút, tường còn ít nhất 1/5 tổng L của tường và
+    nạn nhân (`quet_vu_that.vu_con_tuong`)."""
     vu = _vu_con_tuong_theo_kich_ban(moc)
     if vu_id not in vu:
         raise ValueError(f"kịch bản không có trong tổ hợp gốc: {vu_id}")
@@ -224,6 +224,12 @@ def loi_xa(df) -> float:
     return float(-ban.amount1.sum() + (meta["attacker_inventory"] - ban.amount0.sum()) * meta["c_A"])
 
 
+def gia_sau_xa(df) -> float:
+    """Giá ngay sau lệnh xả cuối của kẻ tấn công, kể cả lệnh chạy trong bể rỗng (lượng bằng 0, giá vẫn đi tới giới hạn của lệnh)."""
+    xa = df[(df.kind == "swap") & (df.owner == "attacker:0") & (df.amount0 >= 0) & (df.amount1 <= 0)].sort_values(["t", "seq"])
+    return float(xa.sqrt_price_after.iloc[-1]) ** 2
+
+
 def thiet_hai_sau_xa(df) -> float:
     """Tổng thiệt hại nạn nhân, phần token0 còn giữ định giá ngay sau lệnh xả cuối của kẻ tấn công. `victim_loss_full` lấy
     trung bình giá giờ t_b và giờ sau; giá thủng 10% ở giờ xả đầu thì trung bình đó gồm cả giao dịch trước lúc sập, mà biện
@@ -235,12 +241,34 @@ def thiet_hai_sau_xa(df) -> float:
     if not len(v):
         return 0.0
     v = v.drop(index="TOTAL")
-    xa = df[(df.kind == "swap") & (df.owner == "attacker:0") & (df.amount0 > 0)].sort_values(["t", "seq"])
-    p = float(xa.sqrt_price_after.iloc[-1]) ** 2
+    p = gia_sau_xa(df)
     return float((v.y_dep - v.y_back + p * (v.x_dep - v.x_back)).clip(lower=0).sum())
 
 
-def mot_luot(vu: dict, kieu: str, m: float, bp: str, seed: int, bien_the: str, h: float) -> dict:
+def thiet_hai_theo_lo(df, mot_gio: bool = False) -> float:
+    """Tổng thiệt hại nạn nhân tính theo từng lô: lô đã rút so với tiền nạp ở giá lúc rút, phần còn kẹt so ở giá sau sập (ngay sau xả;
+    mot_gio: trung bình một giờ từ lệnh sập như Lu et al.). `thiet_hai_sau_xa` tính cả token đã rút từ trước theo giá sau sập, nên nạn nhân ra
+    vào nhiều lần bị cộng hoặc trừ một phần không do cú sập: giá xê dịch trong tick làm số token0 lúc rút khác lúc nạp."""
+    ph = phases(df)
+    if not ph["breached"]:
+        return NAN
+    v = victim_loss(df, ph)
+    if not len(v):
+        return 0.0
+    v = v.drop(index="TOTAL")
+    p = gia_mot_gio(df, ph, ph["t_b"]) if mot_gio else NAN
+    p = p if p == p else gia_sau_xa(df)
+    lp = df[df.owner.isin(v.index) & df.kind.isin(["mint", "burn"]) & (df.t <= ph["t_b"])]
+    nap = lp[lp.kind == "mint"].groupby("position_id")[["amount0", "liquidity"]].sum().astype(float)
+    b = lp[lp.kind == "burn"]
+    x_nap = b.position_id.map(nap.amount0) * b.liquidity.astype(float) / b.position_id.map(nap.liquidity)
+    doi = ((b.sqrt_price_after.astype(float) ** 2 - p) * (x_nap + b.amount0.astype(float))).groupby(b.owner).sum()
+    return float((v.y_dep - v.y_back + p * (v.x_dep - v.x_back) + doi.reindex(v.index, fill_value=0.0)).clip(lower=0).sum())
+
+
+def luot_kem_doi_chung(*args, **kw) -> tuple[dict, object]:
+    """`quet_gd2.dong_ket_qua` kèm một lượt đối chứng: cùng cấu hình và seed nhưng không có nạn nhân. dc_excess_chay = tiền xả thu được hơn
+    lượt đối chứng. Trả về (dòng kết quả, log của lượt chính)."""
     goc, log = quet_gd2.run_frame, []
 
     def giu_log(cfg, s):
@@ -248,16 +276,22 @@ def mot_luot(vu: dict, kieu: str, m: float, bp: str, seed: int, bien_the: str, h
         return log[-1][1]
     quet_gd2.run_frame = giu_log
     try:
-        r = dong_ket_qua(dict(vu, _m_LA=m), bp, "adaptive", seed, bang=BANG, bien_the=bien_the,
-                         cfg_them={**cfg_kieu(vu, kieu, bien_the), COT_C_V_GOP: h},
-                         cot_them={"kieu_tn": kieu, COT_C_V_GOP: h, COT_ARB_TRUOC: 1})
+        r = dong_ket_qua(*args, **kw)
     finally:
         quet_gd2.run_frame = goc
     cfg, df = log[-1]
+    doi_chung = loi_xa(goc(dict(cfg, n_victims=0, victim_tran_lemma4=False), df.attrs["meta"]["seed"]))
+    r.update(dc_excess_chay=loi_xa(df) - doi_chung, ban_doi_chung=doi_chung, loss_sau_xa=thiet_hai_sau_xa(df), loss_theo_lo=thiet_hai_theo_lo(df),
+             loss_theo_lo_1h=thiet_hai_theo_lo(df, True))
+    return r, df
+
+
+def mot_luot(vu: dict, kieu: str, m: float, bp: str, seed: int, bien_the: str, h: float) -> dict:
+    r, df = luot_kem_doi_chung(dict(vu, _m_LA=m), bp, "adaptive", seed, bang=BANG, bien_the=bien_the,
+                               cfg_them={**cfg_kieu(vu, kieu, bien_the), COT_C_V_GOP: h},
+                               cot_them={"kieu_tn": kieu, COT_C_V_GOP: h, COT_ARB_TRUOC: 1})
     meta = df.attrs["meta"]
-    doi_chung = loi_xa(goc(dict(cfg, n_victims=0, victim_tran_lemma4=False), seed))
-    r.update(dc_excess_chay=loi_xa(df) - doi_chung, ban_doi_chung=doi_chung, loss_sau_xa=thiet_hai_sau_xa(df),
-             vu_goc=vu_goc(vu["id"], kieu))
+    r["vu_goc"] = vu_goc(vu["id"], kieu)
     for c in COT_NN:
         r.setdefault(c, NAN)
     r.update(lift_farm=_lift_farm(df, meta["t_m"], meta["t_rut"]), pwr_giu_bot=NAN, pld_bot=NAN,

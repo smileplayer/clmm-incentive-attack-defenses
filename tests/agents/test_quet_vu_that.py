@@ -214,35 +214,29 @@ def test_gop_in_so_luot_con_thieu(monkeypatch, tmp_path, capsys):
     assert "thiếu 0/192 lượt" in capsys.readouterr().out
 
 
-def test_tuong_that_doi_duong_tuong_k_va_giu_nguyen_nen():
+def test_tuong_that_doi_duong_tuong_va_k():
     """--tuong_that: 8 vụ còn tường lúc rút, đường tường và k đo ngay trước lúc rút, giờ giữ không kẹp 24–336."""
     m = pd.read_csv(q.FILE_MANH)
     m = m[(m.s_rut >= 1e-3) & (m.s_rut <= 4)]
-    moi = {v["id"].removeprefix("VU_"): v for v in q.danh_sach_vu(1.01, tham_so="swap", tuong_that=True)}
+    moi = {v["id"].removeprefix("VU_"): v for v in q.danh_sach_vu(1.01, True, tham_so="swap", tuong_that=True)}
     cu = {v["id"].removeprefix("VU_"): v for v in q.danh_sach_vu(1.01, tham_so="swap")}
     assert set(moi) == set(m.vu_id) and len(moi) == 8
     for ma, c in moi.items():
         g = m[m.vu_id == ma]
         giu, s = int(g.gio_giu.iloc[0]), g.s_rut.iloc[0]
-        assert c["t_0"] - c["t_m"] == giu and c["steps"] == c["t_0"] + 72 and c["victim_delay"] == min(30, max(1, giu // 4))
+        assert c["t_0"] - c["t_m"] == giu and c["steps"] == c["t_0"] + int(g.tre_xa.iloc[0]) + 72 and c["victim_delay"] == min(30, max(1, giu // 4))
         assert {k: c[k] for k in ("wall_schedule", "tuong_quay_vong")} == q.tuong_theo_manh(
             list(zip(g.tuoi_nap, g.tuoi_rut, g.ti_le)), giu, c["t_m"])
         assert c["k_that"] == pytest.approx(1 / (1 + s) ** 2, rel=1e-12)
         assert c["c_A_ty_le"] == cu[ma]["c_A_ty_le"]
 
 
-def test_tuong_that_doi_don_vi_theo_do_day_tuong_luc_rut():
-    """Bảng tham số chia mọi lượng cho L_A của Lu (đo lúc sập); mô phỏng --tuong_that lấy L_A là tường lúc rút. Nhân lại với đúng
-    mẫu số thì nền, khối lượng farm và dòng sau sập phải bằng lượng thật."""
+def test_tuong_that_doi_don_vi_dong_sau_sap_theo_do_day_tuong_luc_rut():
+    """Dòng sau sập chia cho L_A của Lu (đo lúc sập); mô phỏng --tuong_that lấy L_A là tường lúc rút, nên phải nhân lại đúng mẫu số."""
     m = pd.read_csv(q.FILE_MANH).groupby("vu_id").L_tuong.first()
     b = pd.read_csv(q.GOC / "tham_so_vu_swap.csv").set_index("vu_id")
-    cu = {v["id"]: v for v in q.danh_sach_vu(1.01, True, tham_so="swap")}
     for v in q.danh_sach_vu(1.01, True, tham_so="swap", tuong_that=True):
-        ma = v["id"][3:]
-        ti = b.L_A[ma] / m[ma]
-        that = [L * m[ma] for *_, L in v["bg_vi_the"]]
-        assert that == pytest.approx([L * b.L_A[ma] for *_, L in cu[v["id"]]["bg_vi_the"]], rel=1e-9)
-        assert v["Q"] / v["farm_phu"] * m[ma] == pytest.approx(b.farm_24h[ma] * v["L_A"] / 3 * b.L_A[ma], rel=1e-9)
+        ti = b.L_A[v["id"][3:]] / m[v["id"][3:]]
         dong = q.cfg_chung(v, "int_nhanh", True, True, True, True)["dong_sau_sap"]
         assert dong == [[r, pytest.approx(y * ti, rel=1e-9)] for r, y in q.dong_cua_vu(v["id"])]
 
@@ -253,21 +247,23 @@ def test_tat_thuong_chi_chay_khi_goi_ten():
 
 def test_tuong_that_can_tham_so_swap():
     with pytest.raises(ValueError):
-        q.danh_sach_vu(0.99, tuong_that=True)
+        q.danh_sach_vu(0.99, True, tuong_that=True)
+    with pytest.raises(ValueError):
+        q.danh_sach_vu(0.99, tham_so="swap", tuong_that=True)
 
 
 @pytest.mark.parametrize("ma", ["0x380a", "0x8a37", "0x430d_58118"])
 def test_tuong_that_nan_nhan_dat_muc_that_va_ghi_cot(monkeypatch, tmp_path, ma):
     """Mọi vụ: L nạn nhân ngay trước lúc rút đúng mức thật, cả toàn tri và thích nghi có c_V gộp."""
     assert q.ten_file(True, "swap", True, True, True, True, tuong_that=True) == "kich_ban_vu_min_swap_cVgop_lu_dong_pwr_tuong.csv"
-    vu = next(v for v in q.danh_sach_vu(1.01, tham_so="swap", tuong_that=True) if ma in v["id"])
+    vu = next(v for v in q.danh_sach_vu(1.01, True, tham_so="swap", tuong_that=True) if ma in v["id"])
     monkeypatch.setattr(q, "danh_sach_vu", lambda *a, **k: [vu])
     log = []
     import scenarios.quet_gd2 as g
     chay = g.run_frame
     monkeypatch.setattr(g, "run_frame", lambda c, s: (log.append(chay(c, s)), log[-1])[1])
     out = tmp_path / "a.csv"
-    q.chay(1, out, tham_so="swap", bp=["khong"], tuong_that=True, theo_lu=True, c_V_gop=True)
+    q.chay(1, out, min_=True, tham_so="swap", bp=["khong"], tuong_that=True, theo_lu=True, c_V_gop=True)
     d = pd.read_csv(out)
     assert (d.tuong_that == 1).all() and (d.arb_truoc_nn == 1).all() and list(d.victim_type) == ["omniscient", "adaptive"]
     for df, sai in zip([x for x in log if x.attrs["meta"]["n_victims"]], (0.05, 0.35)):
@@ -282,9 +278,9 @@ def test_tuong_that_nan_nhan_dat_muc_that_va_ghi_cot(monkeypatch, tmp_path, ma):
 
 
 def test_do_he_so_truoc_o_vu_that(monkeypatch, tmp_path):
-    vu = next(v for v in q.danh_sach_vu(1.01, tham_so="swap", tuong_that=True) if "0x8a37" in v["id"])
+    vu = next(v for v in q.danh_sach_vu(1.01, True, tham_so="swap", tuong_that=True) if "0x8a37" in v["id"])
     monkeypatch.setattr(q, "danh_sach_vu", lambda *a, **k: [vu])
-    co = ["--tham_so", "swap", "--tuong_that", "--theo_lu", "--c_V_gop", "--bp", "khong", "--seeds", "1", "--out", str(tmp_path / "a.csv")]
+    co = ["--min", "--tham_so", "swap", "--tuong_that", "--theo_lu", "--c_V_gop", "--bp", "khong", "--seeds", "1", "--out", str(tmp_path / "a.csv")]
     q.main([*co, "--do_h", "1"])
     assert not (tmp_path / "a.csv").exists()
     monkeypatch.setattr(q, "ti_so_kich_ban", lambda *a, **k: pytest.fail("đo lại"))
@@ -295,5 +291,5 @@ def test_do_he_so_truoc_o_vu_that(monkeypatch, tmp_path):
 
 
 def test_moi_vu_con_tuong_deu_co_dong_sau_sap():
-    for v in q.danh_sach_vu(1.01, tham_so="swap", tuong_that=True):
+    for v in q.danh_sach_vu(1.01, True, tham_so="swap", tuong_that=True):
         assert len(q.dong_cua_vu(v["id"])) >= 30

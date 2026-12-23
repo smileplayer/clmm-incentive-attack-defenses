@@ -50,13 +50,16 @@ def l_v_sao(f: float, V: float, L_A: float, c_V: float) -> float:
 
 
 class VictimToanTri:
-    """Dưới PWR hoặc trả trễ có chiết khấu, V = 0 khi thưởng biên của farmer không lớn hơn phí."""
+    """Dưới PWR hoặc trả trễ có chiết khấu, V chỉ còn `V_nen` (khối lượng không nhạy thưởng, mặc định 0) khi thưởng biên của farmer
+    không lớn hơn phí."""
 
     def __init__(self, owner: str, V: float, c_V: float, w: int = 1, t_vao: int = 0,
                  nguong: float = 0.01, c_von: float | None = None, vi_tri: str = "tren",
                  he_so_phi: float = 1.0, pwr: Any = None, sigma_bien: float | None = None,
-                 cong_bo: Any = None, L_tran: float | None = None, chiet_khau_thuong: float = 1.0):
+                 cong_bo: Any = None, L_tran: float | None = None, chiet_khau_thuong: float = 1.0,
+                 V_nen: float = 0.0):
         self.he_so_phi = he_so_phi
+        self.V_nen = V_nen
         self.L_tran = L_tran
         self.cong_bo = cong_bo
         self.pwr, self.sigma_bien = pwr, sigma_bien
@@ -96,7 +99,7 @@ class VictimToanTri:
     def uoc_V(self, t: int, pool: Any) -> float | None:
         if self.pwr is None:
             if self.chiet_khau_thuong < 1.0 and self.sigma_bien * self.chiet_khau_thuong <= pool.fee:
-                return 0.0
+                return self.V_nen
             return self.V
         tick = tick_chua_gia(pool)
         L = (pool.liquidity if tick == pool.tick else pool.liquidity_at(tick)) - self.L_hien_tai(pool)
@@ -104,7 +107,7 @@ class VictimToanTri:
             return self.V
         Y = sum(l for lo, hi, l in self.pwr.lot_tre_hep(pool, bo_owner=self.owner) if lo <= tick < hi)
         pi = min(1.0, Y / L)
-        return self.V if self.sigma_bien * (1.0 - self.pwr.delta * pi) > pool.fee else 0.0
+        return self.V if self.sigma_bien * (1.0 - self.pwr.delta * pi) > pool.fee else self.V_nen
 
     def quan_sat(self, t: int, pool: Any) -> None:
         pass

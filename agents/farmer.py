@@ -55,7 +55,7 @@ class Farmer:
 
     def dao_ham(self, pool: Any, p_e: float, v: float) -> float:
         r = pool.quote_swap(zero_for_one=False, amount_in=v)
-        if r.amount_in < v * (1 - 1e-12):
+        if r.amount_in < v * (1 - 1e-9):
             return -1.0
         h = 1e-7 * max(v, 1.0)
         if self.pwr is None:

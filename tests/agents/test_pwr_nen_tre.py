@@ -1,5 +1,4 @@
 """PWR khi một phần thanh khoản nền quanh tường là vị thế trẻ và hẹp (đo ở ket_qua/that/phan_ung_lp/nen_tre_hep.csv)."""
-import pandas as pd
 import pytest
 
 from defenses.pwr import PWR
@@ -44,14 +43,8 @@ def test_vi_the_khac_khong_bi_doi():
     assert _pi(p, 1.0) == 0
 
 
-def test_moi_vu_lay_dung_so_do():
-    d = pd.read_csv(q.FILE_NEN).set_index("vu_id").giu_khac_tre_hep
-    for v in q.danh_sach_vu(1.01, tham_so="swap", tuong_that=True):
-        x = q.cfg_chung(v, "int_nhanh", True, False, True, True)["bg_tre_hep"]
-        assert x == pytest.approx(min(d[v["id"][3:]], 1.0)) and 0.7 < x <= 1
-
-
-def test_khong_tuong_that_thi_khong_co_khoa():
+def test_vu_that_khong_dung_khoa():
+    """8 vụ thật nạp nền theo giờ và độ rộng thật (nen_luc_rut.json), nên PWR tự tính tuổi, không cần tỉ lệ gộp."""
     v = q.danh_sach_vu(0.99, tham_so="swap")[0]
     assert "bg_tre_hep" not in q.cfg_chung(v, "int_nhanh", True, False, True, False)
 

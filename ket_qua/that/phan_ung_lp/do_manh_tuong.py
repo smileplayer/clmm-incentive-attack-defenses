@@ -9,7 +9,7 @@ kẻ tấn công đều đã có trong danh sách nạn nhân của Lu.
 
 t_0 của Lu là lần đầu tường mỏng đi 5% so với đỉnh; ở nhiều vụ phần lớn tường còn đứng tiếp hàng giờ tới hàng trăm giờ. Mốc rút ở
 đây là lần cuối tường xuống dưới 1/5 độ dày lúc t_0, tính tới t_oot. Độ dày tường, mức nạp của nạn nhân và các mảnh còn đứng lấy ở
-lúc tường dày nhất trong giờ cuối trước mốc rút, nên phần rút dần trong giờ cuối vẫn là tường.
+lúc tường dày nhất trong giờ cuối trước mốc rút (`t_do`), nên phần rút dần trong giờ cuối vẫn là tường.
 
 Rút một phần vị thế thì trừ lần nạp trẻ nhất của nó, như luật tính tuổi của PWR; phần bị trừ thành một mảnh có giờ nạp và giờ rút.
 Giờ tính lùi từ mốc rút, làm tròn lên (tối thiểu 1, tối đa số giờ giữ). Mảnh nạp và rút trong cùng giờ bỏ, mảnh dưới `NHO` lần
@@ -142,7 +142,7 @@ def do_vu(ev: pd.DataFrame, ke: set, t_m: float, t_0: float, t_oot: float, block
     L_t = sum(x for _, _, b, x in tuong if b is None)
     giu = round((t_rut - t_m) / 3600)
     tuoi = lambda t: 0 if t is None else min(max(math.ceil((t_rut - t) / 3600), 1), giu)
-    return dict(t_rut=int(t_rut), gio_giu=giu, tre_xa=round((t_oot - t_rut) / 3600), s_rut=L_nn / L_t, L_tuong=float(L_t),
+    return dict(t_rut=int(t_rut), t_do=int(t_do), gio_giu=giu, tre_xa=round((t_oot - t_rut) / 3600), s_rut=L_nn / L_t, L_tuong=float(L_t),
                 phan_tuong=L_0 / (L_0 + dung(ket, t_0)), phan_ke=sum(x for i, _, b, x in tuong if b is None and i in ke) / L_t,
                 manh=gom([(tuoi(a), tuoi(b), x) for _, a, b, x in tuong], giu))
 
