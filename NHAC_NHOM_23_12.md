@@ -1,6 +1,6 @@
 # Nhắc nhóm, 23/12/2026
 
-Đọc cùng `NHAC_NHOM_20_12.md`. File này thêm một lưới có tác nhân sát thật hơn, thay số 8 vụ thật, và ghi việc cần Hoàng, Hưng làm. Dùng code từ commit `6f2aeee` trở đi.
+Đọc cùng `NHAC_NHOM_20_12.md`. File này thêm một lưới có tác nhân sát thật hơn, thay số 8 vụ thật, và ghi việc cần Hoàng, Hưng làm. **Bản tối 23/12: lấy code mới nhất của nhánh `journal` trước khi chạy bất cứ thứ gì**, vì có sửa lỗi nhận vai nạn nhân (mục đính chính bên dưới).
 
 ## Cả nhóm: lưới tác nhân sát thật
 
@@ -34,6 +34,7 @@ Mức cắt khi kẻ tấn công tự chọn cỡ tường (30 kịch bản, 6 s
 σ thật ước khoảng 5 lần phí. Bảng đầy đủ: `ket_qua/gd2/doc_tn_that.txt`.
 
 - **PWR một mình không còn hơn cap05.** Ở bảng trong bài PWR hơn 6 điểm. Ở lưới này PWR kém cap05 17 điểm [−41; 0] về Δ. PWR vẫn cắt nhiều hơn ở 20/30 kịch bản, nhưng thua ở các vụ giữ tường lâu: vụ 4 (42%), vụ 8 (39%) và nhất là vụ 22 (0%), nơi 83% tường đã già hơn 168 giờ lúc rút. Trong bài không nên viết "PWR hơn cap05".
+- **Mức chênh PWR so với cap05 dựa nhiều vào vụ 22.** Tường vụ này rút dần nhiều đợt, nên lượng nạn nhân đo được đổi từ 0,18 tới 2,80 lần tường tùy ngưỡng coi là "đã rút" (đang dùng 1/5, cho 1,03). Vụ 7 chỉ đổi khi ngưỡng lên 1/2, vụ 8 đổi ít, năm vụ còn lại không đổi. Bỏ vụ 22 thì PWR 53%, cap05 61%, tức kém 8 điểm thay vì 17. Thứ hạng chung giữ nguyên.
 - **PWR+D dẫn đầu ở mọi mức trợ cấp, nhưng dựa nhiều vào cảnh báo.** Kết quả này giả định nạn nhân nghe cảnh báo với hệ số 4. Với hệ số 1,5 thì PWR+D còn 64%, ngang mức tắt hẳn thưởng, và cảnh báo thường còn 30%.
 - **delay168 chỉ cắt được khi trợ cấp thấp.** Không nên trích riêng số gộp 17%.
 - **dyncap phụ thuộc nhiều vào vụ 16**: bỏ vụ này thì còn 20%.
@@ -50,16 +51,66 @@ Mức cắt khi kẻ tấn công tự chọn cỡ tường (30 kịch bản, 6 s
 | cap50 | 34% | 35% [32; 38] |
 | dyncap | 29% | 19% [3; 30] |
 
-PWR kém cap05 23 điểm [−45; −3] theo mốc này. Bảng đầy đủ: `ket_qua/gd2/doc_tn_that_tb.txt`. Các lưới độ nhạy còn lại (bot dày bằng tường, giao dịch nền ×0,3, tường dựng sớm, 10 nạn nhân cạnh tranh nhau) chưa chạy xong.
+PWR kém cap05 23 điểm [−45; −3] theo mốc này. Bảng đầy đủ: `ket_qua/gd2/doc_tn_that_tb.txt`.
 
-## Cả nhóm: chưa dùng số 8 vụ thật (E7)
+**Độ nhạy: đổi từng giả định về tác nhân.** Mỗi lưới 30 kịch bản, 4 seed, 7 biện pháp; số trong bảng là mức cắt Δ khi kẻ tấn công tự chọn cỡ tường.
 
-Đừng trích số ở mục "đính chính số 8 vụ thật" của file 20/12 (6%, 100%, 29%, 99%). Bảng đó có hai chỗ sai so với chuỗi:
+| Biện pháp | Lưới chính | Giao dịch nền ×0,3 | Bot dày bằng tường | 10 nạn nhân cạnh tranh | Tường dựng sớm |
+|---|---|---|---|---|---|
+| PWR+D | 87% | 92% | 99% | 92% | 84% |
+| tắt hẳn thưởng | 65% | 87% | 69% | 69% | 66% |
+| cap05 | 63% | 85% | 67% | 67% | 64% |
+| PWR | 46% | 66% | 56% | 53% | 39% |
+| cap50 | 34% | 45% | 40% | 36% | 34% |
+| dyncap | 29% | 33% | 0% | 52% | 33% |
+| PWR trừ cap05 (điểm) | −17 [−41; 0] | −19 [−49; −1] | −11 [−32; 2] | −14 [−37; 1] | −25 [−51; −3] |
+| Δ khi gần như không có tường | 57% | 57% | 97% | 100% | 57% |
 
-- Tường được cho đứng đủ cỡ từ giờ đầu, trong khi tường thật nạp, rút rồi nạp lại nhiều lần, phần lớn dưới 168 giờ tuổi.
-- Thanh khoản khác ở tick tường bị đo thiếu. Ở vụ 7, 8, 23 có các vị thế rộng 2 tick dày gấp 1,1–1,9 lần tường lúc rút, còn mô phỏng chỉ có 0,006–0,32.
+- PWR+D đứng đầu, rồi tới tắt thưởng và cap05, PWR đứng sau, ở cả năm lưới. Kết luận "PWR một mình không hơn cap05" không dựa vào một giả định nào trong bảng.
+- Mức cắt của các biện pháp giảm thưởng phụ thuộc mạnh vào lượng giao dịch không vì thưởng: bớt lượng này còn 0,3 lần thì cap05 tăng từ 63% lên 85%. Số tuyệt đối vì vậy chỉ nên đọc theo thứ hạng.
+- **dyncap mất tác dụng khi bot dày bằng tường** (0%): nền đã cao sẵn nên tường không làm thanh khoản tăng đủ để kích hoạt.
+- **Có lúc kẻ tấn công không cần tường.** Khi nạn nhân cạnh tranh nhau, hoặc bot đã dày, tường bằng 1% cỡ gốc cho Δ ngang tường đủ cỡ: riêng phần thưởng đã đủ kéo LP vào. Câu "tường hút nạn nhân" trong bài cần kèm điều kiện này.
 
-Các file `ket_qua/that/doc_vu_pwr*.txt` trong repo vẫn là số cũ này. Đức sửa phần nền rồi chạy lại. Lưới 30 kịch bản ở trên không dùng bảng nền này.
+Bảng đầy đủ: `ket_qua/gd2/doc_that_nen03.txt`, `doc_that_bot1.txt`, `doc_that_canh_tranh.txt`, `doc_that_giu_som.txt`.
+
+**Đính chính cột thiệt hại ở cỡ tường cố định.** Bản đẩy lên sáng 23/12 tính nhầm kẻ tấn công thành nạn nhân ở những lượt không còn nạn nhân nào (sai số làm tròn của tường vượt ngưỡng "còn thanh khoản"). Đã chạy lại các dòng đó; chỉ các cột về nạn nhân đổi, Δ và mọi cột còn lại giữ nguyên. Hai bảng ở trên không đổi. Cột "thiệt hại cố định m = 1" trong `doc_tn_that.txt` đổi nhiều (PWR+D 82 → 98, warn40 49 → 80, cap05 60 → 70, cap50 19 → 44). Bảng 30 kịch bản trong bài (`doc_F_at.txt`) chỉ đổi hai đầu khoảng tin cậy, mỗi chỗ 1 điểm (cap50 [80; 95] → [80; 96], dyncap [92; 99] → [93; 99]). Các bảng cũ hơn (`tomtat_tdsc_*`, `quet_rho_*`) chưa chạy lại; mỗi bảng có nhiều nhất khoảng 150 dòng có thể dính.
+
+## Cả nhóm: số mới của 8 vụ thật (E7)
+
+Bảng này thay mọi số 8 vụ thật trước đây. Đừng trích mục "đính chính số 8 vụ thật" của file 20/12 (6%, 100%, 29%, 99%) và các file `doc_vu_pwr.txt`, `doc_vu_pwr_min.txt`, `doc_vu_pwr_H.txt`: ở đó tường đứng đủ cỡ từ giờ đầu và thanh khoản khác ở tick tường bị đo thiếu.
+
+Mỗi vụ giờ chạy với tường, nền và khối lượng đo từ chính vụ đó: từng mảnh tường và từng vị thế nền vào ra đúng giờ thật, khối lượng của ví không cày thưởng đo trong 24 giờ trước lúc rút, xả trễ như thật. Ngay trước lúc rút, lượng nạn nhân trong mô phỏng lệch tối đa 3% so với chuỗi ở bảy vụ, 9% ở vụ 16. Khối lượng cày trong 24 giờ cuối lệch dưới 1% ở bảy vụ; vụ 16 chỉ khớp (dưới 5%) trong những giờ có tường, còn lúc tường vắng thì farmer mô phỏng vẫn cày, farmer thật gần như không. Kẻ tấn công dựng tường đúng cỡ thật, không tự chọn cỡ.
+
+Mức cắt Δ theo từng vụ (nạn nhân chạy theo phí, σ/phí = 4, 3 seed):
+
+| Vụ (giờ giữ tường) | PWR+D | warn40 | tắt thưởng | cap05 | dyncap | PWR 336 | cap50 | PWR 168 | delay168 |
+|---|---|---|---|---|---|---|---|---|---|
+| 21 (93) | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 0 |
+| 23 (102) | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | −6 |
+| 16 (111) | 100 | 99 | 59 | 56 | 37 | 59 | 18 | 59 | 0 |
+| 20 (126) | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 0 |
+| 4 (302) | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 0 | 0 |
+| 7 (312) | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 81 | 0 |
+| 8 (367) | 100 | 100 | 85 | 79 | 60 | 85 | 37 | 73 | 0 |
+| 22 (1.018) | 100 | 100 | 100 | 100 | 90 | −6 | 55 | −1 | 0 |
+| **Trung bình Δ** | **100** | **100** | **93** | **92** | **86** | **80** | **76** | **64** | **−1** |
+| **Trung bình thiệt hại** | **100** | **100** | **93** | **93** | **87** | **78** | **77** | **62** | **−4** |
+
+- **Cùng kết luận với lưới 30 kịch bản:** PWR một mình không hơn cap05. PWR không cắt được gì ở vụ 4 và 22, nơi 55% và 83% tường đã già hơn 168 giờ lúc rút nên farmer vẫn được trả thưởng. Sáu vụ còn lại không có mảnh tường nào già đến mức đó.
+- **Phân loại ví cày không đổi thứ hạng.** Nếu chỉ coi ví mua hoặc bán một chiều là không cày thưởng thì cap05 và tắt thưởng cắt 100%, PWR 75%.
+- **Vụ 8 phụ thuộc lúc đo nền:** nền ở tick tường bằng 0,77 lần tường lúc 6 giờ trước khi rút nhưng 1,77 lần trong giờ cuối.
+- Thiệt hại tính theo từng lô: lô rút trước lệnh xả tính ở giá lúc rút, phần còn kẹt tính ở giá trung bình một giờ từ lệnh sập như Lu et al. Vụ 22 giá hồi gần hết trong hai giờ nên thiệt hại theo cách này gần 0; tính ở giá ngay sau xả thì mức cắt không đổi.
+- Mỗi vụ một phiếu. Chưa gộp theo USD vì nhóm chưa chốt cách quy đổi.
+
+Bảng đầy đủ: `ket_qua/that/doc_vu_pwr_tuong.txt`, bản đổi cách phân loại ví: `doc_vu_pwr_tuong_1chieu.txt`.
+
+## Cả nhóm: cảnh báo của PWR+D bật gần như suốt ở bể thật
+
+Ở cả 8 vụ, nhánh tuổi của PLD (thanh khoản trẻ hơn 168 giờ gấp từ 3 lần phần già hơn) bật 99–100% số giờ tường đứng. **Bỏ hẳn tường và mọi vị thế một tick ra, nhánh này vẫn bật 53–100% số giờ**, vì các bể này gần như không có thanh khoản già hơn 168 giờ. Như vậy:
+
+- Số 100% của PWR+D ở bảng trên nghĩa là "nếu mọi người đều nghe cảnh báo thì tránh được", chưa phải bằng chứng PLD phân biệt được tường với LP bình thường.
+- Bản chờ 1 giờ (`cho` = 1) bỏ được báo nhầm do bot, nhưng chưa thử với nền thật của 8 vụ.
+- Phần đo báo động nhầm ở bể đối chứng (E4, Hưng) quyết định PWR+D có dùng được hay không, nên làm trước các phần khác của E4.
 
 ## Cả nhóm: PWR gần như tắt chương trình thưởng
 
@@ -69,7 +120,7 @@ Con số 0% phụ thuộc một giả định: trước khi có tường, bot t�
 
 ## Việc cần Hoàng
 
-1. **E3 vẫn chạy trên nền cũ** (`f001_sau045_that`), không dùng kiểu `that`: đường tường của kiểu này lấy từ vụ thật nên chưa ghép được với các kiểu né (`_ne`). Các điểm cần quyết trước khi chạy vẫn như trong `NHAC_NHOM_20_12.md`: cỡ đệm 1 lần và 3 lần, `--co_tuong` làm mốc, nạn nhân toàn tri chỉ ghi là cận trên.
+1. **E3: cập nhật code trước, rồi vẫn chạy trên nền cũ** (`f001_sau045_that`), không dùng kiểu `that`: đường tường của kiểu này lấy từ vụ thật nên chưa ghép được với các kiểu né (`_ne`). Các điểm cần quyết trước khi chạy vẫn như trong `NHAC_NHOM_20_12.md`: cỡ đệm 1 lần và 3 lần, `--co_tuong` làm mốc, nạn nhân toàn tri chỉ ghi là cận trên.
 2. **Thêm hàng tham chiếu "tắt thưởng"** vào Bảng 3 và phần E6 nếu có so chi phí: một biện pháp cắt được bao nhiêu chỉ có ý nghĩa khi đặt cạnh mức "bỏ hẳn thưởng". Cấu hình là `{"name": "cap", "ty_le": 0.0}`, hiện mới có tên `tat_thuong` trong `quet_tn_that` và `quet_vu_that`, chưa có trong `quet_gd2`.
 3. **Tuổi tường.** Vụ 22 giữ tường 1.018 giờ, 83% tường già hơn 168 giờ lúc rút, nên PWR với H = 168 không chặn được. Đây là bằng chứng ngoài đời cho kiểu né "ủ tường", nên trích ở phần bàn về né.
 4. **Cờ PWR+D.** Có bot tạo lập thị trường thì PWR+D theo đúng luật trong bài báo động gần như liên tục. Bản `pwrd_cho1` chỉ xét lô đứng từ 1 giờ trở lên, hết báo nhầm mà mức cắt không đổi (87% ở cả hai bản). Đề xuất đưa vào bài, cần nhóm đồng ý.
@@ -84,12 +135,13 @@ $env:PYTHONIOENCODING="utf-8"; python -m scenarios.quet_tn_that --kieu that --bp
 
 1. **Đo ở các bể đối chứng** phần khối lượng do thanh khoản trẻ hơn 168 giờ và hẹp hơn 10 tick khớp (E4). Con số này quyết định PWR có làm mất thưởng của farmer bình thường hay không. Hiện mới có số ở bể bị tấn công.
 2. **Bot tạo lập thị trường**: đo độ rộng, thời gian giữ và tỉ trọng thanh khoản của các ví nạp/rút liên tục ở bể đối chứng. Lưới mới đang đặt tạm rộng 4 tick, nạp lại mỗi giờ, dày 0,1 tường.
-3. **Báo động nhầm**: đo cả luật gốc và bản chờ 1 giờ (`cho` = 1).
+3. **Báo động nhầm (làm trước)**: đo cả luật gốc và bản chờ 1 giờ (`cho` = 1), và ghi riêng nhánh tuổi. Cần số giờ cờ bật ở bể không bị tấn công, vì ở 8 vụ thật cờ bật 53–100% số giờ dù đã bỏ tường ra.
 
 ## Hạn chế cần ghi trong bài
 
 - Ví mà Lu et al. gán là kẻ tấn công chỉ giữ 0–69% tường lúc rút. Phần còn lại là LP rút kịp, chưa biết có liên quan hay không. Mô phỏng cho một kẻ tấn công giữ cả tường.
 - Lu et al. ghi vụ 14 và 15 có nạn nhân, nhưng theo mã vị thế thì các vị thế đó đã rút trước hoặc đúng lúc giá sập.
 - 25% ví nhận ra tường rút và hệ số cảnh báo 4 là giả định, không phải số đo.
+- Thiệt hại ở hai lưới 30 kịch bản tính cả token nạn nhân đã rút từ trước theo giá sau sập. Thử lại trên 8 kịch bản bằng cách tính từng lô: cap05 63% → 60%, PWR 48,5% → 50%; cột Δ không bị ảnh hưởng.
 - LP bình thường không đổi hành vi khi có PWR; giá ngoài đứng yên; chưa trừ phí giao thức 33%.
 - 30 kịch bản chỉ dùng 8 vụ thật, nên khoảng tin cậy lấy mẫu lại theo vụ.

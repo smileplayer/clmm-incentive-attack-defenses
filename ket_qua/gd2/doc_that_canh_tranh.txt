@@ -1,0 +1,24 @@
+4200 dòng, 30 kịch bản, seed [0, 1, 2, 3]
+seed chọn [0, 1], đo [2, 3]
+
+== that_canh_tranh ==
+không phòng thủ, tự chọn: Δ 7973 thiệt hại 6189; cỡ tường chọn {0.01: 28, 0.1: 2}
+không tường (m = 0,01), không phòng thủ: Δ 7998, bằng 100% Δ tự chọn
+% cắt [KTC 95%]: Δ tự chọn | thiệt hại tự chọn | Δ cố định m = 1 | thiệt hại cố định m = 1 | Δ tự chọn, mỗi kịch bản một phiếu | Δ cố định m = 1, mỗi kịch bản một phiếu
+cap05     67 [61; 74] | 59 [46; 67] | 94 [89; 98] | 95 [92; 99] | 64 | 96
+cap50     36 [32; 40] | 18 [-9; 33] | 61 [55; 81] | 56 [39; 89] | 32 | 79
+dyncap    52 [46; 57] | 38 [22; 49] | 83 [79; 94] | 79 [69; 97] | 49 | 91
+pwr       53 [35; 67] | 37 [6; 55] | 78 [31; 97] | 83 [53; 96] | 52 | 81
+pwrd      92 [88; 96] | 89 [80; 94] | 100 [100; 100] | 100 [100; 100] | 93 | 100
+tat_thuong 69 [63; 76] | 63 [50; 71] | 96 [90; 99] | 96 [93; 99] | 66 | 97
+% cắt Δ tự chọn, theo mức trợ cấp σ/phí = 2 / 4 / 8: cap05 64 / 67 / 69, cap50 34 / 36 / 37, dyncap 50 / 54 / 51, pwr 62 / 53 / 45, pwrd 94 / 94 / 90, tat_thuong 66 / 69 / 71
+% cắt thiệt hại tự chọn, theo mức trợ cấp σ/phí = 2 / 4 / 8: cap05 59 / 57 / 60, cap50 23 / 19 / 14, dyncap 39 / 42 / 33, pwr 59 / 30 / 25, pwrd 94 / 93 / 80, tat_thuong 63 / 61 / 64
+% cắt Δ tự chọn, theo giờ giữ (số vụ ≤ 168: 4, > 168: 4): cap05 63 / 71, cap50 34 / 38, dyncap 52 / 52, pwr 66 / 38, pwrd 95 / 89, tat_thuong 65 / 73
+  pwr trừ cap05, Δ tự chọn: -14 [-37; 1] điểm %
+% cắt thiệt hại tự chọn, theo giờ giữ (số vụ ≤ 168: 4, > 168: 4): cap05 50 / 66, cap50 7 / 29, dyncap 31 / 45, pwr 54 / 21, pwrd 92 / 85, tat_thuong 54 / 70
+  pwr trừ cap05, thiệt hại tự chọn: -22 [-56; 0] điểm %
+farm lúc chưa có tường, so với không phòng thủ: cap05 8%, cap50 65%, dyncap 100%, pwr 0%, pwrd 0%, tat_thuong 0%
+lượt không sập 10% (tính thiệt hại 0), cỡ tường tự chọn: cap05 1, cap50 6, dyncap 1, khong 8, pwr 3, pwrd 0, tat_thuong 0
+trung vị lift_farm (không phòng thủ): 1.11
+trung vị gio_bot_bao_dong_truoc (pwrd): 1
+trung vị phần khối lượng farm PWR giữ lại do bot (không phòng thủ): 0.311

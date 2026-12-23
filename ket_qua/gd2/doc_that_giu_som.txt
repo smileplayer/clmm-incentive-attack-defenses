@@ -1,0 +1,24 @@
+4200 dòng, 30 kịch bản, seed [0, 1, 2, 3]
+seed chọn [0, 1], đo [2, 3]
+
+== that_giu_som ==
+không phòng thủ, tự chọn: Δ 5020 thiệt hại 4916; cỡ tường chọn {0.1: 5, 0.25: 11, 0.5: 2, 1.0: 12}
+không tường (m = 0,01), không phòng thủ: Δ 2876, bằng 57% Δ tự chọn
+% cắt [KTC 95%]: Δ tự chọn | thiệt hại tự chọn | Δ cố định m = 1 | thiệt hại cố định m = 1 | Δ tự chọn, mỗi kịch bản một phiếu | Δ cố định m = 1, mỗi kịch bản một phiếu
+cap05     64 [59; 72] | 63 [59; 70] | 70 [63; 90] | 71 [64; 91] | 63 | 84
+cap50     34 [30; 39] | 33 [30; 38] | 40 [33; 66] | 41 [33; 68] | 32 | 68
+dyncap    33 [12; 45] | 37 [11; 48] | 57 [50; 81] | 58 [51; 82] | 22 | 78
+pwr       39 [17; 60] | 37 [16; 59] | 39 [11; 65] | 40 [14; 65] | 42 | 43
+pwrd      84 [75; 93] | 84 [76; 92] | 91 [78; 100] | 91 [80; 100] | 89 | 95
+tat_thuong 66 [62; 75] | 66 [62; 73] | 71 [65; 91] | 73 [66; 92] | 67 | 85
+% cắt Δ tự chọn, theo mức trợ cấp σ/phí = 2 / 4 / 8: cap05 60 / 62 / 67, cap50 30 / 33 / 37, dyncap 21 / 39 / 35, pwr 46 / 29 / 42, pwrd 88 / 81 / 84, tat_thuong 63 / 65 / 70
+% cắt thiệt hại tự chọn, theo mức trợ cấp σ/phí = 2 / 4 / 8: cap05 61 / 63 / 65, cap50 31 / 34 / 34, dyncap 30 / 43 / 34, pwr 44 / 28 / 42, pwrd 87 / 81 / 83, tat_thuong 63 / 66 / 68
+% cắt Δ tự chọn, theo giờ giữ (số vụ ≤ 168: 4, > 168: 4): cap05 61 / 66, cap50 33 / 35, dyncap 42 / 23, pwr 64 / 12, pwrd 92 / 75, tat_thuong 64 / 69
+  pwr trừ cap05, Δ tự chọn: -25 [-51; -3] điểm %
+% cắt thiệt hại tự chọn, theo giờ giữ (số vụ ≤ 168: 4, > 168: 4): cap05 59 / 67, cap50 31 / 35, dyncap 42 / 31, pwr 62 / 12, pwrd 92 / 76, tat_thuong 62 / 70
+  pwr trừ cap05, thiệt hại tự chọn: -26 [-53; -2] điểm %
+farm lúc chưa có tường, so với không phòng thủ: cap05 8%, cap50 65%, dyncap 100%, pwr 0%, pwrd 0%, tat_thuong 0%
+lượt không sập 10% (tính thiệt hại 0), cỡ tường tự chọn: cap05 0, cap50 0, dyncap 0, khong 1, pwr 0, pwrd 0, tat_thuong 0
+trung vị lift_farm (không phòng thủ): 1.11
+trung vị gio_bot_bao_dong_truoc (pwrd): 1
+trung vị phần khối lượng farm PWR giữ lại do bot (không phòng thủ): 0.387
