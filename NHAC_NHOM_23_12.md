@@ -109,7 +109,7 @@ Bảng đầy đủ: `ket_qua/that/doc_vu_pwr_tuong.txt`, bản đổi cách ph�
 Ở cả 8 vụ, nhánh tuổi của PLD (thanh khoản trẻ hơn 168 giờ gấp từ 3 lần phần già hơn) bật 99–100% số giờ tường đứng. **Bỏ hẳn tường và mọi vị thế một tick ra, nhánh này vẫn bật 53–100% số giờ**, vì các bể này gần như không có thanh khoản già hơn 168 giờ. Như vậy:
 
 - Số 100% của PWR+D ở bảng trên nghĩa là "nếu mọi người đều nghe cảnh báo thì tránh được", chưa phải bằng chứng PLD phân biệt được tường với LP bình thường.
-- Bản chờ 1 giờ (`cho` = 1) bỏ được báo nhầm do bot, nhưng chưa thử với nền thật của 8 vụ.
+- Bản chờ 1 giờ (`cho` = 1) bỏ được báo nhầm do bot trong mô phỏng, nhưng ở nền thật của 8 vụ cờ vẫn bật 39–100% số giờ. Chờ 24 giờ thì còn 0–96%. Bảng từng vụ ở mục 4 của `HOP_NHOM_can_chot_23_12.md`.
 - Phần đo báo động nhầm ở bể đối chứng (E4, Hưng) quyết định PWR+D có dùng được hay không, nên làm trước các phần khác của E4.
 
 ## Cả nhóm: PWR gần như tắt chương trình thưởng
@@ -123,7 +123,7 @@ Con số 0% phụ thuộc một giả định: trước khi có tường, bot t�
 1. **E3: cập nhật code trước, rồi vẫn chạy trên nền cũ** (`f001_sau045_that`), không dùng kiểu `that`: đường tường của kiểu này lấy từ vụ thật nên chưa ghép được với các kiểu né (`_ne`). Các điểm cần quyết trước khi chạy vẫn như trong `NHAC_NHOM_20_12.md`: cỡ đệm 1 lần và 3 lần, `--co_tuong` làm mốc, nạn nhân toàn tri chỉ ghi là cận trên.
 2. **Thêm hàng tham chiếu "tắt thưởng"** vào Bảng 3 và phần E6 nếu có so chi phí: một biện pháp cắt được bao nhiêu chỉ có ý nghĩa khi đặt cạnh mức "bỏ hẳn thưởng". Cấu hình là `{"name": "cap", "ty_le": 0.0}`, hiện mới có tên `tat_thuong` trong `quet_tn_that` và `quet_vu_that`, chưa có trong `quet_gd2`.
 3. **Tuổi tường.** Vụ 22 giữ tường 1.018 giờ, 83% tường già hơn 168 giờ lúc rút, nên PWR với H = 168 không chặn được. Đây là bằng chứng ngoài đời cho kiểu né "ủ tường", nên trích ở phần bàn về né.
-4. **Cờ PWR+D.** Có bot tạo lập thị trường thì PWR+D theo đúng luật trong bài báo động gần như liên tục. Bản `pwrd_cho1` chỉ xét lô đứng từ 1 giờ trở lên, hết báo nhầm mà mức cắt không đổi (87% ở cả hai bản). Đề xuất đưa vào bài, cần nhóm đồng ý.
+4. **Cờ PWR+D.** Có bot tạo lập thị trường thì PWR+D theo đúng luật trong bài báo động gần như liên tục. Bản `pwrd_cho1` chỉ xét lô đứng từ 1 giờ trở lên, hết báo nhầm mà mức cắt không đổi (87% ở cả hai bản). Ở nền thật của 8 vụ thì bản này gần như không giúp (mục trên), nên chưa đưa vào bài; E3 cứ chạy luật gốc.
 
 Chạy thử lưới mới (ghi dần, chạy lại thì bỏ phần đã có):
 

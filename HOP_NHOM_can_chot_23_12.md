@@ -7,7 +7,7 @@
 | 1 | Câu "PWR hơn cap05" trong bài | Bỏ. Viết PWR một mình không hơn cap05, kết luận chính đặt ở PWR+D kèm điều kiện | Cả nhóm |
 | 2 | Lưới tác nhân sát thật đặt ở đâu | Giữ bảng 30 kịch bản hiện có, thêm lưới này thành bảng thứ hai | Đức |
 | 3 | Thêm hàng "tắt hẳn thưởng" vào bảng | Thêm | Đức, Hoàng |
-| 4 | Luật bật cờ của PWR+D | Chỉ xét lot đứng từ 1 giờ trở lên | Cả nhóm |
+| 4 | Luật bật cờ của PWR+D | Chưa chốt, chờ số báo động nhầm của Hưng (chờ 1 giờ không đủ) | Hưng, cả nhóm |
 | 5 | Độ rộng w tính theo tick hay theo tick spacing | Theo tick spacing | Hưng (đang làm HU3) |
 | 6 | Bảng 8 vụ thật (E7) gộp thế nào | 8 vụ, mỗi vụ một phiếu, không cộng theo USD | Đức |
 | 7 | Câu "tường hút nạn nhân" | Giữ, thêm điều kiện | Cả nhóm |
@@ -37,7 +37,24 @@ Bỏ hẳn chương trình thưởng cắt 65% ở lưới sát thật. Trong 7 
 
 ## 4. Luật bật cờ của PWR+D
 
-Có bot tạo lập thị trường thì luật gốc báo động gần như liên tục, vì bot nạp lại liên tục nên lot luôn mới. Nếu chỉ xét lot đứng từ 1 giờ trở lên thì hết báo nhầm do bot, còn mức cắt không đổi (87% ở cả hai bản). Bản này chưa thử với nền thật của 8 vụ.
+Trong mô phỏng có bot tạo lập thị trường, luật gốc báo động gần như liên tục vì bot nạp lại mỗi giờ nên lot luôn mới. Chỉ xét lot đứng từ 1 giờ trở lên thì hết báo nhầm do bot, mức cắt không đổi (87% ở cả hai bản).
+
+**Nhưng ở bể thật thì chờ 1 giờ gần như không giúp.** Phần trăm số giờ cờ bật trong lúc tường đứng ở 8 vụ, sau khi đã bỏ tường và mọi vị thế một tick ra:
+
+| Vụ | Luật gốc | Chờ 1 giờ | Chờ 6 giờ | Chờ 24 giờ |
+|---|---|---|---|---|
+| 4 | 53 | 39 | 38 | 32 |
+| 7 | 100 | 99 | 98 | 92 |
+| 8 | 96 | 94 | 77 | 65 |
+| 16 | 100 | 95 | 91 | 62 |
+| 20 | 63 | 44 | 19 | 0 |
+| 21 | 94 | 94 | 92 | 62 |
+| 22 | 100 | 100 | 99 | 96 |
+| 23 | 100 | 100 | 100 | 88 |
+
+Lý do: luật so thanh khoản trẻ với phần già hơn 168 giờ, mà các bể này gần như không có phần già, nên "gấp 3 lần" gần như lúc nào cũng đúng.
+
+Đề xuất: chưa chốt luật nào. Chờ Hưng đo báo động nhầm ở pool không có vụ. Nếu ở đó cờ cũng bật phần lớn thời gian thì phải sửa nhánh tuổi của PLD, và câu "PWR+D cắt 87–100%" chỉ được viết kèm điều kiện mọi nạn nhân nghe một cảnh báo gần như luôn bật.
 
 ## 5. Độ rộng w
 
