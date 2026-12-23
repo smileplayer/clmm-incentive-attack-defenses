@@ -15,12 +15,19 @@ import pytest
 from metrics.frontier import diem_tu_bang, fit_rho_sao, khoa_frontier, ret_ly_thuyet, rho_sao_kich_ban
 
 _MODEL = Path(os.environ.get("TDSC_MODEL", Path(__file__).resolve().parents[3] / "tdsc_overleaf" / "code" / "model.py"))
-_spec = importlib.util.spec_from_file_location("tdsc_model", _MODEL)
-model = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(model)
+
+
+def _model():
+    if not _MODEL.exists():
+        pytest.skip(f"không thấy code/model.py của bài TDSC ở {_MODEL} (đặt TDSC_MODEL)")
+    spec = importlib.util.spec_from_file_location("tdsc_model", _MODEL)
+    md = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(md)
+    return md
 
 
 def test_ret_ly_thuyet_khop_model():
+    model = _model()
     for rs in (0.0, 0.1, 0.3, 0.7):
         for rho in (0.05, 0.2, 0.5, 0.9, 1.0):
             assert ret_ly_thuyet(rho, rs) == pytest.approx(model.retained_victim_fraction(rho, rs))

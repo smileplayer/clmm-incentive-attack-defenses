@@ -17,9 +17,15 @@ from scenarios.quet_gd2 import BIEN_PHAP_TDSC
 from scenarios.run import run, run_frame
 
 _MODEL = Path(os.environ.get("TDSC_MODEL", Path(__file__).resolve().parents[3] / "tdsc_overleaf" / "code" / "model.py"))
-_spec = importlib.util.spec_from_file_location("tdsc_model", _MODEL)
-model = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(model)
+
+
+def _model():
+    if not _MODEL.exists():
+        pytest.skip(f"không thấy code/model.py của bài TDSC ở {_MODEL} (đặt TDSC_MODEL)")
+    spec = importlib.util.spec_from_file_location("tdsc_model", _MODEL)
+    md = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(md)
+    return md
 
 
 def goc(**k):
@@ -43,6 +49,7 @@ def test_bac_thang_moi_lan_mint_tre_duoi_m_lan_gia():
 
 
 def test_bac_thang_khop_model_greedy():
+    model = _model()
     for k in (0.9, 0.99, 0.996):
         L_dich = k / (1 - k)
         kh = ke_hoach_bac_thang(L_cu=1.0, L_dich=L_dich, m=3.0, H=168, buoc=24, so_gio=10 * 168, le=1.0)
@@ -57,6 +64,7 @@ def test_bac_thang_het_gio_thi_dung_o_muc_toi_da():
 
 
 def test_u_tuong_doi_moc_va_tinh_chi_phi_giu():
+    model = _model()
     c0 = goc()
     c = cau_hinh_ne(c0, "tuoi", H=168)
     assert c["t_m"] == c0["t_m"] + 168 and c["t_0"] == c0["t_0"] + 168 and c["steps"] == c0["steps"] + 168
