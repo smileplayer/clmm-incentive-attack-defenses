@@ -75,6 +75,16 @@ Robustness options (all off by default; the event log is bit-identical when they
 - `kappa`: hourly capital cost of the wall as a share of its capital; with the penalty on, the attacker keeps the wall until the penalty window ends only if the avoided penalty exceeds the extra capital cost.
 - `attacker_moi_gio`: the attacker re-optimizes every hour, withdrawing when victim liquidity stops growing and resizing the wall in 10% steps (parameters in `agents.attacker.MOI_GIO`).
 
+Realistic-agent options (off by default, used by `scenarios/quet_tn_that.py`):
+- `lp_bot`: `{"L", "w"}`, a market-making bot that re-centers a `w`-tick position around the price every hour and removes it before the attacker acts, so its liquidity is always younger than one hour.
+- `victim_nhom`: the `n_victims` wallets share the deposit that Lemma 4 gives to one victim. Without it they compete, and the total deposit grows with the number of wallets.
+- `victim_phan_ung`: `{"p", "d", "dong_bang", "trong_khoang"}`. After the wall is withdrawn, each wallet notices with probability `p` and leaves `d` hours later; `dong_bang` stops the other wallets from adding or removing liquidity; `trong_khoang` lets a wallet leave only while the price is still inside its range.
+- `tre_xa`: hours between the withdrawal of the wall and the first dump.
+- `arb_truoc_nn`: the arbitrageur also acts before the victims when the price has left the wall tick.
+- `tuong_quay_vong`: list of `[t_mint, t_burn, share of L_A]`. On top of `wall_schedule`, the attacker mints each of these wall pieces and burns it before the withdrawal, as measured on chain (`ket_qua/that/phan_ung_lp/manh_tuong.csv`). Each piece is a new position, so its age restarts.
+- `do_V_luc_rut`: `scenarios.hieu_chinh_V` measures the volume ratio in the victims' last window before the withdrawal and iterates it, instead of averaging over the whole holding time.
+- `bg_tre_hep`: share of the background liquidity around the wall tick that PWR treats as young and narrow (default 0: all background is old and wide). Measured per incident in `ket_qua/that/phan_ung_lp/nen_tre_hep.csv`; the median over time is 0.56 to 1.00 of all liquidity at the wall tick.
+
 **Defenses (`defense`):**
 
 | Config | Defense |
@@ -84,6 +94,8 @@ Robustness options (all off by default; the event log is bit-identical when they
 | `{"name": "warn", "he_so": h}` | victims' `c_V` multiplied by `h` |
 | `{"name": "dyncap", "ty_le": r, "m": 3, "N": 24, "H": 24}` | dynamic cap when active-tick L > m × its N-step median |
 | `{"name": "phat", "cua_so": D}` | early-withdrawal penalty |
+| `{"name": "pwr", ...}` | rewards only for volume filled by liquidity that is old enough (`H` hours) or wide enough (`w_min` ticks) |
+| `{"name": "pwrd", ...}` | `pwr` plus the liquidity-dominance alarm of `defenses/pld.py`; optional `cho` = hours a position must exist before the alarm considers it |
 | `phi` in the config | width-weighted fee sharing |
 
 ## 4. Event log

@@ -21,7 +21,7 @@ CHI_SO = ["do_sap", "breached", "attack_price_change", "lift_Prep", "lift_Post",
 def do_sap(df: pd.DataFrame) -> float:
     m = df.attrs["meta"]
     P = df[df.kind == "step"].set_index("t").sqrt_price_after ** 2
-    return P.loc[m["t_rut"] + m["dump_steps"] - 1] / P.loc[m["t_rut"] - 1] - 1
+    return P.loc[m["t_rut"] + (m.get("tre_xa") or 0) + m["dump_steps"] - 1] / P.loc[m["t_rut"] - 1] - 1
 
 
 def LV_chia_LA(df: pd.DataFrame) -> float:

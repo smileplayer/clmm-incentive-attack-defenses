@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from scenarios.quet_vu_that import L_A_MP
+from scenarios.quet_vu_that import L_A_MP, vu_con_tuong
 from scenarios.tai_vu_that import _o
 
 GOC = Path(__file__).resolve().parents[1]
@@ -55,6 +55,54 @@ def he_so_usd(tham_so: pd.DataFrame) -> pd.Series:
     P = 1.0001 ** (-tham_so["huong"] * tham_so["tick_tuong"].astype(float))
     h = (tham_so["L_A"] / L_A_MP * np.sqrt(P) / 1e18).where(~tham_so["vu_id"].str.startswith(BE_WBNB))
     return pd.Series(h.to_numpy(), index=tham_so["vu_id"].to_numpy())
+
+
+def tham_so_tuong_that(tham_so: pd.DataFrame) -> pd.DataFrame:
+    """Bảng tham số cho file chạy với --tuong_that: chỉ các vụ còn tường lúc rút, L_A là tường đo lúc rút (mô phỏng đặt đúng
+    mức đó bằng L_A_MP) và gio_giu tính tới lúc rút hẳn. Dùng L_A của bảng gốc thì hệ số USD sai tới 62 lần giữa các vụ."""
+    con = {x["vu_id"]: x for x in vu_con_tuong()}
+    t = tham_so[tham_so.vu_id.isin(con)]
+    return t.assign(L_A=[con[v]["L_tuong"] for v in t.vu_id], gio_giu=[float(con[v]["giu"]) for v in t.vu_id])
+
+
+def kiem_du_luot(d: pd.DataFrame, cot: list[str]) -> None:
+    """Mọi (vụ, loại nạn nhân) phải có cùng tập seed ở mọi biện pháp, không trùng lượt, không ô trống ở `cot`. Thiếu một
+    seed mà vẫn lấy trung bình thì hai vế của phần trăm cắt đo trên hai tập seed khác nhau."""
+    khoa = ["scenario_id", "bp", "victim_type", "seed"]
+    if d.duplicated(khoa).any():
+        raise ValueError(f"trùng {int(d.duplicated(khoa).sum())} lượt")
+    if d[cot].isna().any(axis=None):
+        raise ValueError(f"có ô trống ở cột {list(d[cot].columns[d[cot].isna().any()])}")
+    for (vu, vt), g in d.groupby(["scenario_id", "victim_type"]):
+        tap = g.groupby("bp").seed.agg(frozenset).reindex(d.bp.unique())
+        du = frozenset(g.seed)
+        thieu = [b for b, s in tap.items() if s != du]
+        if thieu:
+            raise ValueError(f"thiếu seed ở vụ {vu}, {vt}, biện pháp {thieu}")
+
+
+def _doi_usd(g: pd.DataFrame, he_so: pd.Series) -> pd.DataFrame:
+    """g: hàng = vụ, đơn vị token1 mô phỏng của từng vụ. Vụ không có hệ số hoặc có ô trống thì báo lỗi: bỏ qua lặng lẽ sẽ
+    cộng thiếu vụ, và ô trống cộng thành 0 USD."""
+    h = he_so.reindex(g.index)
+    if h.isna().any():
+        raise ValueError(f"chưa có hệ số USD cho vụ {list(g.index[h.isna()])} (bể quote WBNB, hoặc vụ không có trong bảng tham số)")
+    if g.isna().any(axis=None):
+        raise ValueError(f"thiếu số liệu ở vụ {list(g.index[g.isna().any(axis=1)])}, cột {list(g.columns[g.isna().any()])}")
+    return g.mul(h, axis=0)
+
+
+def cat_gop_usd(g: pd.DataFrame, he_so: pd.Series, goc: str = "khong") -> pd.Series:
+    """Phần trăm bị cắt của tổng USD mô phỏng qua các vụ trong g (cột = biện pháp), so với cột goc. Hệ số nhân từng vụ
+    TRƯỚC khi cộng, vì một token1 mô phỏng ứng với số USD khác nhau tùy vụ (he_so_usd)."""
+    t = _doi_usd(g, he_so).sum()
+    return 100 * (1 - t / t[goc])
+
+
+def ti_trong_usd(goc: pd.Series, he_so: pd.Series) -> pd.Series:
+    """Phần (%) của từng vụ trong tổng USD mô phỏng."""
+    u = _doi_usd(goc.to_frame(), he_so).iloc[:, 0]
+    return 100 * u / u.sum()
 
 
 def bang(vao: pd.DataFrame, that: pd.DataFrame, tham_so: pd.DataFrame | None = None) -> pd.DataFrame:

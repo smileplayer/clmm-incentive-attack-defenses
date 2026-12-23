@@ -8,6 +8,9 @@ Lot trẻ-hẹp tại thời điểm t: t − t_j < H và w_j < w_min. Trần c�
 mới, nên mỗi vị thế là đúng một lot (ℓ = thanh khoản còn lại, w = tick_upper − tick_lower, t_j = t_mint).
 Burn một phần làm giảm ℓ của chính lot đó, trùng luật "trừ lot trẻ nhất của vị thế" của Algorithm 1.
 
+Nền của bảng vụ thật là trung bình của nhiều vị thế gộp vào dải 10 tick, nên tuổi và độ rộng của dải không nói lên tuổi và độ
+rộng của LP thật. `nen_tre_hep` (khóa `bg_tre_hep`, mặc định 0) là phần nền quanh tường được coi là lot trẻ-hẹp.
+
 π(s) tính trên các đoạn swap mà engine ghi trong SwapResult.doan: trong một đoạn giữa hai tick khởi tạo,
 tập vị thế hoạt động không đổi, nên Y_i (tổng ℓ của lot trẻ-hẹp phủ đoạn) cũng không đổi.
 """
@@ -52,6 +55,7 @@ class PWR:
             raise ValueError("delta phải trong [0, 1]")
         self.H, self.w_min, self.delta = float(H), int(w_min), float(delta)
         self._dem: tuple[Any, tuple, "_Lot"] | None = None
+        self.nen_tre_hep = 0.0
 
     @classmethod
     def tu_defense(cls, defense: dict | None) -> "PWR | None":
@@ -80,6 +84,8 @@ class PWR:
             p = st.pos
             if p.liquidity > 0 and t - st.t_mint < self.H and p.tick_upper - p.tick_lower < self.w_min:
                 ds.append((p.tick_lower, p.tick_upper, p.liquidity, p.owner))
+            elif self.nen_tre_hep > 0 and p.owner.startswith("bg:") and p.tick_lower < 10 and p.tick_upper > -10:
+                ds.append((p.tick_lower, p.tick_upper, self.nen_tre_hep * p.liquidity, p.owner))
         return ds
 
     def lot_tre_hep(self, pool: Any, bo_owner: str | None = None) -> list[tuple[int, int, float]]:

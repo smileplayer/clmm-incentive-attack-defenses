@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from metrics.frontier import diem_tu_bang, fit_rho_sao, khoa_frontier, ret_ly_thuyet
+from metrics.frontier import diem_tu_bang, fit_rho_sao, khoa_frontier, ret_ly_thuyet, rho_sao_kich_ban
 
 _MODEL = Path(os.environ.get("TDSC_MODEL", Path(__file__).resolve().parents[3] / "tdsc_overleaf" / "code" / "model.py"))
 _spec = importlib.util.spec_from_file_location("tdsc_model", _MODEL)
@@ -87,3 +87,16 @@ def test_main_ghi_jsonl_e1(tmp_path, monkeypatch):
     assert next(d for d in dong if d["key"] == "rhoStarFit")["value"] == pytest.approx(0.3, abs=1e-3)
     assert next(d for d in dong if d["key"] == "frontInScen")["value"] == 3
     assert len(pd.read_csv(tmp_path / "diem.csv")) == 6
+
+
+def test_rho_sao_kich_ban_la_k_khong_doc_nguoc_tu_L_V():
+    """ρ* = c_V·L_A/(f·V) = k của kịch bản. L_V đo được lệch khỏi 1/√k − 1 (nạn nhân nạp thiếu) không được làm ρ* đổi."""
+    b = pd.DataFrame([dict(scenario_id=s, k=k, seed=sd, rho_muc=r, LV_chia_LA=0.5 * (k ** -0.5 - 1))
+                      for s, k in (("A", 0.64), ("B", 0.95)) for sd in range(2) for r in (1.0, 0.5)])
+    assert rho_sao_kich_ban(b).to_dict() == {"A": 0.64, "B": 0.95}
+
+
+def test_rho_sao_kich_ban_mot_kich_ban_hai_k_thi_bao_loi():
+    b = pd.DataFrame(dict(scenario_id=["A", "A"], k=[0.64, 0.8]))
+    with pytest.raises(ValueError, match="A"):
+        rho_sao_kich_ban(b)

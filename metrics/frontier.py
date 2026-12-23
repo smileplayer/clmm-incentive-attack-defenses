@@ -55,6 +55,15 @@ def diem_tu_bang(bang: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def rho_sao_kich_ban(bang: pd.DataFrame) -> pd.Series:
+    """ρ* riêng của từng kịch bản, không khớp tham số: ρ* = c_V·L_A/(f·V) = k. Không đọc ngược từ L_V đo được, vì nạn
+    nhân nạp lệch lý thuyết (L_V/L_A = 1/√k − 1) sẽ kéo ρ* lệch theo."""
+    k = bang.groupby("scenario_id")["k"].agg(["first", "nunique"])
+    if (k["nunique"] != 1).any():
+        raise ValueError(f"kịch bản có hơn một k: {list(k.index[k['nunique'] != 1])}")
+    return k["first"]
+
+
 def khoa_frontier(diem: pd.DataFrame) -> dict:
     rs = fit_rho_sao(diem.rho_obs, diem.ret)
     sai = ret_ly_thuyet(diem.rho_obs.to_numpy(), rs) - diem.ret.to_numpy()

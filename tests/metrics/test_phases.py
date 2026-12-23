@@ -61,3 +61,29 @@ def test_wall_liquidity_cong_don(df):
     e = wl[wl["tick_lower"] == lo]
     assert e["L_wall"].iloc[-1] == pytest.approx(e["dL"].sum())
     assert (e["L_wall"] >= -1e-6).all()
+
+
+def _tuong_rat_nho(df, t_rut):
+    """Tường của kẻ tấn công chỉ bằng 1% thanh khoản ở tick, phần còn lại của nạn nhân: lúc rút tường L giảm dưới 5%."""
+    x = df.copy()
+    x["liquidity"] = x["liquidity"].astype(float)
+    x.loc[x["kind"].isin(["mint", "burn"]) & (x["role"] == "attacker"), "liquidity"] *= 1e-3
+    x.attrs = {**df.attrs, "meta": {**df.attrs["meta"], "t_rut": t_rut}}
+    return x
+
+
+def test_tuong_nho_lay_moc_rut_tu_meta(df, ph):
+    x = _tuong_rat_nho(df, df.attrs["meta"]["t_0"])
+    p = phases(x)
+    assert p["t_0"] == ph["t_0"] and p["breached"] and p["t_b"] == ph["t_b"]
+
+
+def test_tuong_nho_khong_co_moc_rut_thi_giu_nguyen(df, ph):
+    p = phases(_tuong_rat_nho(df, None))
+    assert p["t_0"] is None or p["t_0"] > ph["t_0"]
+
+
+def test_moc_do_duoc_thi_khong_dung_meta(df, ph):
+    x = df.copy()
+    x.attrs = {**df.attrs, "meta": {**df.attrs["meta"], "t_rut": ph["t_0"] + 1}}
+    assert phases(x)["t_0"] == ph["t_0"]

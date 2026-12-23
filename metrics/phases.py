@@ -51,6 +51,9 @@ def _gia_ky(df: pd.DataFrame) -> pd.Series:
 
 def phases(df: pd.DataFrame, width: int = 1, W: int = 24, breach: float = 0.10,
            wall: tuple[int, int] | None = None) -> dict:
+    """t_0: lần đầu L ở tường tụt dưới 95% đỉnh. Tường nhỏ so với phần của nạn nhân thì lúc rút L không tụt đủ 5%, nên khi
+    log có meta["t_rut"] (giờ kẻ tấn công rút) và mốc đo được trống hoặc muộn hơn thì t_0 lấy theo t_rut. Tường có mảnh rút
+    rồi nạp lại (meta["tuong_quay_vong"]) thì L tụt nhiều lần trước khi rút hẳn, t_0 cũng lấy theo t_rut."""
     meta = df.attrs.get("meta", {}) or {}
     if wall is None and meta.get("wall_range") is not None:
         wall = (int(meta["wall_range"][0]), int(meta["wall_range"][1]))
@@ -78,6 +81,9 @@ def phases(df: pd.DataFrame, width: int = 1, W: int = 24, breach: float = 0.10,
     sau = e.loc[i_peak + 1:]
     tut = sau[sau["L_wall"] < 0.95 * peak]
     t_0 = int(tut["t"].iloc[0]) if len(tut) else None
+    t_rut = meta.get("t_rut")
+    if t_rut is not None and (t_0 is None or t_0 > int(t_rut) or meta.get("tuong_quay_vong")):
+        t_0 = int(t_rut)
     burns = e[e["dL"] < 0]
     t_0_burn = int(burns.loc[burns["dL"].idxmin(), "t"]) if len(burns) else None
 

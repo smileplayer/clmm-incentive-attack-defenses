@@ -208,11 +208,17 @@ def test_a2_hang_so_theo_kich_ban():
         assert c == giu
 
 
-def test_a2_cua_so_rong_bao_loi():
+def test_a2_tuong_dung_ngan_do_tu_nua_thoi_gian_giu():
+    """Tường đứng 12 giờ: đo trên 6 giờ cuối, cùng cỡ với tỉ số đo ở lịch 120 giờ."""
     from scenarios.hieu_chinh_V import ti_so_V_gop
-    c = cau(t_0=60, steps=80, wall_schedule=[[48, 1.0]])
+    ngan = ti_so_V_gop(cau(t_0=60, steps=80, wall_schedule=[[48, 1.0]]))
+    assert 0.5 < ngan / ti_so_V_gop(cau()) < 2
+
+
+def test_a2_khong_co_ke_tan_cong_bao_loi():
+    from scenarios.hieu_chinh_V import ti_so_V_gop
     with pytest.raises(ValueError):
-        ti_so_V_gop(c)
+        ti_so_V_gop(cau(khong_ke_tan_cong=True))
 
 
 def test_nghiem_thu_L_V_ve_gan_bo_de_4(chay):

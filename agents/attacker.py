@@ -18,7 +18,7 @@ class Attacker:
                  t_0: int | None = None, nguong_victim: float | None = None, so_buoc_xa: int = 1,
                  vi_tri: str = "tren", so_lat_rut: int = 1, kappa_gio: float | None = None,
                  moi_gio: dict | None = None, tre_xa: int = 0, kho_ti_le: float | None = None,
-                 ti_phan_ban: float | None = None):
+                 ti_phan_ban: float | None = None, quay_vong: list[tuple[int, int, float]] | None = None):
         if t_0 is None and nguong_victim is None:
             raise ValueError("cần t_0 hoặc nguong_victim")
         self.owner = owner
@@ -32,6 +32,8 @@ class Attacker:
         self.x_nap_tuong = 0.0
         self.kho_dau = kho_token0
         self.lich = dung_tuong if dung_tuong is not None else [(t_m, 1.0)]
+        self.quay_vong = quay_vong or []
+        self._han_rut: dict[int, int] = {}
         self.t_0, self.nguong_victim = t_0, nguong_victim
         self.so_buoc_xa = so_buoc_xa
         if int(tre_xa) != tre_xa or tre_xa < 0:
@@ -174,8 +176,26 @@ class Attacker:
         self.n_chinh += 1
         self._pico, self._t_pico = L_V, t
 
+    def _quay_vong(self, t: int, pool: Any) -> None:
+        """Mảnh tường nạp rồi rút trước giờ rút chính (giờ nạp, giờ rút, tỉ lệ L_A). Vốn quay vòng nên không cộng vào von_tuong."""
+        for pid in [p for p, han in self._han_rut.items() if t >= han]:
+            pool.burn(pid)
+            pool.collect(pid)
+            self.tuong.remove(pid)
+            del self._han_rut[pid]
+        for t_nap, t_rut, ty_le in self.quay_vong:
+            if t == t_nap:
+                if self.tick_lower is None:
+                    self._dat_khoang(pool)
+                pid = pool.mint(self.owner, self.tick_lower, self.tick_upper, ty_le * self.L_A)[0]
+                self.tuong.append(pid)
+                self._t_mint[pid] = t
+                self._han_rut[pid] = t_rut
+
     def act(self, t: int, pool: Any, market: Market) -> None:
         if self.t_rut is None:
+            if self.quay_vong:
+                self._quay_vong(t, pool)
             for t_dung, ty_le in self.lich:
                 if t == t_dung:
                     if self.tick_lower is None:

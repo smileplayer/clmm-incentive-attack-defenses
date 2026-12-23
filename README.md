@@ -8,7 +8,7 @@ It models one Uniswap-v3-style pool with a volume reward program, reward farmers
 
 ```
 engine/          cross-tick CLMM engine (per-tick state, float arithmetic, optional width-weighted fees and early-withdrawal penalty)
-agents/          farmers, victims (omniscient / adaptive), attacker, arbitrageur, LPs with endogenous width, external CPMM venue
+agents/          farmers, victims (omniscient / adaptive), attacker, arbitrageur, market-making bot, LPs with endogenous width, external CPMM venue
 defenses/        reward cap, delayed rewards and clawback, risk warning, dynamic cap, early-withdrawal penalty
 scenarios/       scenario runner, experiment sweeps, configs/ (co_so.json = base scenario, rq1_tohop.json = L27 design)
 metrics/         phases, the four metrics (victim loss, attacker profit, reward cost, pool liquidity), validation, wall detector
@@ -48,6 +48,10 @@ Every sweep writes results incrementally into `ket_qua/`, skips runs that alread
 | Incident-calibrated scenarios (10 seeds) | `python -m scenarios.quet_vu_that --min --seeds 10` (`--chia i/n` to split, `--gop` to merge), then `python -m metrics.tom_tat_vu_that --vao ket_qua/that/kich_ban_vu_min.csv` |
 | Out-of-sample checks and loss scale | `python -m metrics.ngoai_mau_rq1`, `python -m metrics.quy_mo_vu --vao ket_qua/that/kich_ban_vu_min.csv` |
 | RQ3 width-weighted fee sharing (12 scenarios) | `python -m scenarios.quet_gd3 --seeds 10` (`--w_A` for the wider wall, `--bien_the f001` for the 0.01% fee); tables: `python -m metrics.chay_gd3` |
+| Incidents with the wall path measured on chain (8 incidents) | `python -m scenarios.quet_vu_that --min --seeds 3 --tham_so swap --c_V_gop --theo_lu --dong_sau --pwr --tuong_that --do_h 10`, then the same command without `--do_h` (`--chia i/n` to split, `--gop` to merge) |
+| Realistic-agent grid (10 victim wallets, market-making bot, wall paths of the same 8 incidents) | `python -m scenarios.quet_tn_that --kieu that --seeds 6 --out F.csv --do_h 12`, then the same command without `--do_h` (`--chia i/n` to split, `--gop` to merge); table: `python ket_qua/gd2/doc_tn_that.py F.csv`. Sensitivity kinds: `that_tb` (victims fixed at Lu's `t_b` instead of `t_oot`), `that_bot1`, `that_nen03`, `that_giu_som`, `that_canh_tranh` |
+
+`--do_h n` measures once, on `n` processes, how the fee volume seen by the victims at withdrawal differs from the volume assumed by Lemma 4, and stores the ratios in `<out>_h.json` for the other processes.
 
 A single scenario: `python -m scenarios.run` with a config from `scenarios/configs/`.
 

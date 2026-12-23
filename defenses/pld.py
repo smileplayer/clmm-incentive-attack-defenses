@@ -113,9 +113,9 @@ class PLD:
         return r >= self.m or q >= self.D or ton_kho
 
     def danh_gia_mint(self, pool: Any, tick_lower: int, tick_upper: int, token0: float,
-                      cum: set[str] | None = None) -> list[int]:
+                      cum: set[str] | None = None, tuoi_min: int = 0) -> list[int]:
         """Gọi ngay sau mint; trả các tick bị gắn cờ trong [tick_lower, tick_upper). `cum`: cụm tài trợ của minter, thanh
-        khoản của cụm không tính vào X(d).
+        khoản của cụm không tính vào X(d). `tuoi_min`: r và L chỉ tính các lot đã đứng ít nhất ngần ấy giờ.
 
         Cài đặt gộp: tập lot phủ tick chỉ đổi ở đầu mút lot nên r và L tính một lần cho mỗi đoạn giữa hai đầu mút (đúng
         các phép cộng, đúng thứ tự như r() và q() từng tick); hồ sơ thanh khoản cũ tính một lần cho cả dải rồi lấy trung vị
@@ -124,7 +124,7 @@ class PLD:
         io = self.iota(pool, token0, cum) if token0 > 0 else 0.0
         if tick_upper <= tick_lower:
             return []
-        lots = self._lot(pool)
+        lots = [st for st in self._lot(pool) if not tuoi_min or pool.t - st.t_mint >= tuoi_min]
         mo = {tick_lower, tick_upper}
         for st in lots:
             for b in (st.pos.tick_lower, st.pos.tick_upper):

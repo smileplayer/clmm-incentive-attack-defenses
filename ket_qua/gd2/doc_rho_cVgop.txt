@@ -1,39 +1,39 @@
 
 f001_cVgop: 3000 dòng, 30 kịch bản, L_V/L_A gốc trung vị 0.113
   một ρ* chung: {'rhoStarFit': 0.774, 'frontR2': 0.517, 'frontMAE': 0.093, 'frontInScen': 17}
-  ρ* riêng từng kịch bản: nhỏ nhất, trung vị, lớn nhất [0.63, 0.807, 0.978]
-  không khớp tham số: R², MAE (np.float64(0.72), np.float64(0.035)) kịch bản MAE < 0,1: 28
-  chỉ kịch bản L_V/L_A ≥ 0,1 (17): (np.float64(0.985), np.float64(0.017))
-  điểm dưới ngưỡng: 194, L_V/L_A lớn nhất còn lại 0.0941
+  ρ* riêng từng kịch bản: nhỏ nhất, trung vị, lớn nhất [0.64, 0.8, 0.95]
+  không khớp tham số: R², MAE (np.float64(0.819), np.float64(0.033)) kịch bản MAE < 0,1: 28 | ρ* đọc ngược từ L_V (bản cũ): (np.float64(0.72), np.float64(0.035))
+  chỉ kịch bản L_V/L_A ≥ 0,1 (17): (np.float64(0.986), np.float64(0.018))
+  điểm dưới ngưỡng: 188, L_V/L_A lớn nhất còn lại 0.0249
 
 f001_sau045_that_cVgop: 3000 dòng, 30 kịch bản, L_V/L_A gốc trung vị 0.106
   một ρ* chung: {'rhoStarFit': 0.788, 'frontR2': 0.421, 'frontMAE': 0.092, 'frontInScen': 19}
-  ρ* riêng từng kịch bản: nhỏ nhất, trung vị, lớn nhất [0.635, 0.818, 0.965]
-  không khớp tham số: R², MAE (np.float64(0.579), np.float64(0.034)) kịch bản MAE < 0,1: 28
-  chỉ kịch bản L_V/L_A ≥ 0,1 (16): (np.float64(0.995), np.float64(0.01))
-  điểm dưới ngưỡng: 206, L_V/L_A lớn nhất còn lại 0.1072
+  ρ* riêng từng kịch bản: nhỏ nhất, trung vị, lớn nhất [0.64, 0.8, 0.95]
+  không khớp tham số: R², MAE (np.float64(0.766), np.float64(0.028)) kịch bản MAE < 0,1: 29 | ρ* đọc ngược từ L_V (bản cũ): (np.float64(0.579), np.float64(0.034))
+  chỉ kịch bản L_V/L_A ≥ 0,1 (16): (np.float64(0.993), np.float64(0.013))
+  điểm dưới ngưỡng: 200, L_V/L_A lớn nhất còn lại 0.0126
 
 f001_sau045_that: 3000 dòng, 30 kịch bản, L_V/L_A gốc trung vị 0.887
   một ρ* chung: {'rhoStarFit': 0.196, 'frontR2': 0.139, 'frontMAE': 0.254, 'frontInScen': 19}
-  ρ* riêng từng kịch bản: nhỏ nhất, trung vị, lớn nhất [0.178, 0.281, 0.915]
-  không khớp tham số: R², MAE (np.float64(-0.162), np.float64(0.233)) kịch bản MAE < 0,1: 27
-  chỉ kịch bản L_V/L_A ≥ 0,1 (29): (np.float64(-0.053), np.float64(0.141))
-  điểm dưới ngưỡng: 34, L_V/L_A lớn nhất còn lại 0.4361
+  ρ* riêng từng kịch bản: nhỏ nhất, trung vị, lớn nhất [0.64, 0.8, 0.95]
+  không khớp tham số: R², MAE (np.float64(-0.409), np.float64(0.623)) kịch bản MAE < 0,1: 0 | ρ* đọc ngược từ L_V (bản cũ): (np.float64(-0.162), np.float64(0.233))
+  chỉ kịch bản L_V/L_A ≥ 0,1 (29): (np.float64(-0.631), np.float64(0.545))
+  điểm dưới ngưỡng: 200, L_V/L_A lớn nhất còn lại 0.8907
 
 lưới E2 f001_v2_cVgop: mức cắt L_V (%) đo được và dự báo không khớp tham số
-  cap50     ρ trung vị 0.67  đo   86.1  dự báo   88.0
+  cap50     ρ trung vị 0.67  đo   86.1  dự báo   87.5
   cap05     ρ trung vị 0.41  đo   99.0  dự báo  100.0
-  delay168  ρ trung vị 1.00  đo   38.1  dự báo   38.6
-  dyncap    ρ trung vị 0.51  đo   96.0  dự báo   96.8
+  delay168  ρ trung vị 1.00  đo   38.1  dự báo   38.8
+  dyncap    ρ trung vị 0.51  đo   96.0  dự báo   96.7
   pwr       ρ trung vị 0.40  đo   99.3  dự báo  100.0
   pwrd      ρ trung vị 0.40  đo  100.0  dự báo  100.0
-  warn40    ρ trung vị 1.00  đo   98.9  dự báo    0.6
+  warn40    ρ trung vị 1.00  đo   98.9  dự báo    0.4
 
 lưới E2 f001_sau045_that_cVgop: mức cắt L_V (%) đo được và dự báo không khớp tham số
-  cap50     ρ trung vị 0.65  đo   91.7  dự báo   93.2
+  cap50     ρ trung vị 0.65  đo   91.7  dự báo   91.6
   cap05     ρ trung vị 0.37  đo   99.8  dự báo  100.0
   delay168  ρ trung vị 1.00  đo   39.0  dự báo   39.3
   dyncap    ρ trung vị 0.47  đo   99.1  dự báo  100.0
   pwr       ρ trung vị 0.35  đo   99.9  dự báo  100.0
   pwrd      ρ trung vị 0.35  đo  100.0  dự báo  100.0
-  warn40    ρ trung vị 1.00  đo   98.7  dự báo    0.6
+  warn40    ρ trung vị 1.00  đo   98.7  dự báo    0.4

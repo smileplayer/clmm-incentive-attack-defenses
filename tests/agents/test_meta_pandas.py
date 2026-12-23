@@ -19,6 +19,16 @@ def test_meta_so_sanh_sau_deepcopy(frame):
     assert frame.attrs == deepcopy(frame.attrs)
 
 
+def test_danh_sach_trong_meta_khong_bi_chep_o_moi_phep_cat(frame):
+    """pandas chép sâu attrs ở mỗi lần cắt bảng; đường tường thật dài hàng trăm mảnh làm lượt chạy chậm gấp nhiều lần."""
+    cat = frame[frame.kind == "swap"].attrs["meta"]
+    assert cat is frame.attrs["meta"] and isinstance(cat, dict)
+    for k, x in frame.attrs["meta"].items():
+        if isinstance(x, list):
+            assert cat[k] is x, k
+    assert isinstance(cat["wall_schedule"], list) and list(cat["wall_schedule"]) == [[24, 0.6], [36, 0.4]]
+
+
 def test_ghep_hai_phan_log_giu_meta(frame):
     trai, phai = frame.iloc[:10].copy(), frame.iloc[10:20].copy()
     kq = pd.concat([trai, phai])

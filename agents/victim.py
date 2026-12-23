@@ -22,9 +22,13 @@ def mau_u_vao(rng, n: int):
 def rut_phan_ung(cau_hinh: dict | None, rng, n: int) -> list[tuple[bool, int]] | None:
     """Rút thăm phản ứng của n nạn nhân khi tường bị rút. cau_hinh = {"p": xác suất nhận ra, "d": trễ (bước) cố định
     hoặc danh sách để lấy mẫu đều}. None (mặc định) = không phản ứng, như bản cũ. Trả [(thay, d)] theo thứ tự nạn nhân.
-    Thăm rút từ rng riêng (run.py), không chạm dòng ngẫu nhiên nền/giá."""
+    Thăm rút từ rng riêng (run.py), không chạm dòng ngẫu nhiên nền/giá. Hai khóa bool dong_bang, trong_khoang không
+    ảnh hưởng thăm; run.py gắn chúng vào ví."""
     if cau_hinh is None:
         return None
+    la = set(cau_hinh) - {"p", "d", "dong_bang", "trong_khoang"}
+    if la:
+        raise ValueError(f"victim_phan_ung có khóa lạ: {sorted(la)}")
     if "p" not in cau_hinh or "d" not in cau_hinh:
         raise ValueError("victim_phan_ung cần cả p và d")
     p = float(cau_hinh["p"])
@@ -46,17 +50,19 @@ def l_v_sao(f: float, V: float, L_A: float, c_V: float) -> float:
 
 
 class VictimToanTri:
+    """Dưới PWR hoặc trả trễ có chiết khấu, V = 0 khi thưởng biên của farmer không lớn hơn phí."""
 
     def __init__(self, owner: str, V: float, c_V: float, w: int = 1, t_vao: int = 0,
                  nguong: float = 0.01, c_von: float | None = None, vi_tri: str = "tren",
                  he_so_phi: float = 1.0, pwr: Any = None, sigma_bien: float | None = None,
-                 cong_bo: Any = None, L_tran: float | None = None):
+                 cong_bo: Any = None, L_tran: float | None = None, chiet_khau_thuong: float = 1.0):
         self.he_so_phi = he_so_phi
         self.L_tran = L_tran
         self.cong_bo = cong_bo
         self.pwr, self.sigma_bien = pwr, sigma_bien
-        if pwr is not None and sigma_bien is None:
-            raise ValueError("cần sigma_bien khi có pwr")
+        self.chiet_khau_thuong = chiet_khau_thuong
+        if (pwr is not None or chiet_khau_thuong < 1.0) and sigma_bien is None:
+            raise ValueError("cần sigma_bien khi có pwr hoặc chiết khấu thưởng")
         self.owner = owner
         self.V, self.c_V, self.w = V, c_V, w
         self.t_vao, self.nguong = t_vao, nguong
@@ -67,6 +73,10 @@ class VictimToanTri:
         self.vi_the: list[int] = []
         self.t_phan_ung: int | None = None
         self.da_rut_het = False
+        self.t_dong_bang: int | None = None
+        self.trong_khoang = False
+        self.dung_yen = False
+        self.nhom: list | None = None
 
     def rut_het(self, pool: Any) -> None:
         for pid in list(self.vi_the):
@@ -79,8 +89,14 @@ class VictimToanTri:
     def L_hien_tai(self, pool: Any) -> float:
         return sum(p.liquidity for p in pool.positions(self.owner) if p.id in self.vi_the)
 
+    def L_phu(self, pool: Any, tick: int) -> float:
+        return sum(p.liquidity for p in pool.positions(self.owner)
+                   if p.id in self.vi_the and p.tick_lower <= tick < p.tick_upper)
+
     def uoc_V(self, t: int, pool: Any) -> float | None:
         if self.pwr is None:
+            if self.chiet_khau_thuong < 1.0 and self.sigma_bien * self.chiet_khau_thuong <= pool.fee:
+                return 0.0
             return self.V
         tick = tick_chua_gia(pool)
         L = (pool.liquidity if tick == pool.tick else pool.liquidity_at(tick)) - self.L_hien_tai(pool)
@@ -96,8 +112,14 @@ class VictimToanTri:
     def act(self, t: int, pool: Any, market: Market) -> None:
         self.quan_sat(t, pool)
         if self.t_phan_ung is not None and t >= self.t_phan_ung:
-            if not self.da_rut_het:
-                self.rut_het(pool)
+            if not (self.da_rut_het or self.dung_yen):
+                if self.trong_khoang and self.tick_lower is not None \
+                        and not self.tick_lower <= tick_chua_gia(pool) < self.tick_upper:
+                    self.dung_yen = True
+                else:
+                    self.rut_het(pool)
+            return
+        if self.t_dong_bang is not None and t >= self.t_dong_bang:
             return
         if t < self.t_vao:
             return
@@ -115,8 +137,13 @@ class VictimToanTri:
         L_minh = self.L_hien_tai(pool)
         he = 1.0 if self.cong_bo is None else self.cong_bo(pool, self.tick_lower, self.tick_upper)
         if self.c_von is None:
-            L_khac = (pool.liquidity if tick == pool.tick else pool.liquidity_at(tick)) - L_minh
-            muc_tieu = l_v_sao(pool.fee * self.he_so_phi, V, L_khac, self.c_V * he)
+            L_tick = pool.liquidity if tick == pool.tick else pool.liquidity_at(tick)
+            n = 1
+            if self.nhom is None:
+                L_khac = L_tick - L_minh
+            else:
+                L_khac, n = L_tick - sum(v.L_phu(pool, tick) for v in self.nhom), len(self.nhom)
+            muc_tieu = l_v_sao(pool.fee * self.he_so_phi, V, L_khac, self.c_V * he) / n
         else:
             muc_tieu = self.muc_tieu_theo_von(pool, V, tick, he)
         if self.L_tran is not None:

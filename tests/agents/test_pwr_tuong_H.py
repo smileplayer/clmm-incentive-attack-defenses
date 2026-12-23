@@ -1,6 +1,7 @@
 """Hai phép thử mới của PWR và PWR+D.
 
-A. quet_gd2 --F_pwr: kẻ tấn công chọn cỡ tường (m_LA nhân vào L_A), biện pháp khong, pwr, pwrd.
+A. quet_gd2 --F_pwr: kẻ tấn công chọn cỡ tường (m_LA nhân vào L_A), biện pháp khong, pwr, pwrd; từ 22/12 thêm pwrd1d (cờ
+   24 giờ) và pen168 (phạt rút sớm), hai hàng còn thiếu của bảng chính. --bp chọn chạy một phần biện pháp.
 B. H dài hơn: quet_gd2 --tdsc_H (pwr336, pwr504, pwrd336, pwrd504, cùng ô với --tdsc) và quet_vu_that --pwr --bp.
 C. quet_gd2 --chia i/n rồi --gop cho đúng tập dòng của bản chạy một mạch, chạy tiếp không lặp dòng.
 """
@@ -16,7 +17,7 @@ from engine import Pool, sqrt_price_at_tick
 from scenarios import quet_gd2, quet_vu_that
 from scenarios.quet_gd2 import BIEN_PHAP_TDSC, KHOA_F, KHOA_TDSC, LOAI_VICTIM, chay, danh_sach_viec
 
-BP_F_PWR = ["khong", "pwr", "pwrd"]
+BP_F_PWR = ["khong", "pwr", "pwrd", "pwrd1d", "pen168"]
 BP_H = ["pwr336", "pwr504", "pwrd336", "pwrd504"]
 M_MAC_DINH = [0.05, 0.1, 0.15, 0.25, 0.5, 1.0]
 CFG_TDSC = {"bg_tuoi_dau": 720, "pwr_bong": True}
@@ -26,8 +27,8 @@ def test_bang_bien_phap_f_pwr():
     b = quet_gd2.BIEN_PHAP_F_PWR
     assert list(b) == BP_F_PWR
     assert b["khong"] is None
-    assert b["pwr"] == BIEN_PHAP_TDSC["pwr"] and b["pwrd"] == BIEN_PHAP_TDSC["pwrd"]
-    assert "pwrd1d" not in b
+    assert all(b[x] == BIEN_PHAP_TDSC[x] for x in BP_F_PWR)
+    assert b["pwrd1d"]["han_co"] == 24 and b["pen168"] == {"name": "phat", "cua_so": 168}
 
 
 def test_bang_bien_phap_tdsc_h():
@@ -45,7 +46,7 @@ def test_luoi_f_pwr_dung_so_luong_va_khoa_duy_nhat():
     viec = danh_sach_viec("F_pwr", seeds=2)
     n_kb = len({v[0]["id"] for v in viec})
     assert n_kb == 30
-    assert len(viec) == 30 * len(M_MAC_DINH) * len(BP_F_PWR) * len(LOAI_VICTIM) * 2 == 2160
+    assert len(viec) == 30 * len(M_MAC_DINH) * len(BP_F_PWR) * len(LOAI_VICTIM) * 2 == 3600
     khoa = Counter((v[0]["id"], str(v[0]["_m_LA"]), v[1], v[2], str(v[3])) for v in viec)
     assert set(khoa.values()) == {1}
     assert {v[0]["_m_LA"] for v in viec} == set(M_MAC_DINH)
@@ -186,7 +187,7 @@ def test_quet_vu_that_pwr_mac_dinh_khong_doi(monkeypatch, tmp_path):
     cu = ["khong", "cap50", "cap25", "cap05", "delay168", "warn15", "warn40", "dyncap"]
     assert list(q.BP_VU) == cu
     assert list(q.BP_VU_PWR) == cu + ["pwr", "pwrd", "pwrd1d"]
-    assert list(q.BP_VU_PWR_H) == cu + ["pwr", "pwrd", "pwrd1d"] + BP_H
+    assert list(q.BP_VU_PWR_H) == cu + ["pwr", "pwrd", "pwrd1d"] + BP_H + ["tat_thuong"]
     for ten in BP_H:
         assert q.BP_VU_PWR_H[ten] == quet_gd2.BIEN_PHAP_TDSC_H[ten]
     bat = []
@@ -290,6 +291,32 @@ def test_chia_roi_gop_dung_tap_dong_cua_ban_mot_mach(gia_dong, tmp_path, che, kh
     assert _khoa(dong_g, khoa) == _khoa(dong_mot, khoa)
     assert set(_khoa(dong_g, khoa).values()) == {1}
     assert sorted(map(tuple, (d.items() for d in dong_g))) == sorted(map(tuple, (d.items() for d in dong_mot)))
+
+
+def test_bp_chi_chay_bien_phap_neu_ten_roi_chay_not_phan_con_lai(gia_dong, tmp_path):
+    """Chạy --bp khong trước (mốc cho E3), sau đó chạy tiếp cả lưới: đủ tập dòng, không lặp, chia phần không đổi."""
+    mot, hai = tmp_path / "mot.csv", tmp_path / "hai.csv"
+    chay(2, mot, nhanh=True, bien_the="f001", F_pwr=True)
+    for i in range(3):
+        chay(2, hai, nhanh=True, bien_the="f001", F_pwr=True, chia=(i, 3), bp=["khong"])
+    dau = [d for i in range(3) for d in _doc(quet_gd2.file_phan(hai, i))[1]]
+    assert {d["bp"] for d in dau} == {"khong"}
+    assert len(dau) == sum(d["bp"] == "khong" for d in _doc(mot)[1])
+    for i in range(3):
+        chay(2, hai, nhanh=True, bien_the="f001", F_pwr=True, chia=(i, 3))
+    tat = [d for i in range(3) for d in _doc(quet_gd2.file_phan(hai, i))[1]]
+    assert _khoa(tat, KHOA_F) == _khoa(_doc(mot)[1], KHOA_F)
+    assert set(_khoa(tat, KHOA_F).values()) == {1}
+
+
+def test_bp_la_thi_bao_loi(gia_dong, tmp_path):
+    with pytest.raises(ValueError, match="khonk"):
+        chay(1, tmp_path / "x.csv", nhanh=True, bien_the="f001", F_pwr=True, bp=["khonk"])
+
+
+def test_bp_tu_dong_lenh(monkeypatch):
+    assert _chay_main(monkeypatch, ["--F_pwr"])[1].get("bp") is None
+    assert _chay_main(monkeypatch, ["--F_pwr", "--bp", "khong, pwr"])[1]["bp"] == ["khong", "pwr"]
 
 
 def test_chia_chay_tiep_khong_lap_dong(gia_dong, tmp_path, monkeypatch):

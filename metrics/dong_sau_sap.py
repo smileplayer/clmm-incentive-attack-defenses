@@ -49,11 +49,14 @@ def _mot_thu_muc(viec: tuple[str, list[dict]]) -> dict:
 
 
 def chay(ra: Path = RA, k_max: float = 0.99, tien_trinh: int = 6) -> dict:
+    """Các vụ có k < k_max và các vụ còn tường lúc rút (quet_vu_that --tuong_that)."""
     from multiprocessing import Pool
 
     from metrics.tham_so_vu import bang_vu, duong_dan, vu_goc
+    from scenarios.quet_vu_that import vu_con_tuong
+    con = {x["vu_id"] for x in vu_con_tuong()}
     b = pd.read_csv(duong_dan("cu", "swap")["ra"])
-    b = b[(b["k"] < k_max) & (b["sap_400"] < 0)].merge(bang_vu()[["vu_id", "t_b"]], on="vu_id")
+    b = b[((b["k"] < k_max) | b.vu_id.isin(con)) & (b["sap_400"] < 0)].merge(bang_vu()[["vu_id", "t_b"]], on="vu_id")
     viec = [(str(vu_goc() / th), g[["vu_id", "t_b", "huong", "L_A", "sap_vwap1h"]].to_dict("records")) for th, g in b.groupby("thu_muc")]
     with Pool(min(tien_trinh, len(viec))) as p:
         kq = {k: v for d in p.map(_mot_thu_muc, viec) for k, v in d.items()}

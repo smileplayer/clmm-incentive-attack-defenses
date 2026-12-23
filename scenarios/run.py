@@ -16,6 +16,7 @@ from agents.attacker import Attacker
 from agents.ban_thi_truong import BanThiTruong
 from agents.san_ngoai import SanNgoai, can_bang
 from agents.farmer import Farmer, thuong_log, thuong_tuyen_tinh
+from agents.lp_bot import tao_bot
 from agents.do_rong import (
     DO_SAP_PRIOR, LUOI_W, VI_TRI, LPLanhManh, chon_khoang_rui_ro, l_tren_von, tao_phi, w_sao_hinh_hoc,
 )
@@ -70,6 +71,20 @@ class MangMeta:
 
     def __repr__(self) -> str:
         return f"MangMeta({self._a!r})"
+
+
+class DanhSachMeta(list):
+    """Danh sách trong meta không bị pandas chép sâu ở mỗi lần cắt cột."""
+
+    def __deepcopy__(self, memo) -> "DanhSachMeta":
+        return self
+
+
+class TuDienMeta(dict):
+    """Meta của một lượt chạy; chỉ đọc sau khi chạy xong, nên các bản cắt của bảng dùng chung thay vì chép sâu."""
+
+    def __deepcopy__(self, memo) -> "TuDienMeta":
+        return self
 
 
 class ThiTruongKichBan:
@@ -273,6 +288,13 @@ def dung_nen(pool: Pool, cfg: dict, z0: float) -> None:
             st.t_mint = pool.t - tuoi
 
 
+def gio_chuan_bi(att: Attacker) -> int | None:
+    """Giờ mint tường cuối trừ giờ mint đầu tiên của kẻ tấn công (tường, đệm hoặc bụi). None nếu chưa dựng tường."""
+    if not att._t_mint:
+        return None
+    return max(att._t_mint.values()) - min(getattr(att, "_t_pid", att._t_mint).values())
+
+
 def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
     cfg = config
     defense = cfg.get("defense")
@@ -319,6 +341,8 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
         raise ValueError("buoc_con phải ≥ 1")
     v_buoc = Q_eff / W / n_con
     pwr = PWR.tu_defense(defense)
+    if pwr is not None:
+        pwr.nen_tre_hep = float(cfg.get("bg_tre_hep", 0.0))
     rua = bool(cfg.get("ton_kho_rua"))
     pwrd = PWRD.tu_defense(defense, ton_kho=lambda o: att.ti_phan_ban * att.kho if (o == att.owner and not rua) else 0.0)
     if pwrd is not None:
@@ -370,7 +394,8 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
         chung_phat["he_so_phi"] = min(1.0, tau / d_phat)
 
     gio_vao = gio_vao_nan_nhan(cfg, seed)
-    L_tran = tran_L_nan_nhan(cfg, (cfg["n_farmers"] + m_att) * cfg["Q"], L_A_eff)
+    bot = tao_bot(cfg.get("lp_bot"))
+    L_tran = tran_L_nan_nhan(cfg, (cfg["n_farmers"] + m_att) * cfg["Q"], L_A_eff + (0.0 if bot is None else bot.L))
 
     def tao_victim(k: int):
         chung = dict(c_V=c_V_hieu_luc(cfg["c_V"], defense), w=w_victim, t_vao=gio_vao[k], L_tran=L_tran,
@@ -383,11 +408,17 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
                 chung["c_von"] *= he_so_tn
             return VictimThichNghi(f"victim:{k}", window=W, H=cfg.get("victim_H", 24),
                                  cach_uoc=cfg.get("victim_uoc", "tat_ca"), luat=regla, **chung)
-        if pwr is not None:
-            chung.update(pwr=pwr, sigma_bien=cfg["sigma"] * (1.0 if cfg["subsidy_form"] == "linear" else 1 / math.log(2)))
+        if pwr is not None or he_so < 1.0:
+            sigma_bien = cfg["sigma"] * (1.0 if cfg["subsidy_form"] == "linear" else 1 / math.log(2))
+            chung.update(pwr=pwr, sigma_bien=sigma_bien, chiet_khau_thuong=he_so)
         return VictimToanTri(f"victim:{k}", V=V_ky_vong, **chung)
 
     victims = [tao_victim(k) for k in range(len(loai_k))]
+    if cfg.get("victim_nhom"):
+        if cfg.get("victim_tran_lemma4") or c_von is not None:
+            raise ValueError("victim_nhom chưa dùng được cùng victim_tran_lemma4 hoặc c_von")
+        for v in victims:
+            v.nhom = victims
     phan_ung = rut_phan_ung(cfg.get("victim_phan_ung"), np.random.default_rng(
         [int(seed), zlib.crc32(str(cfg.get("scenario_id")).encode("utf-8")), 7717]), len(victims))
     lp_lm = []
@@ -398,17 +429,20 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
         lp_lm.append(LPLanhManh(f"lp:{k}", d.get("von", 1000.0), int(w_lp), d.get("t_vao", 0),
                                 d.get("t_ra", cfg["t_m"] - 1), d.get("vi_tri", "giua"), d.get("lenh_mau", 1000.0)))
     an_theo = tao_wall_an_theo(cfg.get("wall_an_theo"))
+    if bot is not None and (an_theo or san is not None):
+        raise ValueError("lp_bot chưa dùng được cùng wall_an_theo hoặc san_ngoai")
     lich = [(int(t), float(r)) for t, r in cfg.get("wall_schedule", [[cfg["t_m"], 1.0]])]
     ne = cfg.get("ne")
     if ne:
-        from agents.evasion import AttackerNe
-    lop_att = (lambda *a, **k: AttackerNe(*a, ne=ne, kappa_h=cfg.get("kappa_h", 1e-4), **k)) if ne else Attacker
+        from agents.evasion import C_K, AttackerNe
+    lop_att = (lambda *a, **k: AttackerNe(*a, ne=ne, kappa_h=cfg.get("kappa_h", 1e-4), c_K=cfg.get("c_K", C_K), **k)) if ne else Attacker
     att = lop_att("attacker:0", L_A=L_A_eff, t_m=cfg["t_m"], kho_token0=cfg["attacker_inventory"],
                    c_A=cfg["c_A"], w=w_A, vi_tri=vi_tri_A, dung_tuong=lich, t_0=cfg.get("t_0"),
                    nguong_victim=cfg.get("withdraw_victim_ratio"), so_buoc_xa=cfg["dump_steps"],
                    so_lat_rut=int(cfg.get("so_lat_rut", 1)), kappa_gio=cfg.get("kappa"),
                    moi_gio=({} if cfg.get("attacker_moi_gio") else None), tre_xa=cfg.get("tre_xa") or 0,
-                   kho_ti_le=cfg.get("kho_xa_ti_le"), ti_phan_ban=cfg.get("ti_phan_ban_att"))
+                   kho_ti_le=cfg.get("kho_xa_ti_le"), ti_phan_ban=cfg.get("ti_phan_ban_att"),
+                   quay_vong=[(int(a), int(b), float(r)) for a, b, r in cfg.get("tuong_quay_vong") or []])
     ban_tt = BanThiTruong(att) if att.ti_phan_ban < 1.0 else None
     arb = Arbitrageur(von=cfg.get("arb_budget"))
     if m_att > 0:
@@ -423,9 +457,10 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
     if pwr is None and cfg.get("pwr_bong"):
         for a in san_tro_cap:
             a.pwr_bong = PWR()
-    if an_theo:
+            a.pwr_bong.nen_tre_hep = float(cfg.get("bg_tre_hep", 0.0))
+    if an_theo or bot is not None:
         for a in san_tro_cap:
-            a.tien_to_theo = TIEN_TO_THEO
+            a.tien_to_theo = TIEN_TO_THEO if bot is None else "lpbot:"
     def ap_tran(Q_t: float) -> None:
         Q_nay[0] = Q_t
         for a in san_tro_cap:
@@ -451,6 +486,8 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
     phi_tuong: list[float | None] = [None, None]
     for t in range(T):
         pool.t = t
+        if pwrd is not None:
+            pwrd.xet_cho(pool)
         if tran_dong is not None:
             Q_t = tran_dong.Q_hien_tai(t)
             if Q_t != Q_nay[0]:
@@ -489,6 +526,10 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
             san.soc(vol_san[pha_san], tt.goc._soc(t))
         pe_farmer.append(tt.external_price(t))
         Q_buoc.append(Q_nay[0])
+        if bot is not None:
+            if (att.t_rut is None or t <= att.t_rut + att.tre_xa) and ra_khoi_tick(pool, tt.external_price(t)):
+                arb.act(t, pool, tt)
+            bot.dat(pool)
         dau_farm = len(pool.log.rows)
         for _ in range(n_con - 1):
             for a in san_tro_cap:
@@ -501,8 +542,10 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
             san.ban0 += (x0 := -sum(r["amount0"] for r in pool.log.rows[dau_farm:]
                                      if r["kind"] == "swap" and r["amount0"] < 0))
             san.ban_token0(x0)
-        if arb_truoc and att.t_rut is None and ra_khoi_tick(pool, tt.external_price(t)):
+        if arb_truoc and (att.t_rut is None or t <= att.t_rut + att.tre_xa) and ra_khoi_tick(pool, tt.external_price(t)):
             arb.act(t, pool, tt)
+            if bot is not None:
+                bot.dat(pool)
         for a in victims:
             a.act(t, pool, tt)
         for a in lp_lm:
@@ -512,12 +555,17 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
         da_co_tuong = att.tick_lower is not None
         if san is not None and not att.dang_xa(t):
             can_bang(pool, san)
+        if bot is not None:
+            bot.rut(pool)
         if not khong_att:
             att.act(t, pool, tt)
             if ban_tt is not None:
                 ban_tt.act(t, pool, tt)
         if phan_ung is not None and att.t_rut == t:
             for v, (thay, d_pu) in zip(victims, phan_ung):
+                v.trong_khoang = bool(cfg["victim_phan_ung"].get("trong_khoang"))
+                if cfg["victim_phan_ung"].get("dong_bang"):
+                    v.t_dong_bang = t + 1
                 if thay:
                     v.t_phan_ung = t + 1 + d_pu
         if not da_co_tuong and att.tick_lower is not None and cfg.get("c_A_ty_le") is not None:
@@ -558,7 +606,8 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
                     pool.collect(pid)
         if tran_dong is not None:
             tick = tick_chua_gia(pool)
-            tran_dong.quan_sat(t, pool.liquidity if tick == pool.tick else pool.liquidity_at(tick))
+            L_mau = pool.liquidity if tick == pool.tick else pool.liquidity_at(tick)
+            tran_dong.quan_sat(t, L_mau + (0.0 if bot is None else bot.L))
         if att.tick_lower is not None and att.t_rut is None:
             phi_c = sum(pool.phi_tick.get(j, 0.0) for j in range(att.tick_lower, att.tick_upper))
             if phi_tuong[0] is None:
@@ -585,12 +634,15 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
                          attacker_n_chinh=att.n_chinh, attacker_mu_cuoi=att.mu_cuoi,
                          attacker_chi_phi_ne=att.chi_phi_ne() if ne else 0.0,
                          attacker_von_dem=att.von_dem if ne else 0.0,
+                         attacker_von_them=att.von_them() if ne else 0.0,
+                         attacker_chi_phi_von_them=att.chi_phi_von_them() if ne else 0.0,
+                         attacker_chuan_bi=gio_chuan_bi(att),
                          attacker_L_nen_tuong=getattr(att, "L_nen_tuong", None) if ne else None,
                          **({} if att.kho_ti_le is None else dict(attacker_inventory=att.kho_dau,
                                                                   attacker_inventory_cfg=cfg["attacker_inventory"],
                                                                   attacker_x_nap_tuong=att.x_nap_tuong)),
-                         pwr_ghi=None if pwr is None else {a.owner: list(a.lich_su_ghi) for a in san_tro_cap},
-                         pld_bao_dong=None if pwrd is None else list(pwrd.bao_dong),
+                         pwr_ghi=None if pwr is None else {a.owner: DanhSachMeta(a.lich_su_ghi) for a in san_tro_cap},
+                         pld_bao_dong=None if pwrd is None else DanhSachMeta(pwrd.bao_dong),
                          pwr_giu_lai=None if (pwr is None and not cfg.get("pwr_bong")) else {
                              "tuong": sum(a.giu_lai_tuong for a in san_tro_cap),
                              "tong": sum(a.giu_lai_tong for a in san_tro_cap), "bong": pwr is None},
@@ -606,13 +658,18 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
             pwr_giu_theo=None if (pwr is None and not cfg.get("pwr_bong")) else sum(a.giu_lai_theo for a in san_tro_cap),
             pld_bao_dong_theo=None if pwrd is None else sum(1 for _, _, o, _ in pwrd.bao_dong
                                                              if o.startswith(TIEN_TO_THEO)))
+    if bot is not None:
+        pool.log.meta.update(
+            lp_bot_kq=bot.tom_tat(),
+            pwr_giu_bot=None if (pwr is None and not cfg.get("pwr_bong")) else sum(a.giu_lai_theo for a in san_tro_cap),
+            pld_bao_dong_bot=None if pwrd is None else sum(1 for _, _, o, _ in pwrd.bao_dong if o == bot.owner))
     return pool.log
 
 
 def run_frame(config: dict, seed: int, ghi: dict | None = None) -> pd.DataFrame:
     log = run(config, seed, ghi)
     df = log.to_frame()
-    df.attrs["meta"] = log.meta
+    df.attrs["meta"] = TuDienMeta({k: DanhSachMeta(x) if type(x) is list else x for k, x in log.meta.items()})
     return df
 
 

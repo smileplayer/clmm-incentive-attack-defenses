@@ -406,7 +406,7 @@ def test_pld_nhanh_q_chi_tinh_tu_tuoi_be_bang_gio_dau(loai):
 
 def be_pwrd(loai, han_co, ton_kho=None):
     pool = be_ngau_nhien(loai, None)
-    d = PWRD(PLD(), ton_kho=ton_kho or (lambda o: 5e9 if o.startswith("attacker") else 0.0), han_co=han_co)
+    d = PWRD(PLD(), ton_kho=ton_kho or (lambda o: 5e9 if o.startswith("attacker") else 0.0), han_co=han_co, san_co=0)
     pool.sau_mint = lambda pid, o, lo, hi: d.sau_mint(pool, pid, o, lo, hi)
     return pool, d
 
@@ -497,8 +497,9 @@ def _chay_vang(khoa):
     _, bp, vt = khoa.rsplit("_", 2)
     vu, them = _nguon(nguon)
     cfg = {"engine": "int_nhanh", **v.DAT_THEO_LU, **v.CFG_PWR, **them}
+    bang = {**v.BP_VU_PWR, "pwrd1d": dict(v.BP_VU_PWR["pwrd1d"], san_co=0)}
     with v.chay_nhe_meta():
-        return g.dong_ket_qua(vu, bp, vt, 0, None, v.BP_VU_PWR, "f001", cfg_them=cfg, cot_them=None)
+        return g.dong_ket_qua(vu, bp, vt, 0, None, bang, "f001", cfg_them=cfg, cot_them=None)
 
 
 VANG_KHOA = sorted(json.loads(VANG.read_text(encoding="utf-8")))
