@@ -57,10 +57,11 @@ def he_so_usd(tham_so: pd.DataFrame) -> pd.Series:
     return pd.Series(h.to_numpy(), index=tham_so["vu_id"].to_numpy())
 
 
-def tham_so_tuong_that(tham_so: pd.DataFrame) -> pd.DataFrame:
+def tham_so_tuong_that(tham_so: pd.DataFrame, moc_ben: bool = False) -> pd.DataFrame:
     """Bảng tham số cho file chạy với --tuong_that: chỉ các vụ còn tường lúc rút, L_A là tường đo lúc rút (mô phỏng đặt đúng
-    mức đó bằng L_A_MP) và gio_giu tính tới lúc rút hẳn. Dùng L_A của bảng gốc thì hệ số USD sai tới 62 lần giữa các vụ."""
-    con = {x["vu_id"]: x for x in vu_con_tuong()}
+    mức đó bằng L_A_MP) và gio_giu tính tới lúc rút hẳn. Dùng L_A của bảng gốc thì hệ số USD sai tới 62 lần giữa các vụ.
+    moc_ben: file chạy với --moc_ben (số đo theo lần giá rời tick từ 10 phút)."""
+    con = {x["vu_id"]: x for x in vu_con_tuong("_v2" if moc_ben else "")}
     t = tham_so[tham_so.vu_id.isin(con)]
     return t.assign(L_A=[con[v]["L_tuong"] for v in t.vu_id], gio_giu=[float(con[v]["giu"]) for v in t.vu_id])
 

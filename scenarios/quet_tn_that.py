@@ -2,7 +2,9 @@
 thị trường, đường tường (nạp, rút rồi nạp lại từng mảnh), trễ xả và k lấy theo từng vụ thật. Kiểu `that` có đủ, theo 8 vụ
 mà ngay trước lúc rút tường còn đứng. Các kiểu độ nhạy: `that_giu_som` dựng xong tường từ sớm (tường già, bất lợi nhất cho PWR), `that_nen03` cho
 lệnh giao dịch nền nhỏ còn 0,3 lần, `that_bot1` cho bot dày bằng tường gốc, `that_canh_tranh` để 10 nạn nhân cạnh tranh nhau. `that_tb` chốt nạn nhân lúc giá thủng
-thay vì lúc giá rời tick. `that_13vu` là cách đo cũ theo ví (VU_THAT), giữ để chạy lại số cũ, không
+thay vì lúc giá rời tick. Bản `_v2` của các kiểu này (trừ `that_tb`): số đo vụ thật theo lần giá rời tick kéo dài từ 10 phút thay cho lần rời đầu (đổi vụ 7, 21, 22),
+trong 48 giờ trước khi dựng tường bể dày sẵn như đo trên chuỗi, và ở vụ 16, 23 bot dày lên những giờ giá thật nằm ở tick khác. `that_v2_2chieu`: farmer trả phí cả lượt mua lẫn lượt bán lại, thưởng 5 lần phí ở mọi
+kịch bản (tỉ số thưởng trên chi phí 2,5, cỡ ước từ dữ liệu bunching). `that_13vu` là cách đo cũ theo ví (VU_THAT), giữ để chạy lại số cũ, không
 nằm trong danh sách mặc định.
 
 python -m scenarios.quet_tn_that [--kieu a,b] [--bp a,b] [--m 0.1,0.25] [--seeds 6] [--chia i/n | --gop] [--out file]
@@ -49,6 +51,10 @@ KIEU = {"goc": {}, "nn10": NN, **{ten: {"lp_bot": ten} for ten in BOT},
 KIEU["that_canh_tranh"] = {**KIEU["that"], "victim_nhom": False}
 KIEU["that_nen03"] = {**KIEU["that"], "nhan_nen": 0.3}
 KIEU["that_tb"] = {**KIEU["that"], "moc_nn": "_tb"}
+KIEU.update({f"{ten}_v2": {**KIEU[ten], "moc_nn": "_v2", "nen_truoc": True}
+             for ten in ("that", "that_giu_som", "that_bot1", "that_canh_tranh", "that_nen03")})
+KIEU_V2 = tuple(ten for ten in KIEU if ten.endswith("_v2"))
+KIEU["that_v2_2chieu"] = {**KIEU["that_v2"], "farmer_hai_chieu": True, "sigma": 5e-4}
 KIEU_MAC_DINH = ("that", "that_giu_som", "that_bot1", "that_canh_tranh", "that_nen03", "that_tb")
 VU_THAT = ((2, 120, 0.1239, 0), (4, 265, 0.6442, 0), (6, 47, 0.8777, 11), (7, 304, 0.303, 2), (8, 318, 0.0216, 45),
            (14, 5, 0.932, 1), (15, 19, 0.8251, 57), (16, 107, 0.188, 1), (20, 113, 0.9102, 4), (21, 93, 0.7072, 0),
@@ -164,6 +170,7 @@ def cfg_kieu(vu: dict, kieu: str, bien_the: str) -> dict:
     them = {"khong_ke_tan_cong": False, "bg_tuoi_dau": 720, "pwr_bong": True, "arb_truoc_nn": True, **KIEU[kieu]}
     ten, lich = them.pop("lp_bot", None), them.pop("lich_that", False)
     duong, moc = them.pop("tuong_that", None), them.pop("moc_nn", "")
+    nen_truoc = them.pop("nen_truoc", False)
     doi_k, nhan_nen = them.pop("k_that", False) or duong is not None, them.pop("nhan_nen", None)
     goc = cau_hinh(vu) if bien_the == "goc" else cau_hinh_bien_the(vu, bien_the)
     if nhan_nen is not None:
@@ -187,6 +194,12 @@ def cfg_kieu(vu: dict, kieu: str, bien_the: str) -> dict:
     r, w = BOT[ten] if ten is not None else (0.0, None)
     if ten is not None:
         them["lp_bot"] = {"L": r * goc["L_A"], "w": w}
+        if nen_truoc:
+            x = vu_con_tuong(vu["id"], moc)
+            them["lp_bot"]["L_truoc"] = [y * goc["L_A"] for y in quet_vu_that.L_truoc_tuong()[x["vu_id"]][-goc["t_m"]:]]
+            ngoai = quet_vu_that.L_giu_ngoai(x["vu_id"])
+            if ngoai is not None:
+                them["lp_bot"]["L_truoc"] += [max(b * goc["L_A"], r * goc["L_A"]) for b in quet_vu_that.bu_luc_giu(ngoai, x["manh"], x["giu"])]
     n = them.get("n_victims", 1)
     if ten is not None or n > 1:
         n = 1 if them.get("victim_nhom") else n

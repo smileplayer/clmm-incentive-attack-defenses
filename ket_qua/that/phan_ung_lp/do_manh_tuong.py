@@ -147,6 +147,16 @@ def do_vu(ev: pd.DataFrame, ke: set, t_m: float, t_0: float, t_oot: float, block
                 manh=gom([(tuoi(a), tuoi(b), x) for _, a, b, x in tuong], giu))
 
 
+def lech_lon_nhat(a: dict, b: dict) -> float:
+    """Độ lệch lớn nhất giữa hai lần đo `do_vu` của một vụ: tương đối với s_rut và L_tuong, tuyệt đối với tỉ lệ từng mảnh; giờ giữ hoặc giờ
+    trễ khác nhau thì là vô cực."""
+    if (a["gio_giu"], a["tre_xa"]) != (b["gio_giu"], b["tre_xa"]):
+        return math.inf
+    x, y = ({(i, j): p for i, j, p in r["manh"]} for r in (a, b))
+    return max(*(abs(b[k] / a[k] - 1) for k in ("s_rut", "L_tuong")),
+               *(abs(x.get(k, 0.0) - y.get(k, 0.0)) for k in x.keys() | y.keys()))
+
+
 def main() -> None:
     rp = _nap("rut_phan_phoi", DAY.parent / "wall_an_theo" / "rut_phan_phoi.py")
     t_b = doc_bang_vu(DAY.parents[2] / "du_lieu_bai_goc" / "manual-validation-events-table.md").set_index("vu_id").t_b

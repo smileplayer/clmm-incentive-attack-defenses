@@ -80,6 +80,7 @@ Realistic-agent options (off by default, used by `scenarios/quet_tn_that.py`):
 - `victim_nhom`: the `n_victims` wallets share the deposit that Lemma 4 gives to one victim. Without it they compete, and the total deposit grows with the number of wallets.
 - `victim_phan_ung`: `{"p", "d", "dong_bang", "trong_khoang"}`. After the wall is withdrawn, each wallet notices with probability `p` and leaves `d` hours later; `dong_bang` stops the other wallets from adding or removing liquidity; `trong_khoang` lets a wallet leave only while the price is still inside its range.
 - `tre_xa`: hours between the withdrawal of the wall and the first dump.
+- `farmer_hai_chieu`: farmers also count the fee of selling the purchased tokens back into the pool, so farming stops when the marginal reward is below `1 − (1 − fee)²` instead of `fee`. The omniscient victim uses the same threshold. Not supported together with `attacker_farm_share`.
 - `arb_truoc_nn`: the arbitrageur also acts before the victims when the price has left the wall tick.
 - `tuong_quay_vong`: list of `[t_mint, t_burn, share of L_A]`. On top of `wall_schedule`, the attacker mints each of these wall pieces and burns it before the withdrawal, as measured on chain (`ket_qua/that/phan_ung_lp/manh_tuong.csv`). Each piece is a new position, so its age restarts.
 - `do_V_luc_rut`: `scenarios.hieu_chinh_V` measures the volume ratio in the victims' last window before the withdrawal and iterates it, instead of averaging over the whole holding time.

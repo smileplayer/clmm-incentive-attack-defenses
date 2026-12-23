@@ -26,7 +26,9 @@ if "tuong_that" in d:
     if not d.tuong_that.notna().all() or d.tuong_that.astype(int).nunique() > 1:
         raise ValueError("trộn file có và không có tuong_that: hai đơn vị L_A khác nhau")
     if d.tuong_that.astype(int).iloc[0]:
-        ts = tham_so_tuong_that(ts)
+        if "moc_ben" in d and not d.moc_ben.notna().all():
+            raise ValueError("trộn file có và không có moc_ben: hai bản số đo lúc rút khác nhau")
+        ts = tham_so_tuong_that(ts, "moc_ben" in d)
 gio, he_so = ts.set_index("vu_id").gio_giu, he_so_usd(ts).add_prefix("VU_")
 BP = [b for b in ("cap50", "cap05", "delay168", "dyncap", "warn40", "pwr", "pwr336", "pwr504", "pwrd", "pwrd336", "pwrd504", "pwrd1d", "tat_thuong") if b in set(d.bp)]
 print([x.name for x in f], len(d), "dòng, trùng khóa", int(d.duplicated(["scenario_id", "bp", "victim_type", "seed"]).sum()))
@@ -45,7 +47,9 @@ for cot, ten in (*THIET_HAI, ("lt", "lợi tăng thêm")):
               + ("" if chay_that else "; ti_trong_usd: % của vụ trong tổng USD mô phỏng khi không phòng thủ") + ")")
         print(b.to_string())
         if chay_that:
-            c = 100 * (1 - g[BP].div(g["khong"], axis=0))
+            c = 100 * (1 - g[BP].div(g["khong"], axis=0)).loc[g["khong"] > 0]
+            if len(c) < len(g):
+                print(f"  chỉ {len(c)}/{len(g)} vụ có mức gốc lớn hơn 0; bỏ:", g.index[~(g["khong"] > 0)].str.removeprefix("VU_").tolist())
             print("  trung bình, mỗi vụ một phiếu:", c.mean().round(0).astype(int).to_dict(), "| trung vị:", c.median().round(0).astype(int).to_dict())
             continue
         ca, tru = f"cả {len(b)} vụ", "0x380a_26369"

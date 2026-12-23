@@ -19,7 +19,8 @@ def thuong_log(sigma: float, Q: float) -> Thuong:
 class Farmer:
 
     def __init__(self, owner: str, thuong: Thuong, Q: float | None = None, window: int = 24,
-                 v_tran: float | None = None, so_vong: int = 100, pwr: Any = None):
+                 v_tran: float | None = None, so_vong: int = 100, pwr: Any = None, hai_chieu: bool = False):
+        """hai_chieu: tính cả phí của lượt bán lại số token vừa mua trong cùng bể (ví cày thật mua rồi bán); mặc định chỉ tính lượt mua."""
         if Q is None and v_tran is None:
             raise ValueError("cần Q hoặc v_tran để chặn miền tìm kiếm")
         self.owner = owner
@@ -30,6 +31,7 @@ class Farmer:
         self.so_vong = so_vong
         self.v_cua_so = 0.0
         self.pwr = pwr
+        self.hai_chieu = hai_chieu
         self.e_cua_so = 0.0
         self.lich_su_ghi: list[tuple[int, int, float]] = []
         self.chu_tuong = "attacker:0"
@@ -51,7 +53,10 @@ class Farmer:
         r = pool.quote_swap(zero_for_one=False, amount_in=v)
         vao = r.amount_in
         ghi = vao if self.pwr is None else self.pwr.du_dieu_kien(pool, r)
-        return (self.thuong(self.v_thuong + ghi) - self.thuong(self.v_thuong)) - (vao - p_e * r.amount_out)
+        ban_lai = p_e * r.amount_out
+        if self.hai_chieu:
+            ban_lai *= 1 - pool.fee
+        return (self.thuong(self.v_thuong + ghi) - self.thuong(self.v_thuong)) - (vao - ban_lai)
 
     def dao_ham(self, pool: Any, p_e: float, v: float) -> float:
         r = pool.quote_swap(zero_for_one=False, amount_in=v)
@@ -63,7 +68,10 @@ class Farmer:
         else:
             e = self.e_cua_so + self.pwr.du_dieu_kien(pool, r)
             thuong_bien = (self.thuong(e) - self.thuong(e - h)) / h * self.pwr.ty_le_bien(pool, r)
-        return thuong_bien - 1 + p_e * (1 - pool.fee) / r.sqrt_price_after ** 2
+        ban_lai = p_e * (1 - pool.fee) / r.sqrt_price_after ** 2
+        if self.hai_chieu:
+            ban_lai *= 1 - pool.fee
+        return thuong_bien - 1 + ban_lai
 
     def ke_hoach(self, pool: Any, p_e: float) -> tuple[float, float]:
         hi = self.v_tran if self.Q is None else max(0.0, min(self.v_tran, self.Q - self.v_thuong))

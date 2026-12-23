@@ -257,6 +257,18 @@ def arb_truoc_nn(cfg: dict) -> bool:
     return b
 
 
+def farmer_hai_chieu(cfg: dict) -> bool:
+    """Khóa `farmer_hai_chieu` (vắng mặt hoặc False = như cũ, log trùng từng bit). True: farmer tính cả phí của lượt bán lại số
+    token vừa mua, vì ví cày thật mua rồi bán trong cùng bể. Chưa hỗ trợ kẻ tấn công cày thưởng: sổ lãi lỗ của họ
+    (`metrics.pnl.farm_pnl`) chỉ có phí lượt mua. Phải là bool."""
+    b = cfg.get("farmer_hai_chieu", False)
+    if not isinstance(b, bool):
+        raise ValueError(f"farmer_hai_chieu phải là bool: {b!r}")
+    if b and cfg.get("attacker_farm_share", 0.0):
+        raise ValueError("farmer_hai_chieu chưa dùng được cùng attacker_farm_share")
+    return b
+
+
 def ra_khoi_tick(pool: Pool, gia_ngoai: float) -> bool:
     return tick_chua_gia(pool) != tick_at_sqrt_price(math.sqrt(gia_ngoai))
 
@@ -327,7 +339,7 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
     if loai_victim not in ("omniscient", "adaptive"):
         raise ValueError(f"victim_type lạ: {loai_victim}")
     he_so_tn = he_so_c_V_thich_nghi(cfg)
-    arb_truoc = arb_truoc_nn(cfg)
+    arb_truoc, hai_chieu = arb_truoc_nn(cfg), farmer_hai_chieu(cfg)
     if arb_truoc and cfg.get("san_ngoai") is not None:
         raise ValueError("arb_truoc_nn chưa hỗ trợ sàn ngoài (san_ngoai)")
     dong = tao_dong_ngau_nhien(cfg, seed)
@@ -371,7 +383,7 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
     pwrd = PWRD.tu_defense(defense, ton_kho=lambda o: att.ti_phan_ban * att.kho if (o == att.owner and not rua) else 0.0)
     if pwrd is not None:
         pool.sau_mint = lambda pid, o, lo, hi: pwrd.sau_mint(pool, pid, o, lo, hi)
-    farmers = [Farmer(f"farmer:{k}", thuong_farmer, Q_tran, window=W, v_tran=v_buoc, pwr=pwr)
+    farmers = [Farmer(f"farmer:{k}", thuong_farmer, Q_tran, window=W, v_tran=v_buoc, pwr=pwr, hai_chieu=hai_chieu)
                for k in range(cfg["n_farmers"])]
     khong_att = bool(cfg.get("khong_ke_tan_cong", False))
     s_att = 0.0 if khong_att else cfg.get("attacker_farm_share", 0.0)
@@ -434,9 +446,9 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
                 chung["c_von"] *= he_so_tn
             return VictimThichNghi(f"victim:{k}", window=W, H=cfg.get("victim_H", 24),
                                  cach_uoc=cfg.get("victim_uoc", "tat_ca"), luat=regla, **chung)
-        if pwr is not None or he_so < 1.0:
+        if pwr is not None or he_so < 1.0 or hai_chieu:
             sigma_bien = cfg["sigma"] * (1.0 if cfg["subsidy_form"] == "linear" else 1 / math.log(2))
-            chung.update(pwr=pwr, sigma_bien=sigma_bien, chiet_khau_thuong=he_so)
+            chung.update(pwr=pwr, sigma_bien=sigma_bien, chiet_khau_thuong=he_so, farmer_hai_chieu=hai_chieu)
         if V_nen > 0:
             chung["c_V"] *= 1 + V_nen / (cfg["n_farmers"] * cfg["Q"])
         return VictimToanTri(f"victim:{k}", V=V_ky_vong, V_nen=V_nen, **chung)
@@ -645,7 +657,7 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
         if tran_dong is not None:
             tick = tick_chua_gia(pool)
             L_mau = pool.liquidity if tick == pool.tick else pool.liquidity_at(tick)
-            tran_dong.quan_sat(t, L_mau + (0.0 if bot is None else bot.L))
+            tran_dong.quan_sat(t, L_mau + (0.0 if bot is None else bot.L_nay))
         if att.tick_lower is not None and att.t_rut is None:
             phi_c = sum(pool.phi_tick.get(j, 0.0) for j in range(att.tick_lower, att.tick_upper))
             if phi_tuong[0] is None:
@@ -659,8 +671,11 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
         tt.external_price(T - 1)
         ghi["soc"] = list(tt.soc)
     P_cuoi = pool.sqrt_price ** 2
+    chua_chot = {} if T % W == 0 else {
+        a.owner: (thuong_att if a.owner == att.owner else thuong)(a.v_thuong) for a in san_tro_cap if a.v_thuong > 0}
     pool.log.meta = dict(cfg, c_A=att.c_A, seed=seed, V_ky_vong=V_ky_vong, victim_t_vao=list(gio_vao), victim_L_tran=L_tran, Q_eff=Q_eff, subsidy_pending=lich_tra.con_treo(P_cuoi),
                          subsidy_pending_attacker=lich_tra.con_treo(P_cuoi, att.owner),
+                         subsidy_chua_chot=sum(chua_chot.values()), subsidy_chua_chot_attacker=chua_chot.get(att.owner, 0.0),
                          subsidy_clawed=lich_tra.da_thu_hoi, attacker_farm_accounts=m_att, t_rut=att.t_rut,
                          wall_tick=att.tick_gia, wall_range=(att.tick_lower, att.tick_upper), L_A_eff=L_A_eff, attacker_inventory_left=att.kho, P0=z0 ** 2, arb_da_chi=arb.da_chi,
                          **({} if san is None else dict(san_ban0=san.ban0, san_arb0=san.arb0, san_gia_cuoi=san.gia)),

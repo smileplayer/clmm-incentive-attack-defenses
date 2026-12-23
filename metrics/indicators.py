@@ -20,10 +20,12 @@ def subsidy_cost(df: pd.DataFrame, attackers: set[str] | None = None) -> dict:
     paid = float(sb["amount1"].sum())
     pending = float(meta.get("subsidy_pending", 0.0) or 0.0)
     pend_att = float(meta.get("subsidy_pending_attacker", 0.0) or 0.0)
-    to_att = float(by_owner[by_owner.index.isin(attackers)].sum()) + pend_att
-    return dict(total=paid + pending, paid=paid, pending=pending, pending_attacker=pend_att,
+    to_att = float(by_owner[by_owner.index.isin(attackers)].sum()) + pend_att + float(
+        meta.get("subsidy_chua_chot_attacker", 0.0) or 0.0)
+    chua_chot = float(meta.get("subsidy_chua_chot", 0.0) or 0.0)
+    return dict(total=paid + pending + chua_chot, paid=paid, pending=pending, chua_chot=chua_chot, pending_attacker=pend_att,
                 clawed=float(meta.get("subsidy_clawed", 0.0) or 0.0), to_attacker=to_att,
-                to_farmers=paid + pending - to_att, by_owner=by_owner)
+                to_farmers=paid + pending + chua_chot - to_att, by_owner=by_owner)
 
 
 def _trung_binh(s: pd.Series, w: tuple[int, int] | None) -> float:

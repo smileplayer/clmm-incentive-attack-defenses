@@ -102,3 +102,24 @@ def test_tro_cap_meta_thieu():
     sc = subsidy_cost(df)
     assert sc["pending"] == 0 and sc["clawed"] == 0 and sc["total"] == pytest.approx(sc["paid"])
     assert np.isfinite(summarize(df)["attacker_profit_excess"])
+
+
+def test_tro_cap_tinh_ca_cua_so_cuoi_chua_dong():
+    """Số giờ không chia hết cho cửa sổ thưởng: khối lượng farm ở cửa sổ dở dang vẫn là chi phí của sàn."""
+    cfg = nap_config("co_so")
+    W, T = cfg["subsidy_window"], cfg["steps"]
+    assert T % W == 0
+    du, cut = _chay(), _chay(steps=T - W // 2)
+    assert du.attrs["meta"]["subsidy_chua_chot"] == 0
+    mua = cut[(cut.kind == "swap") & (cut.role == "farmer") & (cut.t >= T - W)]
+    dung = sum(cfg["sigma"] * min(v, cfg["Q"]) for v in mua[mua.amount1 > 0].groupby("owner").amount1.sum())
+    assert dung > 0
+    sc = subsidy_cost(cut)
+    assert sc["chua_chot"] == pytest.approx(dung, rel=1e-6)
+    assert sc["total"] == pytest.approx(sc["paid"] + sc["pending"] + dung, rel=1e-6)
+    ke = _chay(steps=180, attacker_farm_share=0.6)
+    sc, m = subsidy_cost(ke), ke.attrs["meta"]
+    assert 0 < m["subsidy_chua_chot_attacker"] < m["subsidy_chua_chot"]
+    tra = ke[(ke.kind == "subsidy") & (ke.owner == "attacker:0")].amount1.sum()
+    assert sc["to_attacker"] == pytest.approx(tra + sc["pending_attacker"] + m["subsidy_chua_chot_attacker"])
+    assert sc["to_attacker"] + sc["to_farmers"] == pytest.approx(sc["total"])

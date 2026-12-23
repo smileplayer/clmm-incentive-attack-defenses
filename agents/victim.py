@@ -51,21 +51,22 @@ def l_v_sao(f: float, V: float, L_A: float, c_V: float) -> float:
 
 class VictimToanTri:
     """Dưới PWR hoặc trả trễ có chiết khấu, V chỉ còn `V_nen` (khối lượng không nhạy thưởng, mặc định 0) khi thưởng biên của farmer
-    không lớn hơn phí."""
+    không lớn hơn phí. farmer_hai_chieu: farmer trả phí cả lượt mua lẫn lượt bán lại, ngưỡng thành 1 − (1 − phí)², xét cả khi không có biện pháp."""
 
     def __init__(self, owner: str, V: float, c_V: float, w: int = 1, t_vao: int = 0,
                  nguong: float = 0.01, c_von: float | None = None, vi_tri: str = "tren",
                  he_so_phi: float = 1.0, pwr: Any = None, sigma_bien: float | None = None,
                  cong_bo: Any = None, L_tran: float | None = None, chiet_khau_thuong: float = 1.0,
-                 V_nen: float = 0.0):
+                 V_nen: float = 0.0, farmer_hai_chieu: bool = False):
         self.he_so_phi = he_so_phi
+        self.farmer_hai_chieu = farmer_hai_chieu
         self.V_nen = V_nen
         self.L_tran = L_tran
         self.cong_bo = cong_bo
         self.pwr, self.sigma_bien = pwr, sigma_bien
         self.chiet_khau_thuong = chiet_khau_thuong
-        if (pwr is not None or chiet_khau_thuong < 1.0) and sigma_bien is None:
-            raise ValueError("cần sigma_bien khi có pwr hoặc chiết khấu thưởng")
+        if (pwr is not None or chiet_khau_thuong < 1.0 or farmer_hai_chieu) and sigma_bien is None:
+            raise ValueError("cần sigma_bien khi có pwr, chiết khấu thưởng hoặc farmer_hai_chieu")
         self.owner = owner
         self.V, self.c_V, self.w = V, c_V, w
         self.t_vao, self.nguong = t_vao, nguong
@@ -96,9 +97,12 @@ class VictimToanTri:
         return sum(p.liquidity for p in pool.positions(self.owner)
                    if p.id in self.vi_the and p.tick_lower <= tick < p.tick_upper)
 
+    def phi_farmer(self, pool: Any) -> float:
+        return 1 - (1 - pool.fee) ** 2 if self.farmer_hai_chieu else pool.fee
+
     def uoc_V(self, t: int, pool: Any) -> float | None:
         if self.pwr is None:
-            if self.chiet_khau_thuong < 1.0 and self.sigma_bien * self.chiet_khau_thuong <= pool.fee:
+            if (self.chiet_khau_thuong < 1.0 or self.farmer_hai_chieu) and self.sigma_bien * self.chiet_khau_thuong <= self.phi_farmer(pool):
                 return self.V_nen
             return self.V
         tick = tick_chua_gia(pool)
@@ -107,7 +111,7 @@ class VictimToanTri:
             return self.V
         Y = sum(l for lo, hi, l in self.pwr.lot_tre_hep(pool, bo_owner=self.owner) if lo <= tick < hi)
         pi = min(1.0, Y / L)
-        return self.V if self.sigma_bien * (1.0 - self.pwr.delta * pi) > pool.fee else self.V_nen
+        return self.V if self.sigma_bien * (1.0 - self.pwr.delta * pi) > self.phi_farmer(pool) else self.V_nen
 
     def quan_sat(self, t: int, pool: Any) -> None:
         pass

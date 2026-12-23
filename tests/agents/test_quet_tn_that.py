@@ -30,6 +30,7 @@ KIEU = {"goc": (False, None), "nn10": (True, None), "bot01": (False, "bot01"), "
         "bot1_rong": (False, "bot1_rong"), "nn10_bot1": (True, "bot1"), "nn10_bot01": (True, "bot01")}
 KIEU_LICH = {"nn10_lich": None, "that_13vu": "bot01", "that_k_goc": "bot01"}
 KIEU_LO = {"that", "that_giu_som", "that_bot1", "that_canh_tranh", "that_nen03", "that_tb"}
+KIEU_V2 = {"that_v2", "that_giu_som_v2", "that_bot1_v2", "that_canh_tranh_v2", "that_nen03_v2", "that_v2_2chieu"}
 
 
 def tn():
@@ -40,7 +41,7 @@ def test_hang_so():
     m = tn()
     assert m.PHAN_UNG_THAT == NN["victim_phan_ung"]
     assert m.BOT == BOT and m.NN == NN
-    assert set(m.KIEU) == set(KIEU) | set(KIEU_LICH) | KIEU_LO
+    assert set(m.KIEU) == set(KIEU) | set(KIEU_LICH) | KIEU_LO | KIEU_V2
     assert tuple(m.KIEU_MAC_DINH) == ("that", "that_giu_som", "that_bot1", "that_canh_tranh", "that_nen03", "that_tb")
     assert tuple(m.BP) == ("khong", "cap50", "cap05", "delay168", "warn15", "warn40", "dyncap", "pwr", "pwrd",
                            "pwrd_cho1", "pwrd_cho1_15", "tat_thuong")
