@@ -1,0 +1,29 @@
+7200 dòng, 30 kịch bản, seed [0, 1, 2, 3]
+seed chọn [0, 1], đo [2, 3]
+
+== that_v2 ==
+không phòng thủ, tự chọn: Δ 5258 thiệt hại 4965; cỡ tường chọn {0.01: 1, 0.1: 6, 0.25: 9, 0.5: 2, 1.0: 12}
+không tường (m = 0,01), không phòng thủ: Δ 2956, bằng 56% Δ tự chọn
+% cắt [KTC 95%]: Δ tự chọn | thiệt hại tự chọn | Δ cố định m = 1 | thiệt hại cố định m = 1 | Δ tự chọn, mỗi kịch bản một phiếu | Δ cố định m = 1, mỗi kịch bản một phiếu
+cap05     64 [58; 71] | 62 [55; 69] | 67 [60; 85] | 69 [58; 90] | 65 | 83
+cap50     34 [31; 38] | 32 [28; 36] | 40 [34; 64] | 45 [35; 73] | 33 | 69
+delay168  18 [12; 24] | 18 [12; 24] | 17 [12; 25] | 20 [13; 30] | 23 | 28
+dyncap    19 [5; 40] | 18 [3; 40] | 23 [4; 52] | 20 [3; 43] | 12 | 13
+pwr       43 [23; 61] | 40 [20; 56] | 44 [18; 68] | 46 [26; 68] | 52 | 67
+pwrd      86 [79; 93] | 86 [78; 91] | 94 [83; 100] | 96 [87; 100] | 91 | 97
+pwrd_cho1 86 [79; 93] | 86 [78; 91] | 94 [83; 100] | 96 [87; 100] | 91 | 97
+pwrd_cho1_15 61 [45; 75] | 58 [43; 70] | 67 [44; 94] | 70 [52; 94] | 68 | 84
+tat_thuong 66 [61; 74] | 64 [57; 71] | 70 [63; 87] | 71 [61; 91] | 68 | 85
+warn15    29 [26; 31] | 31 [28; 33] | 36 [29; 58] | 42 [32; 73] | 28 | 67
+warn40    72 [69; 75] | 69 [66; 73] | 80 [74; 100] | 78 [72; 100] | 74 | 91
+% cắt Δ tự chọn, theo mức trợ cấp σ/phí = 2 / 4 / 8: cap05 60 / 63 / 67, cap50 32 / 35 / 35, delay168 60 / 0 / 2, dyncap 13 / 11 / 32, pwr 56 / 39 / 37, pwrd 90 / 88 / 81, pwrd_cho1 90 / 88 / 81, pwrd_cho1_15 71 / 59 / 54, tat_thuong 62 / 66 / 69, warn15 28 / 29 / 28, warn40 72 / 72 / 71
+% cắt thiệt hại tự chọn, theo mức trợ cấp σ/phí = 2 / 4 / 8: cap05 59 / 59 / 66, cap50 32 / 30 / 35, delay168 59 / 1 / 1, dyncap 14 / 10 / 29, pwr 57 / 32 / 33, pwrd 90 / 89 / 79, pwrd_cho1 90 / 89 / 79, pwrd_cho1_15 70 / 56 / 52, tat_thuong 62 / 64 / 65, warn15 38 / 27 / 30, warn40 65 / 72 / 68
+% cắt Δ tự chọn, theo giờ giữ (số vụ ≤ 168: 4, > 168: 4): cap05 59 / 68, cap50 31 / 37, delay168 15 / 19, dyncap 16 / 23, pwr 62 / 25, pwrd 92 / 81, pwrd_cho1 92 / 81, pwrd_cho1_15 75 / 47, tat_thuong 62 / 70, warn15 31 / 26, warn40 74 / 70
+  pwr trừ cap05, Δ tự chọn: -21 [-47; -0] điểm %
+% cắt thiệt hại tự chọn, theo giờ giữ (số vụ ≤ 168: 4, > 168: 4): cap05 56 / 67, cap50 29 / 36, delay168 17 / 18, dyncap 13 / 22, pwr 57 / 23, pwrd 91 / 81, pwrd_cho1 91 / 81, pwrd_cho1_15 71 / 47, tat_thuong 57 / 69, warn15 32 / 31, warn40 67 / 71
+  pwr trừ cap05, thiệt hại tự chọn: -22 [-50; -1] điểm %
+farm lúc chưa có tường, so với không phòng thủ: cap05 6%, cap50 52%, delay168 65%, dyncap 99%, pwr 0%, pwrd 0%, pwrd_cho1 0%, pwrd_cho1_15 0%, tat_thuong 0%, warn15 100%, warn40 100%
+lượt không sập 10% (tính thiệt hại 0), cỡ tường tự chọn: cap05 0, cap50 0, delay168 2, dyncap 2, khong 2, pwr 0, pwrd 0, pwrd_cho1 0, pwrd_cho1_15 0, tat_thuong 0, warn15 0, warn40 0
+trung vị lift_farm (không phòng thủ): 1.04
+trung vị gio_bot_bao_dong_truoc (pwrd): 0.979
+trung vị phần khối lượng farm PWR giữ lại do bot (không phòng thủ): 0.431

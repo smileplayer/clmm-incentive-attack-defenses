@@ -23,12 +23,12 @@ Mức cắt Δ (phần lợi kẻ tấn công có thêm), nạn nhân chạy the
 
 | | PWR+D | tắt hẳn thưởng | cap05 | PWR |
 |---|---|---|---|---|
-| Lưới tác nhân sát thật, 30 kịch bản (bản 23/12, đang chạy lại) | 87% | 65% | 63% | 46% |
+| Lưới tác nhân sát thật, 30 kịch bản | 86% | 66% | 64% | 43% |
 | 8 vụ thật, trung bình mỗi vụ một phiếu | 99% | 93% | 92% | 55% |
 
-Bảng đang có trong bài cho PWR hơn cap05 6 điểm. Ở lưới mới PWR kém 17 điểm, khoảng 95% là [−41; 0]. PWR đứng sau cap05 ở cả bốn lưới độ nhạy. Lý do: tường thật có khi đứng rất lâu, ở vụ 4 và 22 có 55% và 83% tường đã già hơn 168 giờ lúc rút, nên farmer vẫn được trả thưởng.
+Bảng đang có trong bài cho PWR hơn cap05 6 điểm. Ở lưới mới PWR kém 21 điểm, khoảng 95% là [−47; 0]. Mức kém dựa nhiều vào vụ 22: bỏ vụ này còn 9 điểm. PWR đứng sau cap05 ở cả bốn lưới độ nhạy (bản 23/12, đang chạy lại). Lý do: tường thật có khi đứng rất lâu, ở vụ 4 và 22 có 55% và 83% tường đã già hơn 168 giờ lúc rút, nên farmer vẫn được trả thưởng.
 
-PWR+D dẫn đầu ở mọi lưới, nhưng dựa vào việc nạn nhân nghe cảnh báo. Với hệ số cảnh báo 1,5 thay vì 4 thì PWR+D còn 64%, ngang mức tắt hẳn thưởng. Ở 8 vụ thật, cờ bật 53–100% số giờ dù đã bỏ tường ra, nên câu về PWR+D còn phải chờ số báo động nhầm của Hưng (E4, E5).
+PWR+D dẫn đầu ở mọi lưới, nhưng dựa vào việc nạn nhân nghe cảnh báo. Với hệ số cảnh báo 1,5 thay vì 4 thì PWR+D còn 61%, dưới mức tắt hẳn thưởng. Ở 8 vụ thật, cờ bật 53–100% số giờ dù đã bỏ tường ra, nên câu về PWR+D còn phải chờ số báo động nhầm của Hưng (E4, E5).
 
 ## 2. Lưới tác nhân sát thật
 
@@ -36,11 +36,11 @@ Lưới mới có nạn nhân nhiều ví, tường vào ra như thật, bot t�
 
 ## 3. Hàng "tắt hẳn thưởng"
 
-Bỏ hẳn chương trình thưởng cắt 65% ở lưới sát thật. Trong 7 biện pháp chỉ có PWR+D và warn40 hơn mốc này. Không có hàng này thì người đọc không biết cắt 63% là nhiều hay ít.
+Bỏ hẳn chương trình thưởng cắt 66% ở lưới sát thật. Trong 7 biện pháp chỉ có PWR+D hơn rõ mốc này (+20 điểm [7; 30]); warn40 hơn 6 điểm nhưng khoảng 95% chứa 0. Không có hàng này thì người đọc không biết cắt 64% là nhiều hay ít.
 
 ## 4. Luật bật cờ của PWR+D
 
-Trong mô phỏng có bot tạo lập thị trường, luật gốc báo động gần như liên tục vì bot nạp lại mỗi giờ nên lot luôn mới. Chỉ xét lot đứng từ 1 giờ trở lên thì hết báo nhầm do bot, mức cắt không đổi (87% ở cả hai bản).
+Trong mô phỏng có bot tạo lập thị trường, luật gốc báo động gần như liên tục vì bot nạp lại mỗi giờ nên lot luôn mới. Chỉ xét lot đứng từ 1 giờ trở lên thì hết báo nhầm do bot, mức cắt không đổi (86% ở cả hai bản).
 
 **Nhưng ở bể thật thì chờ 1 giờ gần như không giúp.** Phần trăm số giờ cờ bật trong lúc tường đứng ở 8 vụ, sau khi đã bỏ tường và mọi vị thế một tick ra:
 
@@ -59,7 +59,7 @@ Lý do: luật so thanh khoản trẻ với phần già hơn 168 giờ, mà các
 
 Bảng trên chỉ tính nhánh tuổi. Luật trong bài còn nhánh q (thanh khoản mới gấp 100 lần trung vị thanh khoản già quanh đó) và xét mọi lệnh nạp dù nhỏ. Tính đủ thì cờ bật 99–100% số giờ ở cả 8 vụ khi đã bỏ tường, nên sửa riêng nhánh tuổi là không đủ. Đức đã thử hai cách thay (so với trung vị 168 giờ của thanh khoản ở tick đang có giá), chưa cách nào tách được tường mà không trễ khoảng 30 giờ.
 
-Đề xuất: chưa chốt luật nào. Chờ Hưng đo báo động nhầm ở pool không có vụ. Nếu ở đó cờ cũng bật phần lớn thời gian thì phải sửa nhánh tuổi của PLD, và câu "PWR+D cắt 87–100%" chỉ được viết kèm điều kiện mọi nạn nhân nghe một cảnh báo gần như luôn bật.
+Đề xuất: chưa chốt luật nào. Chờ Hưng đo báo động nhầm ở pool không có vụ. Nếu ở đó cờ cũng bật phần lớn thời gian thì phải sửa nhánh tuổi của PLD, và câu "PWR+D cắt 86–99%" chỉ được viết kèm điều kiện mọi nạn nhân nghe một cảnh báo gần như luôn bật.
 
 ## 5. Độ rộng w
 
@@ -74,7 +74,7 @@ Bài định nghĩa vị thế hẹp là hẹp hơn w_min = 10 tick. Ở pool ph
 
 ## 7. Câu "tường hút nạn nhân"
 
-Khi các nạn nhân cạnh tranh nhau, hoặc bể đã có bot dày bằng tường, tường bằng 1% cỡ gốc vẫn cho kẻ tấn công 97–100% Δ. Ở lưới chính con số này là 57%. Đề xuất thêm điều kiện: tường quan trọng khi bể còn mỏng và nạn nhân ít cạnh tranh, còn không thì riêng phần thưởng đã đủ kéo LP vào.
+Khi các nạn nhân cạnh tranh nhau, hoặc bể đã có bot dày bằng tường, tường bằng 1% cỡ gốc vẫn cho kẻ tấn công 97–100% Δ. Ở lưới chính con số này là 56%. Đề xuất thêm điều kiện: tường quan trọng khi bể còn mỏng và nạn nhân ít cạnh tranh, còn không thì riêng phần thưởng đã đủ kéo LP vào.
 
 ## 8. Trần thưởng của PWR
 
