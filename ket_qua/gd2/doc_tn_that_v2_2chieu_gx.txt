@@ -1,0 +1,26 @@
+5400 dòng, 30 kịch bản, seed [0, 1, 2, 3]
+seed chọn [0, 1], đo [2, 3]
+
+== that_v2_2chieu_gx ==
+không phòng thủ, tự chọn: Δ 4476 thiệt hại 5142; cỡ tường chọn {0.1: 1, 0.25: 14, 0.5: 2, 1.0: 13}
+không tường (m = 0,01), không phòng thủ: Δ 2299, bằng 51% Δ tự chọn
+% cắt [KTC 95%]: Δ tự chọn | thiệt hại tự chọn | Δ cố định m = 1 | thiệt hại cố định m = 1 | Δ tự chọn, mỗi kịch bản một phiếu | Δ cố định m = 1, mỗi kịch bản một phiếu
+cap05     58 [53; 65] | 62 [56; 70] | 64 [56; 84] | 69 [59; 90] | 58 | 82
+cap50     31 [29; 35] | 34 [31; 37] | 38 [32; 62] | 45 [35; 73] | 31 | 68
+delay168  16 [9; 30] | 18 [9; 32] | 14 [7; 27] | 18 [10; 35] | 27 | 36
+dyncap    18 [5; 36] | 18 [3; 39] | 21 [3; 47] | 20 [3; 44] | 11 | 12
+pwr       46 [26; 58] | 47 [26; 61] | 49 [25; 76] | 54 [30; 84] | 53 | 75
+pwrd      88 [83; 93] | 88 [80; 94] | 95 [87; 100] | 95 [87; 100] | 92 | 97
+tat_thuong 60 [55; 67] | 64 [58; 72] | 67 [60; 85] | 72 [62; 91] | 61 | 83
+warn40    76 [74; 77] | 70 [67; 75] | 83 [78; 100] | 79 [73; 100] | 76 | 92
+% cắt Δ tự chọn, theo mức trợ cấp σ/phí = 5: cap05 58, cap50 31, delay168 16, dyncap 18, pwr 46, pwrd 88, tat_thuong 60, warn40 76
+% cắt thiệt hại tự chọn, theo mức trợ cấp σ/phí = 5: cap05 62, cap50 34, delay168 18, dyncap 18, pwr 47, pwrd 88, tat_thuong 64, warn40 70
+% cắt Δ tự chọn, theo giờ giữ (số vụ ≤ 168: 4, > 168: 4): cap05 53 / 63, cap50 29 / 34, delay168 13 / 20, dyncap 15 / 20, pwr 55 / 36, pwrd 90 / 86, tat_thuong 55 / 65, warn40 76 / 75
+  pwr trừ cap05, Δ tự chọn: -12 [-38; 2] điểm %
+% cắt thiệt hại tự chọn, theo giờ giữ (số vụ ≤ 168: 4, > 168: 4): cap05 57 / 68, cap50 30 / 37, delay168 14 / 21, dyncap 15 / 21, pwr 59 / 36, pwrd 91 / 85, tat_thuong 58 / 70, warn40 69 / 71
+  pwr trừ cap05, thiệt hại tự chọn: -15 [-45; 0] điểm %
+farm lúc chưa có tường, so với không phòng thủ: cap05 6%, cap50 51%, delay168 68%, dyncap 99%, pwr 0%, pwrd 0%, tat_thuong 0%, warn40 100%
+lượt không sập 10% (tính thiệt hại 0), cỡ tường tự chọn: cap05 0, cap50 0, delay168 0, dyncap 0, khong 0, pwr 0, pwrd 0, tat_thuong 0, warn40 0
+trung vị lift_farm (không phòng thủ): 1.04
+trung vị gio_bot_bao_dong_truoc (pwrd): 0.979
+trung vị phần khối lượng farm PWR giữ lại do bot (không phòng thủ): 0.396

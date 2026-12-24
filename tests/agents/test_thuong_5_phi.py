@@ -18,8 +18,10 @@ def test_muc_thuong_tinh_theo_phi(ten, lan):
     assert cfg["sigma"] / cfg["fee"] == pytest.approx(lan)
 
 
-def test_chi_khac_muc_thuong():
-    goc, moi = (cau_hinh_bien_the({"id": "A", "k": 0.5}, t) for t in ("f001", "f001_s5"))
+@pytest.mark.parametrize("nen", ["f001", "f001_sau045_that"])
+def test_chi_khac_muc_thuong(nen):
+    goc, moi = (cau_hinh_bien_the({"id": "A", "k": 0.5}, t) for t in (nen, f"{nen}_s5"))
+    assert moi["sigma"] == pytest.approx(goc["sigma"] * 5 / 4)
     assert {k for k in goc.keys() | moi.keys() if goc.get(k) != moi.get(k)} == {"sigma", "bien_the"}
 
 

@@ -44,6 +44,7 @@ BIEN_PHAP_TDSC = {
     "pwrd": {"name": "pwrd", "H": 168, "w_min": 10, "delta": 1.0},
     "pwrd1d": {"name": "pwrd", "H": 168, "w_min": 10, "delta": 1.0, "han_co": 24},
 }
+TAT_THUONG = {"tat_thuong": {"name": "cap", "ty_le": 0.0}}
 HE_SO_PWRD = (1.5, 2.0, 10.0)
 H_DAI = (336, 504)
 BIEN_PHAP_TDSC_H = {f"{b}{H}": dict(BIEN_PHAP_TDSC[b], H=H) for b in ("pwr", "pwrd") for H in H_DAI}
@@ -834,6 +835,8 @@ def chay(seeds: int, out: Path, nhanh: bool = False, farm: bool = False, k_nho: 
     lech = sorted({(v[0]["id"], v[2]) for v in viec if m_cu.get((v[0]["id"], v[2]), v[0].get("_m_LA")) != v[0].get("_m_LA")})
     if lech:
         raise ValueError(f"{out} đo với m_LA khác cỡ tường đang chọn ở {lech[:6]}, không nối tiếp được. Dùng --out file khác.")
+    if "tat_thuong" in (bp or ()) and che_do in ("tdsc", "F", "F_pwr"):
+        viec += [(*v[:1], "tat_thuong", *v[2:5], TAT_THUONG, *v[6:]) for v in viec if v[1] == "khong"]
     la = sorted(set(bp or ()) - {v[1] for v in viec})
     if la:
         raise ValueError(f"biện pháp không có trong chế độ {che_do}: {la}")
@@ -924,7 +927,7 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--co_tuong", default=None,
                     help="với --ne: CSV lưới --F_pwr đo cùng cờ; mỗi (kịch bản, nạn nhân) dùng m_LA có Δ trung bình lớn nhất trên seed 0–4 khi không phòng thủ, chạy seed 5 trở đi; file ra thêm đuôi _tuchon")
     ap.add_argument("--m_LA", default=None, help="với --F: các cỡ tường cách nhau dấu phẩy thay cho 0.25,0.5,1,2,4; dùng kèm --out khác; với --F_pwr thay cho 0.05,0.1,0.15,0.25,0.5,1")
-    ap.add_argument("--bp", default=None, help="chỉ chạy các biện pháp này (cách nhau dấu phẩy) của chế độ đang chọn; chạy lại không có --bp thì làm nốt phần còn lại")
+    ap.add_argument("--bp", default=None, help="chỉ chạy các biện pháp này (cách nhau dấu phẩy) của chế độ đang chọn; chạy lại không có --bp thì làm nốt phần còn lại; --tdsc, --F, --F_pwr nhận thêm tat_thuong (tắt hẳn thưởng, mốc so)")
     ap.add_argument("--chia", default=None, help="i/n: chạy phần i (0 ≤ i < n) của các lượt còn thiếu, ghi <out>_phan<i>.csv; mở n lệnh song song")
     ap.add_argument("--gop", action="store_true", help="gộp <out> và <out>_phan*.csv vào <out>, bỏ lượt trùng, rồi thoát")
     ap.add_argument("--he_so", default=None, help="với --tdsc_heso: các hệ số cách nhau dấu phẩy (mặc định 1.5,2,10)")

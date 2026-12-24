@@ -80,6 +80,7 @@ BIEN_THE = {
     "f001_sau045_that": {"fee": 0.0001, "sigma_nhan": 0.04, "dat": {"bg_do_sau_beta": 0.45, "bg_sigma": 1.7},
                          "nhan": {"bg_rate": 25, "bg_size": 0.04}},
 }
+BIEN_THE["f001_sau045_that_s5"] = {**BIEN_THE["f001_sau045_that"], "sigma_nhan": 0.05}
 
 
 def cau_hinh_bien_the(vu: dict, ten: str = "goc") -> dict:

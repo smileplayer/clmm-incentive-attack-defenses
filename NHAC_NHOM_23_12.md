@@ -72,6 +72,25 @@ Chỉ PWR đổi đáng kể, vì farmer có lãi mỏng hơn nên bỏ cuộc s
 
 Bốn biện pháp giảm thưởng (tắt thưởng, cap05, cap50, PWR) bị tính cao 5–7 điểm ở cột Δ. Thứ hạng ở cột Δ giữ nguyên cho cả tám biện pháp, và PWR vẫn kém cap05 khoảng 22 điểm. Cột thiệt hại nạn nhân lệch không quá 3 điểm, trừ dyncap (6 điểm), nên khi trích mức tuyệt đối thì dùng cột này. Ở 8 vụ thật chỉ cap50 đổi đáng kể (71% lên 77%, 1 seed), các biện pháp khác lệch không quá 2 điểm. Bảng 30 kịch bản trong bài cũng dùng thứ tự lệnh cũ, chưa đo lệch bao nhiêu. Bảng đầy đủ: `ket_qua/gd2/doc_tn_that_v2_gx.txt`, `ket_qua/that/doc_vu_pwr_tuong_v2_gx.txt`.
 
+**Bản đề xuất làm bản chính (mục 9 của file cần chốt).** Farmer trả phí hai lượt, thưởng 5 lần phí, giá được kéo về trước lệnh xả. Lưới 30 kịch bản chạy 4 seed, 8 vụ thật chạy 2 seed:
+
+| Biện pháp | Lưới, Δ [95%] | Lưới, thiệt hại [95%] | 8 vụ thật, Δ | 8 vụ thật, thiệt hại |
+|---|---|---|---|---|
+| PWR+D | **88%** [83; 93] | 88% [80; 94] | 99% | 98% |
+| warn40 | **76%** [74; 77] | 70% [67; 75] | 96% | 96% |
+| tắt hẳn thưởng (mốc so) | **60%** [55; 67] | 64% [58; 72] | 93% | 93% |
+| cap05 | **58%** [53; 65] | 62% [56; 70] | 92% | 93% |
+| PWR | **46%** [26; 58] | 47% [26; 61] | 70% | 68% |
+| cap50 | **31%** [29; 35] | 34% [31; 37] | 76% | 78% |
+| dyncap | **18%** [5; 36] | 18% [3; 39] | 29% | 30% |
+| delay168 | **16%** [9; 30] | 18% [9; 32] | 42% | 40% |
+
+- Thứ hạng ở lưới giống bảng chính một lượt phí.
+- **Ở bản này, PWR chỉ thua cap05 vì vụ 22.** Tính cả 8 vụ thì PWR kém 12 điểm [−38; 2]. Bỏ vụ 22 thì hai biện pháp ngang nhau (cùng 55%, chênh −1 điểm [−5; 3]). Riêng vụ 22, tường đứng 1.018 giờ, PWR cắt 2% còn cap05 cắt 70%. Câu đúng cho bài là "PWR một mình không hơn cap05, và mất tác dụng khi tường đứng lâu hơn H", không phải "PWR kém cap05".
+- PWR+D hơn mốc tắt thưởng 28 điểm [16; 35], bỏ vụ 22 vẫn hơn 33 điểm. Hệ số cảnh báo 1,5 chưa chạy ở bản này.
+
+Bảng đầy đủ: `ket_qua/gd2/doc_tn_that_v2_2chieu_gx.txt`, `ket_qua/that/doc_vu_pwr_tuong_v2_2chieu_s5_gx.txt`.
+
 **Độ nhạy: chốt nạn nhân lúc giá thủng (`victims_tb`).** Mới có bản 23/12, chưa chạy lại với số đo mới, nên không đưa vào bài. Ở bản đó thứ hạng giữ nguyên trừ dyncap, và PWR kém cap05 23 điểm [−45; −3]. Bảng: `ket_qua/gd2/doc_tn_that_tb.txt`.
 
 **Độ nhạy: đổi từng giả định về tác nhân.** Mỗi lưới 30 kịch bản, 4 seed, 7 biện pháp; số trong bảng là mức cắt Δ khi kẻ tấn công tự chọn cỡ tường.
@@ -156,8 +175,8 @@ Con số 0% phụ thuộc một giả định: trước khi có tường, bot t�
 
 ## Việc cần Hoàng
 
-1. **E3: cập nhật code trước, rồi vẫn chạy trên nền cũ** (`f001_sau045_that`), không dùng các kiểu `that*`: đường tường của kiểu này lấy từ vụ thật nên chưa ghép được với các kiểu né (`_ne`). Các điểm cần quyết trước khi chạy vẫn như trong `NHAC_NHOM_20_12.md`: cỡ đệm 1 lần và 3 lần, `--co_tuong` làm mốc, nạn nhân toàn tri chỉ ghi là cận trên.
-2. **Thêm hàng tham chiếu "tắt thưởng"** vào Bảng 3 và phần E6 nếu có so chi phí: một biện pháp cắt được bao nhiêu chỉ có ý nghĩa khi đặt cạnh mức "bỏ hẳn thưởng". Cấu hình là `{"name": "cap", "ty_le": 0.0}`, hiện mới có tên `tat_thuong` trong `quet_tn_that` và `quet_vu_that`, chưa có trong `quet_gd2`.
+1. **E3: cập nhật code trước, rồi vẫn chạy trên nền cũ** (`f001_sau045_that`), không dùng các kiểu `that*`: đường tường của kiểu này lấy từ vụ thật nên chưa ghép được với các kiểu né (`_ne`). Các điểm cần quyết trước khi chạy vẫn như trong `NHAC_NHOM_20_12.md`: cỡ đệm 1 lần và 3 lần, `--co_tuong` làm mốc, nạn nhân toàn tri chỉ ghi là cận trên. Nếu nhóm chốt mục 9 của file cần chốt thì đổi nền sang `--bien_the f001_sau045_that_s5` và thêm `--farmer_hai_chieu --gia_ngoai_luc_xa`, nên chờ mục đó rồi hãy chạy bản đầy đủ.
+2. **Thêm hàng tham chiếu "tắt thưởng"** vào Bảng 3 và phần E6 nếu có so chi phí: một biện pháp cắt được bao nhiêu chỉ có ý nghĩa khi đặt cạnh mức "bỏ hẳn thưởng". Tên là `tat_thuong`. Ở `quet_gd2` nó chỉ chạy khi gọi tên, ví dụ `--tdsc --bp khong,tat_thuong`; dùng được với `--tdsc`, `--F`, `--F_pwr`.
 3. **Tuổi tường.** Vụ 22 giữ tường 1.018 giờ, 83% tường già hơn 168 giờ lúc rút, nên PWR với H = 168 không chặn được. Đây là bằng chứng ngoài đời cho kiểu né "ủ tường", nên trích ở phần bàn về né.
 4. **Cờ PWR+D.** Có bot tạo lập thị trường thì PWR+D theo đúng luật trong bài báo động gần như liên tục. Bản `pwrd_cho1` chỉ xét lô đứng từ 1 giờ trở lên, hết báo nhầm mà mức cắt không đổi (86% ở cả hai bản). Ở nền thật của 8 vụ thì bản này gần như không giúp (mục trên), nên chưa đưa vào bài; E3 cứ chạy luật gốc.
 
