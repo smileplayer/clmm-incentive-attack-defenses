@@ -91,25 +91,25 @@ Bốn biện pháp giảm thưởng (tắt thưởng, cap05, cap50, PWR) bị t�
 
 Bảng đầy đủ: `ket_qua/gd2/doc_tn_that_v2_2chieu_gx.txt`, `ket_qua/that/doc_vu_pwr_tuong_v2_2chieu_s5_gx.txt`.
 
-**Bảng trong bài, chạy lại trưa 24/12.** Bảng 30 kịch bản của bài cũng dính chỗ lệch ở giờ xả. Cột "chỉ sửa giờ xả" so với cột đầu trên cùng 2 seed; cột "bản đề xuất" là bản ở trên, 4 seed, thêm hai cỡ tường 0,01 và 0,025. Cỡ tường chọn trên nửa số seed, đo trên nửa kia, rồi đổi vai, nên cột đầu lệch vài điểm so với số in trong bài (PWR 66%, cap05 64%):
+**Bảng trong bài, chạy lại trưa 24/12.** Bảng 30 kịch bản của bài cũng dính chỗ lệch ở giờ xả. Cột "chỉ sửa giờ xả" so với cột đầu trên cùng 2 seed; cột "bản đề xuất" là bản ở trên, đủ 10 seed (bản đẩy lên lúc trưa mới có 4 seed, lệch không quá 1 điểm ở Δ và 4 điểm ở thiệt hại), thêm hai cỡ tường 0,01 và 0,025. Cỡ tường chọn trên nửa số seed, đo trên nửa kia, rồi đổi vai, nên cột đầu lệch vài điểm so với số in trong bài (PWR 66%, cap05 64%):
 
 | Biện pháp | Δ, cách tính cũ | Δ, chỉ sửa giờ xả | Δ, bản đề xuất | Thiệt hại, cách tính cũ | Thiệt hại, chỉ sửa giờ xả | Thiệt hại, bản đề xuất |
 |---|---|---|---|---|---|---|
-| PWR+D | 94% | 91% | 89% | 94% | 94% | 94% |
-| warn40 | 82% | 81% | 81% | 84% | 85% | 85% |
-| PWR | 69% | 59% | 59% | 69% | 71% | 71% |
-| tắt hẳn thưởng (mốc so) | chưa có | 59% | 60% | chưa có | 69% | 69% |
-| cap05 | 66% | 57% | 58% | 64% | 67% | 66% |
-| dyncap | 51% | 46% | 47% | 45% | 51% | 49% |
+| PWR+D | 94% | 91% | 90% | 94% | 94% | 94% |
+| warn40 | 82% | 81% | 82% | 84% | 85% | 84% |
+| PWR | 69% | 59% | 60% | 69% | 71% | 69% |
+| tắt hẳn thưởng (mốc so) | chưa có | 59% | 60% | chưa có | 69% | 67% |
+| cap05 | 66% | 57% | 58% | 64% | 67% | 64% |
+| dyncap | 51% | 46% | 47% | 45% | 51% | 48% |
 | cap50 | 32% | 29% | 31% | 26% | 28% | 28% |
-| warn15 | 27% | 33% | 33% | 36% | 30% | 32% |
+| warn15 | 27% | 33% | 34% | 36% | 30% | 29% |
 | delay168 | 18% | 15% | 28% | 18% | 22% | 37% |
 
 - **Cột Δ của PWR và cap05 trong bài đang cao hơn thật 9–10 điểm.** Lợi của kẻ tấn công khi không phòng thủ cũng cao hơn 31% (1.583 so với 1.212). Cột thiệt hại nạn nhân lệch không quá 6 điểm.
-- **PWR, cap05 và tắt hẳn thưởng gần như bằng nhau ở bảng này.** Ở bản đề xuất, PWR hơn cap05 1 điểm về Δ [0,2; 2,0] và 5 điểm về thiệt hại [4; 6]; so với tắt hẳn thưởng thì chênh −0,4 và +1,7 điểm. PWR và cap05 đã chạm trần của cách "giảm thưởng".
-- **PWR+D hơn tắt hẳn thưởng 30 điểm [24; 36]**, và hơn warn40 8 điểm [6; 10]. warn40 hơn tắt hẳn thưởng 22 điểm [18; 26]. Ba kết luận này đúng ở cả hai lưới theo bản đề xuất: chỉ các biện pháp cảnh báo nạn nhân vượt được mức bỏ thưởng.
-- delay168 cắt 55 / 33 / 0% khi thưởng bằng 1,25 / 2,5 / 5 lần chi phí của farmer. Đừng trích riêng số gộp 28%.
-- **Lưới cỡ tường trong bài dừng ở 0,05, hơi thuận cho PWR+D.** Với PWR+D, kẻ tấn công chọn đúng cỡ nhỏ nhất đó ở cả 30 kịch bản. Thêm 0,01 và 0,025 thì họ chuyển xuống các cỡ này ở 21 kịch bản và PWR+D giảm từ 91% còn 89%; các biện pháp khác đổi không quá 1 điểm. Bản cuối của bảng nên có hai cỡ này.
+- **PWR, cap05 và tắt hẳn thưởng gần như bằng nhau ở bảng này.** Ở bản đề xuất, PWR hơn cap05 1,5 điểm về Δ [0,9; 2,0] và 5 điểm về thiệt hại [4; 6]; so với tắt hẳn thưởng thì chênh −0,4 và +2,1 điểm. PWR và cap05 đã chạm trần của cách "giảm thưởng".
+- **PWR+D hơn tắt hẳn thưởng 30 điểm [24; 36]**, và hơn warn40 8 điểm [5; 10]. warn40 hơn tắt hẳn thưởng 22 điểm [18; 26]. Ba kết luận này đúng ở cả hai lưới theo bản đề xuất: chỉ các biện pháp cảnh báo nạn nhân vượt được mức bỏ thưởng.
+- delay168 cắt 55 / 34 / 0% khi thưởng bằng 1,25 / 2,5 / 5 lần chi phí của farmer. Đừng trích riêng số gộp 28%.
+- **Lưới cỡ tường trong bài dừng ở 0,05, hơi thuận cho PWR+D.** Với PWR+D, kẻ tấn công chọn đúng cỡ nhỏ nhất đó ở cả 30 kịch bản. Thêm 0,01 và 0,025 thì họ chuyển xuống các cỡ này ở 21–24 kịch bản và PWR+D giảm từ 91% còn 90%; các biện pháp khác đổi không quá 1 điểm. Bản 10 seed đã có hai cỡ này.
 - Nạn nhân toàn tri: PWR, PWR+D và tắt thưởng đều cắt 100%, cap05 95% (98% nếu lưới dừng ở 0,05).
 
 Bảng đầy đủ: `ket_qua/gd2/doc_F_at_gx.txt` (chỉ sửa giờ xả), `ket_qua/gd2/doc_F_at_2chieu_gx.txt` (bản đề xuất). So từng cặp bằng `ket_qua/gd2/doc_F_cap_doi.py`.
