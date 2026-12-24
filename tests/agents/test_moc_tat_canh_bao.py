@@ -25,7 +25,7 @@ def ghi(monkeypatch):
     ds = []
 
     def gia(vu, bp, vt, sd, fs=None, bang=None, bien_the="goc", cfg_them=None, cot_them=None):
-        ds.append(((vu["id"], vu.get("_m_LA"), vt, sd), bp, bang[bp]))
+        ds.append(((vu["id"], vu.get("_m_LA"), vt, sd), bp, bang[bp], cfg_them or {}))
         return {"scenario_id": vu["id"], "m_LA": vu.get("_m_LA", 1.0), "bp": bp, "victim_type": vt, "seed": sd,
                 "k_thuc": vu.get("k", 0), "farm_share": 0.0, **(cot_them or {})}
     monkeypatch.setattr(quet_gd2, "dong_ket_qua", gia)
@@ -34,15 +34,23 @@ def ghi(monkeypatch):
 
 @pytest.mark.parametrize("che", [{"F": True}, {"F_pwr": True}, {"tdsc": True}])
 def test_chay_dung_cac_luot_cua_khong_khi_goi_ten(tmp_path, ghi, che):
-    quet_gd2.chay(1, tmp_path / "a.csv", nhanh=True, bien_the="f001", bp=["khong", *MOC], **che)
-    o = {b: sorted((k for k, bp, _ in ghi if bp == b), key=str) for b in ("khong", *MOC)}
-    assert o["khong"] and all(o[b] == o["khong"] for b in MOC)
-    assert all(cau == MOC[bp] for _, bp, cau in ghi if bp in MOC)
+    ten = [b for b in MOC if b != "pwrd15" or "F" not in che]
+    quet_gd2.chay(1, tmp_path / "a.csv", nhanh=True, bien_the="f001", bp=["khong", *ten], **che)
+    o = {b: sorted((k for k, bp, *_ in ghi if bp == b), key=str) for b in ("khong", *ten)}
+    assert o["khong"] and all(o[b] == o["khong"] for b in ten)
+    assert all(cau == MOC[bp] for _, bp, cau, _ in ghi if bp in MOC)
+    assert all(cfg.get("bg_tuoi_dau") == 720 for _, bp, _, cfg in ghi if bp == "pwrd15")
+
+
+def test_luoi_F_tu_choi_pwrd15_vi_nen_chua_co_tuoi(tmp_path, ghi):
+    """Lưới `--F` không đặt tuổi cho thanh khoản nền, nên cờ của PWR+D so với phần già bằng 0; phải chạy qua `--F_pwr`."""
+    with pytest.raises(ValueError, match="pwrd15"):
+        quet_gd2.chay(1, tmp_path / "a.csv", nhanh=True, bien_the="f001", F=True, bp=["khong", "pwrd15"])
 
 
 def test_khong_goi_ten_thi_khong_chay(tmp_path, ghi):
     quet_gd2.chay(1, tmp_path / "a.csv", nhanh=True, bien_the="f001", F=True)
-    assert ghi and not set(MOC) & {bp for _, bp, _ in ghi}
+    assert ghi and not set(MOC) & {bp for _, bp, *_ in ghi}
 
 
 def test_luoi_sat_that_co_du_ba_moc():

@@ -838,7 +838,8 @@ def chay(seeds: int, out: Path, nhanh: bool = False, farm: bool = False, k_nho: 
     if lech:
         raise ValueError(f"{out} đo với m_LA khác cỡ tường đang chọn ở {lech[:6]}, không nối tiếp được. Dùng --out file khác.")
     if che_do in ("tdsc", "F", "F_pwr"):
-        viec += [(*v[:1], b, *v[2:5], MOC_GOI_TEN, *v[6:]) for b in MOC_GOI_TEN if b in (bp or ()) for v in viec if v[1] == "khong"]
+        viec += [(*v[:1], b, *v[2:5], MOC_GOI_TEN, *v[6:]) for b in MOC_GOI_TEN if b in (bp or ()) and (b != "pwrd15" or che_do != "F")
+                 for v in viec if v[1] == "khong"]
     la = sorted(set(bp or ()) - {v[1] for v in viec})
     if la:
         raise ValueError(f"biện pháp không có trong chế độ {che_do}: {la}")
