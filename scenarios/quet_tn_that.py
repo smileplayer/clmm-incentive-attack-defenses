@@ -4,7 +4,8 @@ mà ngay trước lúc rút tường còn đứng. Các kiểu độ nhạy: `th
 lệnh giao dịch nền nhỏ còn 0,3 lần, `that_bot1` cho bot dày bằng tường gốc, `that_canh_tranh` để 10 nạn nhân cạnh tranh nhau. `that_tb` chốt nạn nhân lúc giá thủng
 thay vì lúc giá rời tick. Bản `_v2` của các kiểu này (trừ `that_tb`): số đo vụ thật theo lần giá rời tick kéo dài từ 10 phút thay cho lần rời đầu (đổi vụ 7, 21, 22),
 trong 48 giờ trước khi dựng tường bể dày sẵn như đo trên chuỗi, và ở vụ 16, 23 bot dày lên những giờ giá thật nằm ở tick khác. `that_v2_2chieu`: farmer trả phí cả lượt mua lẫn lượt bán lại, thưởng 5 lần phí ở mọi
-kịch bản (tỉ số thưởng trên chi phí 2,5, cỡ ước từ dữ liệu bunching). `that_13vu` là cách đo cũ theo ví (VU_THAT), giữ để chạy lại số cũ, không
+kịch bản (tỉ số thưởng trên chi phí 2,5, cỡ ước từ dữ liệu bunching). Đuôi `_gx`: giá bể được
+kéo về giá ngoài ngay trước lệnh xả (cfg `gia_ngoai_luc_xa`). `that_13vu` là cách đo cũ theo ví (VU_THAT), giữ để chạy lại số cũ, không
 nằm trong danh sách mặc định.
 
 python -m scenarios.quet_tn_that [--kieu a,b] [--bp a,b] [--m 0.1,0.25] [--seeds 6] [--chia i/n | --gop] [--out file]
@@ -55,6 +56,7 @@ KIEU.update({f"{ten}_v2": {**KIEU[ten], "moc_nn": "_v2", "nen_truoc": True}
              for ten in ("that", "that_giu_som", "that_bot1", "that_canh_tranh", "that_nen03")})
 KIEU_V2 = tuple(ten for ten in KIEU if ten.endswith("_v2"))
 KIEU["that_v2_2chieu"] = {**KIEU["that_v2"], "farmer_hai_chieu": True, "sigma": 5e-4}
+KIEU.update({f"{ten}_gx": {**KIEU[ten], "gia_ngoai_luc_xa": True} for ten in ("that_v2", "that_v2_2chieu")})
 KIEU_MAC_DINH = ("that", "that_giu_som", "that_bot1", "that_canh_tranh", "that_nen03", "that_tb")
 VU_THAT = ((2, 120, 0.1239, 0), (4, 265, 0.6442, 0), (6, 47, 0.8777, 11), (7, 304, 0.303, 2), (8, 318, 0.0216, 45),
            (14, 5, 0.932, 1), (15, 19, 0.8251, 57), (16, 107, 0.188, 1), (20, 113, 0.9102, 4), (21, 93, 0.7072, 0),

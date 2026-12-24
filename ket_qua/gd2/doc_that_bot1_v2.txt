@@ -1,0 +1,24 @@
+4200 dòng, 30 kịch bản, seed [0, 1, 2, 3]
+seed chọn [0, 1], đo [2, 3]
+
+== that_bot1_v2 ==
+không phòng thủ, tự chọn: Δ 5179 thiệt hại 4915; cỡ tường chọn {0.01: 15, 0.1: 2, 0.25: 1, 0.5: 5, 1.0: 7}
+không tường (m = 0,01), không phòng thủ: Δ 4946, bằng 96% Δ tự chọn
+% cắt [KTC 95%]: Δ tự chọn | thiệt hại tự chọn | Δ cố định m = 1 | thiệt hại cố định m = 1 | Δ tự chọn, mỗi kịch bản một phiếu | Δ cố định m = 1, mỗi kịch bản một phiếu
+cap05     68 [61; 79] | 66 [59; 78] | 75 [68; 91] | 77 [70; 93] | 75 | 87
+cap50     40 [34; 52] | 38 [33; 49] | 44 [37; 70] | 49 [41; 75] | 47 | 72
+dyncap    15 [1; 38] | 15 [1; 40] | 34 [4; 64] | 34 [5; 63] | 11 | 20
+pwr       53 [33; 72] | 52 [32; 74] | 57 [26; 78] | 59 [31; 80] | 67 | 77
+pwrd      99 [97; 100] | 99 [97; 100] | 100 [100; 100] | 100 [100; 100] | 99 | 100
+tat_thuong 69 [63; 80] | 68 [60; 80] | 77 [71; 92] | 78 [72; 94] | 76 | 88
+% cắt Δ tự chọn, theo mức trợ cấp σ/phí = 2 / 4 / 8: cap05 64 / 67 / 70, cap50 39 / 40 / 42, dyncap 6 / 12 / 24, pwr 63 / 58 / 42, pwrd 100 / 99 / 97, tat_thuong 67 / 68 / 73
+% cắt thiệt hại tự chọn, theo mức trợ cấp σ/phí = 2 / 4 / 8: cap05 66 / 64 / 68, cap50 38 / 38 / 38, dyncap 7 / 12 / 25, pwr 65 / 58 / 37, pwrd 100 / 99 / 97, tat_thuong 68 / 69 / 67
+% cắt Δ tự chọn, theo giờ giữ (số vụ ≤ 168: 4, > 168: 4): cap05 63 / 72, cap50 38 / 43, dyncap 8 / 23, pwr 65 / 41, pwrd 100 / 97, tat_thuong 65 / 73
+  pwr trừ cap05, Δ tự chọn: -14 [-39; 2] điểm %
+% cắt thiệt hại tự chọn, theo giờ giữ (số vụ ≤ 168: 4, > 168: 4): cap05 61 / 71, cap50 37 / 40, dyncap 8 / 23, pwr 62 / 42, pwrd 100 / 97, tat_thuong 62 / 74
+  pwr trừ cap05, thiệt hại tự chọn: -14 [-42; 2] điểm %
+farm lúc chưa có tường, so với không phòng thủ: cap05 6%, cap50 52%, dyncap 99%, pwr 0%, pwrd 0%, tat_thuong 0%
+lượt không sập 10% (tính thiệt hại 0), cỡ tường tự chọn: cap05 0, cap50 0, dyncap 3, khong 3, pwr 0, pwrd 0, tat_thuong 0
+trung vị lift_farm (không phòng thủ): 1.06
+trung vị gio_bot_bao_dong_truoc (pwrd): 0.979
+trung vị phần khối lượng farm PWR giữ lại do bot (không phòng thủ): 0.811

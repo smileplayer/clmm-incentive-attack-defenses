@@ -4,7 +4,7 @@
 
 ## Cả nhóm: lưới tác nhân sát thật
 
-> Bản 24/12: bảng mức cắt chính dưới đây đã chạy lại với số đo sửa của vụ 7, 16, 21, 22, 23. Riêng bảng "đổi từng giả định về tác nhân" vẫn là bản 23/12, đang chạy lại.
+> Bản 24/12: bảng mức cắt chính và bảng "đổi từng giả định về tác nhân" dưới đây đã chạy lại với số đo sửa của vụ 7, 16, 21, 22, 23.
 
 Bảng 30 kịch bản trong bài (`ket_qua/gd2/doc_F_at.txt`) giữ nguyên. Lưới mới dùng cùng 30 kịch bản nhưng đổi các chỗ sau theo số đo trên chuỗi:
 
@@ -57,29 +57,46 @@ Mức cắt khi kẻ tấn công tự chọn cỡ tường (30 kịch bản, 4 s
 
 Chỉ PWR đổi đáng kể, vì farmer có lãi mỏng hơn nên bỏ cuộc sớm hơn khi bị trừ thưởng. PWR vẫn kém cap05 13 điểm [−41; 2], nhưng bỏ vụ 22 thì hai biện pháp ngang nhau (61%). Bảng đầy đủ: `ket_qua/gd2/doc_tn_that_v2_2chieu.txt`.
 
+**Chỗ lệch ở giờ xả, tìm ra sáng 24/12.** Trong mỗi giờ farmer mô phỏng chỉ mua, đẩy giá lên trong tick, tới cuối giờ giá mới được kéo về. Kẻ tấn công lại xả ngay sau farmer, nên lệnh xả bắt đầu ở chỗ giá đang lệch. Biện pháp nào làm farmer cày ít đi thì cũng hạ điểm bắt đầu này, và mức cắt Δ bị tính cao hơn thật. Khóa `gia_ngoai_luc_xa` kéo giá về giá ngoài trước lệnh xả. So trên cùng 30 kịch bản, cùng 2 seed:
+
+| Biện pháp | Δ, như các bảng ở đây | Δ, đã kéo giá | Thiệt hại, như các bảng ở đây | Thiệt hại, đã kéo giá |
+|---|---|---|---|---|
+| PWR+D | 85% | 85% | 85% | 85% |
+| warn40 | 72% | 75% | 71% | 71% |
+| tắt hẳn thưởng | 64% | 57% | 65% | 65% |
+| cap05 | 62% | 56% | 62% | 63% |
+| PWR | 39% | 34% | 39% | 40% |
+| cap50 | 37% | 33% | 32% | 34% |
+| dyncap | 19% | 21% | 16% | 22% |
+| delay168 | 16% | 13% | 17% | 17% |
+
+Bốn biện pháp giảm thưởng (tắt thưởng, cap05, cap50, PWR) bị tính cao 5–7 điểm ở cột Δ. Thứ hạng ở cột Δ giữ nguyên cho cả tám biện pháp, và PWR vẫn kém cap05 khoảng 22 điểm. Cột thiệt hại nạn nhân lệch không quá 3 điểm, trừ dyncap (6 điểm), nên khi trích mức tuyệt đối thì dùng cột này. Ở 8 vụ thật chỉ cap50 đổi đáng kể (71% lên 77%, 1 seed), các biện pháp khác lệch không quá 2 điểm. Bảng 30 kịch bản trong bài cũng dùng thứ tự lệnh cũ, chưa đo lệch bao nhiêu. Bảng đầy đủ: `ket_qua/gd2/doc_tn_that_v2_gx.txt`, `ket_qua/that/doc_vu_pwr_tuong_v2_gx.txt`.
+
 **Độ nhạy: chốt nạn nhân lúc giá thủng (`victims_tb`).** Mới có bản 23/12, chưa chạy lại với số đo mới, nên không đưa vào bài. Ở bản đó thứ hạng giữ nguyên trừ dyncap, và PWR kém cap05 23 điểm [−45; −3]. Bảng: `ket_qua/gd2/doc_tn_that_tb.txt`.
 
 **Độ nhạy: đổi từng giả định về tác nhân.** Mỗi lưới 30 kịch bản, 4 seed, 7 biện pháp; số trong bảng là mức cắt Δ khi kẻ tấn công tự chọn cỡ tường.
 
 | Biện pháp | Lưới chính | Giao dịch nền ×0,3 | Bot dày bằng tường | 10 nạn nhân cạnh tranh | Tường dựng sớm |
 |---|---|---|---|---|---|
-| PWR+D | 87% | 92% | 99% | 92% | 84% |
-| tắt hẳn thưởng | 65% | 87% | 69% | 69% | 66% |
-| cap05 | 63% | 85% | 67% | 67% | 64% |
-| PWR | 46% | 66% | 56% | 53% | 39% |
-| cap50 | 34% | 45% | 40% | 36% | 34% |
-| dyncap | 29% | 33% | 0% | 52% | 33% |
-| PWR trừ cap05 (điểm) | −17 [−41; 0] | −19 [−49; −1] | −11 [−32; 2] | −14 [−37; 1] | −25 [−51; −3] |
-| Δ khi gần như không có tường | 57% | 57% | 97% | 100% | 57% |
+| PWR+D | 86% | 91% | 99% | 91% | 83% |
+| tắt hẳn thưởng | 66% | 87% | 69% | 69% | 65% |
+| cap05 | 64% | 84% | 68% | 67% | 62% |
+| PWR | 43% | 62% | 53% | 51% | 35% |
+| cap50 | 34% | 44% | 40% | 33% | 33% |
+| dyncap | 19% | 24% | 15% | 23% | 27% |
+| PWR trừ cap05 (điểm) | −21 [−47; 0] | −22 [−53; 0] | −14 [−39; 2] | −16 [−40; 1] | −28 [−53; −4] |
+| Bỏ vụ 22: PWR so với cap05 | 52 / 61 | 75 / 83 | 64 / 66 | 60 / 65 | 42 / 60 |
+| Δ khi gần như không có tường | 56% | 55% | 96% | 100% | 57% |
 
-- PWR+D đứng đầu, rồi tới tắt thưởng và cap05, PWR đứng sau, ở cả năm lưới. Kết luận "PWR một mình không hơn cap05" không dựa vào một giả định nào trong bảng.
-- Mức cắt của các biện pháp giảm thưởng phụ thuộc mạnh vào lượng giao dịch không vì thưởng: bớt lượng này còn 0,3 lần thì cap05 tăng từ 63% lên 85%. Số tuyệt đối vì vậy chỉ nên đọc theo thứ hạng.
-- **dyncap mất tác dụng khi bot dày bằng tường** (0%): nền đã cao sẵn nên tường không làm thanh khoản tăng đủ để kích hoạt.
-- **Có lúc kẻ tấn công không cần tường.** Khi nạn nhân cạnh tranh nhau, hoặc bot đã dày, tường bằng 1% cỡ gốc cho Δ ngang tường đủ cỡ: riêng phần thưởng đã đủ kéo LP vào. Câu "tường hút nạn nhân" trong bài cần kèm điều kiện này.
+- PWR+D đứng đầu, rồi tới tắt thưởng và cap05, PWR đứng sau, ở cả năm lưới. Bỏ bất kỳ vụ nào thì PWR vẫn dưới cap05. Kết luận "PWR một mình không hơn cap05" không dựa vào một giả định nào trong bảng.
+- Riêng khi giao dịch nền còn 0,3 lần, PWR+D chỉ hơn mốc tắt thưởng 4 điểm [−8; 13], chưa đủ để nói là hơn.
+- Mức cắt của các biện pháp giảm thưởng phụ thuộc mạnh vào lượng giao dịch không vì thưởng: bớt lượng này còn 0,3 lần thì cap05 tăng từ 64% lên 84%. Số tuyệt đối vì vậy chỉ nên đọc theo thứ hạng.
+- **dyncap hầu như chỉ làm được việc ở vụ 22 và 23**: 48–70% ở cả năm lưới. Sáu vụ còn lại phần lớn gần 0; cao nhất là 43% ở vụ 16 khi tường dựng sớm.
+- **Có lúc kẻ tấn công không cần tường.** Khi nạn nhân cạnh tranh nhau, hoặc bot đã dày, tường bằng 1% cỡ gốc cho Δ gần bằng tường tự chọn cỡ (100% và 96%): riêng phần thưởng đã đủ kéo LP vào. Câu "tường hút nạn nhân" trong bài cần kèm điều kiện này.
 
-Bảng đầy đủ: `ket_qua/gd2/doc_that_nen03.txt`, `doc_that_bot1.txt`, `doc_that_canh_tranh.txt`, `doc_that_giu_som.txt`.
+Bảng đầy đủ: `ket_qua/gd2/doc_that_nen03_v2.txt`, `doc_that_bot1_v2.txt`, `doc_that_canh_tranh_v2.txt`, `doc_that_giu_som_v2.txt` (file cùng tên không có `_v2` là bản 23/12).
 
-**Đính chính cột thiệt hại ở cỡ tường cố định.** Bản đẩy lên sáng 23/12 tính nhầm kẻ tấn công thành nạn nhân ở những lượt không còn nạn nhân nào (sai số làm tròn của tường vượt ngưỡng "còn thanh khoản"). Đã chạy lại các dòng đó; chỉ các cột về nạn nhân đổi, Δ và mọi cột còn lại giữ nguyên. Hai bảng ở trên không đổi. Cột "thiệt hại cố định m = 1" trong `doc_tn_that.txt` đổi nhiều (PWR+D 82 → 98, warn40 49 → 80, cap05 60 → 70, cap50 19 → 44). Bảng 30 kịch bản trong bài (`doc_F_at.txt`) chỉ đổi hai đầu khoảng tin cậy, mỗi chỗ 1 điểm (cap50 [80; 95] → [80; 96], dyncap [92; 99] → [93; 99]). Các bảng cũ hơn (`tomtat_tdsc_*`, `quet_rho_*`) chưa chạy lại; mỗi bảng có nhiều nhất khoảng 150 dòng có thể dính.
+**Đính chính cột thiệt hại ở cỡ tường cố định (chỉ về các bảng bản 23/12).** Bản đẩy lên sáng 23/12 tính nhầm kẻ tấn công thành nạn nhân ở những lượt không còn nạn nhân nào (sai số làm tròn của tường vượt ngưỡng "còn thanh khoản"). Đã chạy lại các dòng đó; chỉ các cột về nạn nhân đổi, Δ và mọi cột còn lại giữ nguyên. Cột "thiệt hại cố định m = 1" trong `doc_tn_that.txt` đổi nhiều (PWR+D 82 → 98, warn40 49 → 80, cap05 60 → 70, cap50 19 → 44). Bảng 30 kịch bản trong bài (`doc_F_at.txt`) chỉ đổi hai đầu khoảng tin cậy, mỗi chỗ 1 điểm (cap50 [80; 95] → [80; 96], dyncap [92; 99] → [93; 99]). Các bảng cũ hơn (`tomtat_tdsc_*`, `quet_rho_*`) chưa chạy lại; mỗi bảng có nhiều nhất khoảng 150 dòng có thể dính.
 
 ## Cả nhóm: số mới của 8 vụ thật (E7)
 
@@ -113,14 +130,14 @@ Mức cắt Δ theo từng vụ (nạn nhân chạy theo phí, σ/phí = 4, 3 se
 
 - **Trần động (dyncap) tụt từ 86% xuống 28%.** Luật chỉ báo khi thanh khoản tăng mạnh so với trước. Ở vụ 4, 7, 16, 20, 21 bể đã dày sẵn nên không có cú tăng nào để báo. Áp luật này lên thanh khoản thật của 8 vụ cũng cho kết quả báo hay không báo như vậy.
 - **Cùng kết luận với lưới 30 kịch bản:** PWR một mình không hơn cap05. PWR không cắt được gì ở vụ 4, 7 và 22, vì ở đó có nhiều thanh khoản già hơn 168 giờ nên farmer vẫn được trả thưởng. Ở vụ 4 và 22 phần già là chính bức tường (55% và 83% tường lúc rút). Ở vụ 7 là một lô LP khác dày bằng 1,12 lần tường, đứng suốt từ lúc dựng tường.
-- **Kết quả của trả trễ và PWR phụ thuộc cách tính phí của farmer.** Bảng trên cho farmer trả phí một lượt mua. Ví cày thật mua rồi bán lại, tức trả hai lượt. Tính hai lượt thì delay168 từ 0 lên 93, PWR từ 55 lên 82, PWR 336 từ 81 lên 88, các biện pháp khác lệch không quá 1 điểm. Hai số đầu còn phụ thuộc mức thưởng: bảng này đặt thưởng 4 lần phí, đổi sang 5 lần (gần số ước từ dữ liệu thật hơn) thì delay168 còn 37 và PWR còn 71 (1 seed). Đừng trích riêng con số 93. Việc này cần nhóm chốt (mục 9).
+- **Kết quả của trả trễ và PWR phụ thuộc cách tính phí của farmer.** Bảng trên cho farmer trả phí một lượt mua. Ví cày thật mua rồi bán lại, tức trả hai lượt. Tính hai lượt thì delay168 từ 0 lên 93, PWR từ 55 lên 82, PWR 336 từ 81 lên 88, các biện pháp khác lệch không quá 1 điểm. Hai số đầu còn phụ thuộc mức thưởng: bảng này đặt thưởng 4 lần phí, đổi sang 5 lần (gần số ước từ dữ liệu thật hơn) thì delay168 còn 37 và PWR còn 70. Đừng trích riêng con số 93. Việc này cần nhóm chốt (mục 9).
 - **Năm vụ 4, 7, 20, 21, 23 không phân biệt được các mức trần.** Ở đó cap50, cap05 và tắt hẳn thưởng đều ra đúng 100%, vì chỉ cần giảm một nửa thưởng là phí không còn bù nổi rủi ro và nạn nhân không nạp. Phân biệt được chỉ có vụ 8, 16, 22.
 - **Phân loại ví cày không đổi kết luận.** Nếu chỉ coi ví mua hoặc bán một chiều là không cày thưởng thì cap05 và tắt thưởng cắt 100%, cap50 83%, PWR 63%, dyncap 23%. Khác biệt nằm ở vụ 8 và 16, nên khi viết bài nên ghi cả hai cách như một khoảng.
 - **Vụ 8 phụ thuộc lúc đo nền:** nền ở tick tường bằng 0,77 lần tường lúc 6 giờ trước khi rút nhưng 1,77 lần trong giờ cuối.
 - Thiệt hại tính theo từng lô: lô rút trước lệnh xả tính ở giá lúc rút, phần còn kẹt tính ở giá trung bình một giờ từ lệnh sập như Lu et al. Vụ 22 giá hồi gần hết trong hai giờ nên thiệt hại theo cách này gần 0; tính ở giá ngay sau xả thì mức cắt không đổi.
 - Mỗi vụ một phiếu. Chưa gộp theo USD vì nhóm chưa chốt cách quy đổi.
 
-Bảng đầy đủ: `ket_qua/that/doc_vu_pwr_tuong_v2.txt`; farmer trả phí hai lượt: `doc_vu_pwr_tuong_v2_2chieu.txt`; đổi cách phân loại ví: `doc_vu_pwr_tuong_1chieu_v2.txt`. Các file cùng tên không có `v2` là bản cũ.
+Bảng đầy đủ: `ket_qua/that/doc_vu_pwr_tuong_v2.txt`; farmer trả phí hai lượt: `doc_vu_pwr_tuong_v2_2chieu.txt`, thêm thưởng 5 lần phí: `doc_vu_pwr_tuong_v2_2chieu_s5.txt`; đổi cách phân loại ví: `doc_vu_pwr_tuong_1chieu_v2.txt`. Các file cùng tên không có `v2` là bản cũ.
 
 ## Cả nhóm: cảnh báo của PWR+D bật gần như suốt ở bể thật
 

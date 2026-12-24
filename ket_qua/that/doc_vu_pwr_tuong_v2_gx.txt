@@ -1,0 +1,107 @@
+['kich_ban_vu_min_swap_cVgop_lu_dong_pwr_tuong_v2_gx.csv'] 160 dòng, trùng khóa 0
+
+thiệt hại nạn nhân (từng lô, phần kẹt theo giá trung bình một giờ từ lệnh sập), adaptive: % bị cắt so với không phòng thủ (cột khong: mức gốc, token1 của riêng từng vụ)
+bp                gio_giu    khong  cap50  cap05  delay168  dyncap  warn40    pwr  pwr336   pwrd  tat_thuong
+scenario_id                                                                                                 
+VU_0x9485_-59718     93.0    701.3  100.0  100.0      -0.0     0.0   100.0  100.0   100.0  100.0       100.0
+VU_0xa207_37261     102.0   1036.0  100.0  100.0     -18.0   100.0   100.0  100.0   100.0  100.0       100.0
+VU_0x8a37_20556     111.0  11606.1   34.0   63.0      -0.0     0.0    79.0   66.0    66.0  100.0        66.0
+VU_0x9485_-53450    126.0    211.8  100.0  100.0       0.0     0.0   100.0  100.0   100.0  100.0       100.0
+VU_0x380a_26369     302.0    904.5  100.0  100.0       0.0     0.0   100.0    0.0   100.0  100.0       100.0
+VU_0x430d_58118     334.0    280.2  100.0  100.0       0.0     0.0   100.0   -0.0   100.0  100.0       100.0
+VU_0x430d_59769     367.0   5705.1   38.0   81.0      -1.0    62.0   100.0   64.0    75.0  100.0        75.0
+VU_0x985c_29918    1018.0      3.2   52.0  100.0       0.0    78.0    87.0   -2.0    -8.0   87.0       100.0
+  trung bình, mỗi vụ một phiếu: {'cap50': 78, 'cap05': 93, 'delay168': -2, 'dyncap': 30, 'warn40': 96, 'pwr': 53, 'pwr336': 79, 'pwrd': 98, 'tat_thuong': 93} | trung vị: {'cap50': 100, 'cap05': 100, 'delay168': 0, 'dyncap': 0, 'warn40': 100, 'pwr': 65, 'pwr336': 100, 'pwrd': 100, 'tat_thuong': 100}
+
+thiệt hại nạn nhân (từng lô, phần kẹt theo giá trung bình một giờ từ lệnh sập), omniscient: % bị cắt so với không phòng thủ (cột khong: mức gốc, token1 của riêng từng vụ)
+bp                gio_giu    khong  cap50  cap05  delay168  dyncap  warn40    pwr  pwr336   pwrd  tat_thuong
+scenario_id                                                                                                 
+VU_0x9485_-59718     93.0    701.3  100.0  100.0       0.0     0.0   100.0  100.0   100.0  100.0       100.0
+VU_0xa207_37261     102.0    738.0  100.0  100.0       0.0   100.0   100.0  100.0   100.0  100.0       100.0
+VU_0x8a37_20556     111.0  11039.6   34.0   67.0      -0.0     0.0    76.0   71.0    71.0  100.0        71.0
+VU_0x9485_-53450    126.0    204.1  100.0  100.0       0.0     0.0   100.0  100.0   100.0  100.0       100.0
+VU_0x380a_26369     302.0    893.9  100.0  100.0       0.0     0.0   100.0    0.0   100.0  100.0       100.0
+VU_0x430d_58118     334.0    279.5  100.0  100.0       0.0     0.0   100.0   -0.0   100.0  100.0       100.0
+VU_0x430d_59769     367.0   5712.3   39.0   81.0       0.0    62.0   100.0   76.0    76.0  100.0        76.0
+VU_0x985c_29918    1018.0      3.1   55.0  100.0       0.0    90.0    85.0   -7.0   -36.0   86.0       100.0
+  trung bình, mỗi vụ một phiếu: {'cap50': 79, 'cap05': 93, 'delay168': 0, 'dyncap': 31, 'warn40': 95, 'pwr': 55, 'pwr336': 76, 'pwrd': 98, 'tat_thuong': 93} | trung vị: {'cap50': 100, 'cap05': 100, 'delay168': 0, 'dyncap': 0, 'warn40': 100, 'pwr': 73, 'pwr336': 100, 'pwrd': 100, 'tat_thuong': 100}
+
+thiệt hại nạn nhân (từng lô, phần kẹt theo giá ngay sau xả), adaptive: % bị cắt so với không phòng thủ (cột khong: mức gốc, token1 của riêng từng vụ)
+bp                gio_giu    khong  cap50  cap05  delay168  dyncap  warn40    pwr  pwr336   pwrd  tat_thuong
+scenario_id                                                                                                 
+VU_0x9485_-59718     93.0   1145.1  100.0  100.0      -0.0     0.0   100.0  100.0   100.0  100.0       100.0
+VU_0xa207_37261     102.0   6548.6  100.0  100.0     -18.0   100.0   100.0  100.0   100.0  100.0       100.0
+VU_0x8a37_20556     111.0  15973.4   34.0   63.0       0.0     0.0    79.0   66.0    66.0  100.0        66.0
+VU_0x9485_-53450    126.0    212.8  100.0  100.0       0.0     0.0   100.0  100.0   100.0  100.0       100.0
+VU_0x380a_26369     302.0   2922.0  100.0  100.0       0.0     0.0   100.0    0.0   100.0  100.0       100.0
+VU_0x430d_58118     334.0    292.3  100.0  100.0       0.0     0.0   100.0   -0.0   100.0  100.0       100.0
+VU_0x430d_59769     367.0   5998.5   38.0   81.0      -1.0    62.0   100.0   64.0    75.0  100.0        75.0
+VU_0x985c_29918    1018.0   7894.5   52.0  100.0       0.0    78.0    87.0    0.0    -6.0   87.0       100.0
+  trung bình, mỗi vụ một phiếu: {'cap50': 78, 'cap05': 93, 'delay168': -2, 'dyncap': 30, 'warn40': 96, 'pwr': 54, 'pwr336': 79, 'pwrd': 98, 'tat_thuong': 93} | trung vị: {'cap50': 100, 'cap05': 100, 'delay168': 0, 'dyncap': 0, 'warn40': 100, 'pwr': 65, 'pwr336': 100, 'pwrd': 100, 'tat_thuong': 100}
+
+thiệt hại nạn nhân (từng lô, phần kẹt theo giá ngay sau xả), omniscient: % bị cắt so với không phòng thủ (cột khong: mức gốc, token1 của riêng từng vụ)
+bp                gio_giu    khong  cap50  cap05  delay168  dyncap  warn40    pwr  pwr336   pwrd  tat_thuong
+scenario_id                                                                                                 
+VU_0x9485_-59718     93.0   1145.1  100.0  100.0       0.0     0.0   100.0  100.0   100.0  100.0       100.0
+VU_0xa207_37261     102.0   4665.2  100.0  100.0       0.0   100.0   100.0  100.0   100.0  100.0       100.0
+VU_0x8a37_20556     111.0  15193.8   34.0   67.0       0.0     0.0    76.0   71.0    71.0  100.0        71.0
+VU_0x9485_-53450    126.0    205.1  100.0  100.0       0.0     0.0   100.0  100.0   100.0  100.0       100.0
+VU_0x380a_26369     302.0   2888.0  100.0  100.0       0.0     0.0   100.0    0.0   100.0  100.0       100.0
+VU_0x430d_58118     334.0    291.5  100.0  100.0       0.0     0.0   100.0    0.0   100.0  100.0       100.0
+VU_0x430d_59769     367.0   6006.1   39.0   81.0       0.0    62.0   100.0   76.0    76.0  100.0        76.0
+VU_0x985c_29918    1018.0   7507.4   54.0  100.0       0.0    90.0    86.0   -5.0   -30.0   86.0       100.0
+  trung bình, mỗi vụ một phiếu: {'cap50': 79, 'cap05': 93, 'delay168': 0, 'dyncap': 31, 'warn40': 95, 'pwr': 55, 'pwr336': 77, 'pwrd': 98, 'tat_thuong': 93} | trung vị: {'cap50': 100, 'cap05': 100, 'delay168': 0, 'dyncap': 0, 'warn40': 100, 'pwr': 73, 'pwr336': 100, 'pwrd': 100, 'tat_thuong': 100}
+
+thiệt hại nạn nhân (công thức gộp của Lu, giá trung bình một giờ), adaptive: % bị cắt so với không phòng thủ (cột khong: mức gốc, token1 của riêng từng vụ)
+bp                gio_giu    khong  cap50  cap05  delay168  dyncap  warn40    pwr  pwr336   pwrd  tat_thuong
+scenario_id                                                                                                 
+VU_0x9485_-59718     93.0      0.0    NaN    NaN      -inf     NaN     NaN    NaN     NaN    NaN         NaN
+VU_0xa207_37261     102.0   1053.1  100.0  100.0     -18.0   100.0   100.0  100.0   100.0  100.0       100.0
+VU_0x8a37_20556     111.0  11873.1   34.0   59.0       0.0     0.0    61.0   62.0    62.0  100.0        62.0
+VU_0x9485_-53450    126.0      0.0    NaN    NaN       NaN     NaN     NaN    NaN     NaN    NaN         NaN
+VU_0x380a_26369     302.0   3226.3  100.0  100.0       0.0     0.0   100.0   40.0   100.0  100.0       100.0
+VU_0x430d_58118     334.0    433.1  100.0  100.0       0.0     0.0   100.0   18.0   100.0  100.0       100.0
+VU_0x430d_59769     367.0   5557.4   38.0   79.0      -2.0    60.0   100.0   42.0    58.0  100.0        58.0
+VU_0x985c_29918    1018.0      4.0   51.0  100.0       3.0    80.0    85.0   -5.0    10.0   87.0       100.0
+  chỉ 6/8 vụ có mức gốc lớn hơn 0; bỏ: ['0x9485_-53450', '0x9485_-59718']
+  trung bình, mỗi vụ một phiếu: {'cap50': 71, 'cap05': 90, 'delay168': -3, 'dyncap': 40, 'warn40': 91, 'pwr': 43, 'pwr336': 72, 'pwrd': 98, 'tat_thuong': 87} | trung vị: {'cap50': 75, 'cap05': 100, 'delay168': 0, 'dyncap': 30, 'warn40': 100, 'pwr': 41, 'pwr336': 81, 'pwrd': 100, 'tat_thuong': 100}
+
+thiệt hại nạn nhân (công thức gộp của Lu, giá trung bình một giờ), omniscient: % bị cắt so với không phòng thủ (cột khong: mức gốc, token1 của riêng từng vụ)
+bp                gio_giu    khong  cap50  cap05  delay168  dyncap  warn40    pwr  pwr336   pwrd  tat_thuong
+scenario_id                                                                                                 
+VU_0x9485_-59718     93.0      0.0    NaN    NaN       NaN     NaN     NaN    NaN     NaN    NaN         NaN
+VU_0xa207_37261     102.0    718.1  100.0  100.0       0.0   100.0   100.0  100.0   100.0  100.0       100.0
+VU_0x8a37_20556     111.0  11399.2   33.0   60.0      -0.0     0.0    57.0   64.0    64.0  100.0        64.0
+VU_0x9485_-53450    126.0      0.0    NaN    NaN       NaN     NaN     NaN    NaN     NaN    NaN         NaN
+VU_0x380a_26369     302.0   3280.1  100.0  100.0       0.0     0.0   100.0   26.0   100.0  100.0       100.0
+VU_0x430d_58118     334.0    428.3  100.0  100.0       0.0     0.0   100.0   -0.0   100.0  100.0       100.0
+VU_0x430d_59769     367.0   5535.8   39.0   79.0       0.0    52.0   100.0   58.0    58.0  100.0        58.0
+VU_0x985c_29918    1018.0      3.8   52.0  100.0       0.0    91.0    84.0  -34.0   -44.0   86.0       100.0
+  chỉ 6/8 vụ có mức gốc lớn hơn 0; bỏ: ['0x9485_-53450', '0x9485_-59718']
+  trung bình, mỗi vụ một phiếu: {'cap50': 71, 'cap05': 90, 'delay168': 0, 'dyncap': 41, 'warn40': 90, 'pwr': 36, 'pwr336': 63, 'pwrd': 98, 'tat_thuong': 87} | trung vị: {'cap50': 76, 'cap05': 100, 'delay168': 0, 'dyncap': 26, 'warn40': 100, 'pwr': 42, 'pwr336': 82, 'pwrd': 100, 'tat_thuong': 100}
+
+lợi tăng thêm, adaptive: % bị cắt so với không phòng thủ (cột khong: mức gốc, token1 của riêng từng vụ)
+bp                gio_giu    khong  cap50  cap05  delay168  dyncap  warn40    pwr  pwr336   pwrd  tat_thuong
+scenario_id                                                                                                 
+VU_0x9485_-59718     93.0   1145.1  100.0  100.0      -0.0     0.0   100.0  100.0   100.0  100.0       100.0
+VU_0xa207_37261     102.0   5055.0  100.0  100.0      -0.0   100.0   100.0  100.0   100.0  100.0       100.0
+VU_0x8a37_20556     111.0  11519.3   29.0   56.0      -0.0     0.0    81.0   60.0    60.0  100.0        60.0
+VU_0x9485_-53450    126.0    131.8  100.0  100.0       0.0     0.0   100.0  100.0   100.0  100.0       100.0
+VU_0x380a_26369     302.0   1564.1  100.0  100.0       0.0     0.0   100.0    0.0   100.0  100.0       100.0
+VU_0x430d_58118     334.0    219.5  100.0  100.0       0.0     0.0   100.0   -0.0   100.0  100.0       100.0
+VU_0x430d_59769     367.0   5214.8   36.0   78.0       0.0    58.0   100.0   71.0    84.0  100.0        84.0
+VU_0x985c_29918    1018.0   6533.0   49.0  100.0       0.0    75.0    90.0   11.0     4.0   90.0       100.0
+  trung bình, mỗi vụ một phiếu: {'cap50': 77, 'cap05': 92, 'delay168': 0, 'dyncap': 29, 'warn40': 96, 'pwr': 55, 'pwr336': 81, 'pwrd': 99, 'tat_thuong': 93} | trung vị: {'cap50': 100, 'cap05': 100, 'delay168': 0, 'dyncap': 0, 'warn40': 100, 'pwr': 65, 'pwr336': 100, 'pwrd': 100, 'tat_thuong': 100}
+
+lợi tăng thêm, omniscient: % bị cắt so với không phòng thủ (cột khong: mức gốc, token1 của riêng từng vụ)
+bp                gio_giu    khong  cap50  cap05  delay168  dyncap  warn40    pwr  pwr336   pwrd  tat_thuong
+scenario_id                                                                                                 
+VU_0x9485_-59718     93.0   1145.1  100.0  100.0       0.0     0.0   100.0  100.0   100.0  100.0       100.0
+VU_0xa207_37261     102.0   4652.3  100.0  100.0       0.0   100.0   100.0  100.0   100.0  100.0       100.0
+VU_0x8a37_20556     111.0  10852.5   28.0   62.0       0.0     0.0    79.0   66.0    66.0  100.0        66.0
+VU_0x9485_-53450    126.0    131.8  100.0  100.0       0.0     0.0   100.0  100.0   100.0  100.0       100.0
+VU_0x380a_26369     302.0   1545.9  100.0  100.0       0.0     0.0   100.0    0.0   100.0  100.0       100.0
+VU_0x430d_58118     334.0    219.0  100.0  100.0       0.0     0.0   100.0    0.0   100.0  100.0       100.0
+VU_0x430d_59769     367.0   5216.3   37.0   78.0       0.0    58.0   100.0   84.0    84.0  100.0        84.0
+VU_0x985c_29918    1018.0   6213.7   52.0  100.0       0.0    89.0    89.0    0.0    -0.0   89.0       100.0
+  trung bình, mỗi vụ một phiếu: {'cap50': 77, 'cap05': 92, 'delay168': 0, 'dyncap': 31, 'warn40': 96, 'pwr': 56, 'pwr336': 81, 'pwrd': 99, 'tat_thuong': 94} | trung vị: {'cap50': 100, 'cap05': 100, 'delay168': 0, 'dyncap': 0, 'warn40': 100, 'pwr': 75, 'pwr336': 100, 'pwrd': 100, 'tat_thuong': 100}

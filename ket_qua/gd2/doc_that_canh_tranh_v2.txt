@@ -1,0 +1,24 @@
+4200 dòng, 30 kịch bản, seed [0, 1, 2, 3]
+seed chọn [0, 1], đo [2, 3]
+
+== that_canh_tranh_v2 ==
+không phòng thủ, tự chọn: Δ 8317 thiệt hại 7312; cỡ tường chọn {0.01: 29, 0.1: 1}
+không tường (m = 0,01), không phòng thủ: Δ 8335, bằng 100% Δ tự chọn
+% cắt [KTC 95%]: Δ tự chọn | thiệt hại tự chọn | Δ cố định m = 1 | thiệt hại cố định m = 1 | Δ tự chọn, mỗi kịch bản một phiếu | Δ cố định m = 1, mỗi kịch bản một phiếu
+cap05     67 [61; 74] | 59 [48; 68] | 92 [89; 97] | 93 [90; 98] | 63 | 95
+cap50     33 [27; 39] | 17 [-7; 33] | 50 [36; 77] | 46 [22; 87] | 31 | 77
+dyncap    23 [8; 40] | 14 [-8; 41] | 35 [6; 78] | 25 [5; 65] | 18 | 23
+pwr       51 [31; 67] | 42 [5; 63] | 71 [24; 96] | 80 [46; 97] | 50 | 80
+pwrd      91 [84; 96] | 89 [79; 94] | 100 [100; 100] | 100 [100; 100] | 93 | 100
+tat_thuong 69 [63; 76] | 67 [54; 73] | 94 [90; 98] | 97 [93; 99] | 66 | 96
+% cắt Δ tự chọn, theo mức trợ cấp σ/phí = 2 / 4 / 8: cap05 66 / 67 / 67, cap50 34 / 35 / 29, dyncap 17 / 15 / 36, pwr 63 / 50 / 42, pwrd 95 / 93 / 87, tat_thuong 69 / 69 / 70
+% cắt thiệt hại tự chọn, theo mức trợ cấp σ/phí = 2 / 4 / 8: cap05 68 / 53 / 56, cap50 29 / 18 / 2, dyncap 12 / 2 / 29, pwr 69 / 31 / 22, pwrd 95 / 91 / 79, tat_thuong 74 / 61 / 64
+% cắt Δ tự chọn, theo giờ giữ (số vụ ≤ 168: 4, > 168: 4): cap05 63 / 71, cap50 28 / 37, dyncap 16 / 31, pwr 66 / 35, pwrd 95 / 87, tat_thuong 65 / 73
+  pwr trừ cap05, Δ tự chọn: -16 [-40; 1] điểm %
+% cắt thiệt hại tự chọn, theo giờ giữ (số vụ ≤ 168: 4, > 168: 4): cap05 52 / 67, cap50 6 / 30, dyncap -7 / 38, pwr 63 / 19, pwrd 93 / 84, tat_thuong 63 / 71
+  pwr trừ cap05, thiệt hại tự chọn: -17 [-59; 9] điểm %
+farm lúc chưa có tường, so với không phòng thủ: cap05 6%, cap50 52%, dyncap 99%, pwr 0%, pwrd 0%, tat_thuong 0%
+lượt không sập 10% (tính thiệt hại 0), cỡ tường tự chọn: cap05 1, cap50 7, dyncap 9, khong 10, pwr 3, pwrd 0, tat_thuong 0
+trung vị lift_farm (không phòng thủ): 1.06
+trung vị gio_bot_bao_dong_truoc (pwrd): 0.979
+trung vị phần khối lượng farm PWR giữ lại do bot (không phòng thủ): 0.320

@@ -106,13 +106,16 @@ def _kiem_pwr(out, cot: list | None, pwr: bool) -> None:
         raise ValueError(f"{out} đo với pwr = {not pwr}, không nối tiếp được. Dùng --out file khác.")
 
 
+BIEN_THE_THUONG = {False: "f001", True: "f001_s5"}
+
+
 def ten_file(min_: bool = False, tham_so: str = "cu", c_V_gop: bool = False, theo_lu: bool = False,
              dong_sau: bool = False, pwr: bool = False, nhanh: bool = False, tuong_that: bool = False, khac: str = "mac_dinh",
-             moc_ben: bool = False, nen_truoc: bool = False, hai_chieu: bool = False) -> str:
+             moc_ben: bool = False, nen_truoc: bool = False, hai_chieu: bool = False, thuong_5: bool = False, gia_xa: bool = False) -> str:
     return ("kich_ban_vu" + ("_min" if min_ else "") + THAM_SO[tham_so][0] + ("_cVgop" if c_V_gop else "") + ("_lu" if theo_lu else "")
             + ("_dong" if dong_sau else "") + ("_pwr" if pwr else "") + ("_tuong" if tuong_that else "")
             + ("_1chieu" if khac == "mot_chieu" else "") + ("_v2" if moc_ben and nen_truoc else "_ben" if moc_ben else "_truoc" if nen_truoc else "")
-            + ("_2chieu" if hai_chieu else "") + ("_nhanh" if nhanh else "") + ".csv")
+            + ("_2chieu" if hai_chieu else "") + ("_s5" if thuong_5 else "") + ("_gx" if gia_xa else "") + ("_nhanh" if nhanh else "") + ".csv")
 
 
 class _DanhSachKhongSaoChep(list):
@@ -397,10 +400,11 @@ def dem_thieu(out: Path, seeds: int, **cau_hinh) -> tuple[int, int, int, int]:
     return sum(_khoa_luot(v) not in da_co for v in viec), len(viec), len(ds), len({v[3] for v in viec})
 
 
-def cfg_chung(vu: dict, engine: str, theo_lu: bool, dong_sau: bool, pwr: bool, tuong_that: bool, hai_chieu: bool = False) -> dict:
+def cfg_chung(vu: dict, engine: str, theo_lu: bool, dong_sau: bool, pwr: bool, tuong_that: bool, hai_chieu: bool = False,
+              gia_xa: bool = False) -> dict:
     """cfg thêm giống nhau ở mọi biện pháp và loại nạn nhân của một vụ."""
     return {"engine": engine, **(DAT_THEO_LU if theo_lu else {}), **(CFG_PWR if pwr else {}),
-            **({"farmer_hai_chieu": True} if hai_chieu else {}),
+            **({"farmer_hai_chieu": True} if hai_chieu else {}), **({"gia_ngoai_luc_xa": True} if gia_xa else {}),
             **({"arb_truoc_nn": True, "do_V_luc_rut": True, "victim_phan_ung": NN_DONG_BANG} if tuong_that else {}),
             **({"dong_sau_sap": [[r, y * vu.get("ti_L_A", 1.0)] for r, y in dong_cua_vu(vu["id"])]} if dong_sau else {})}
 
@@ -409,13 +413,14 @@ def chay(seeds: int, out: Path, nhanh: bool = False, k_max: float = 1.01, min_: 
          phan: tuple[int, int] | None = None, engine: str = "int_nhanh",
          tham_so: str = "cu", c_V_gop: bool = False, theo_lu: bool = False, dong_sau: bool = False,
          pwr: bool = False, bp: list[str] | None = None, tuong_that: bool = False, khac: str = "mac_dinh",
-         moc_ben: bool = False, nen_truoc: bool = False, hai_chieu: bool = False) -> None:
+         moc_ben: bool = False, nen_truoc: bool = False, hai_chieu: bool = False, thuong_5: bool = False, gia_xa: bool = False) -> None:
     if dong_sau and not theo_lu:
         raise ValueError("--dong_sau cần đi cùng --theo_lu (bể cạn thì giá phải chạy tới giới hạn lệnh)")
     warnings.filterwarnings("ignore")
     bang = BP_VU_PWR_H if pwr else BP_VU
     ds, viec = danh_sach_luot(seeds, nhanh, k_max, min_, tham_so, pwr, bp, tuong_that, khac, moc_ben, nen_truoc)
-    ban = {"moc_ben": moc_ben, "nen_truoc": nen_truoc, "farmer_hai_chieu": hai_chieu}
+    ban = {"moc_ben": moc_ben, "nen_truoc": nen_truoc, "farmer_hai_chieu": hai_chieu, "thuong_5_phi": thuong_5, "gia_ngoai_luc_xa": gia_xa}
+    bien_the = BIEN_THE_THUONG[thuong_5]
     if tuong_that:
         from scenarios.quet_tn_that import luot_kem_doi_chung
 
@@ -450,19 +455,19 @@ def chay(seeds: int, out: Path, nhanh: bool = False, k_max: float = 1.01, min_: 
     with out.open("a", encoding="utf-8", newline="") as f, (chay_nhe_meta() if pwr else contextlib.nullcontext()):
         w = None
         for i, (vu, bp, vt, sd) in enumerate(viec):
-            cfg_them, cot_them = cfg_chung(vu, engine, theo_lu, dong_sau, pwr, tuong_that, hai_chieu), None
+            cfg_them, cot_them = cfg_chung(vu, engine, theo_lu, dong_sau, pwr, tuong_that, hai_chieu, gia_xa), None
             if c_V_gop:
                 h = 1.0
                 if vt != "omniscient":
                     if vu["id"] not in ti_so:
-                        ti_so[vu["id"]] = ti_so_kich_ban(vu, "f001", cfg_them)
+                        ti_so[vu["id"]] = ti_so_kich_ban(vu, bien_the, cfg_them)
                     h = ti_so[vu["id"]]
                     cfg_them[COT_C_V_GOP] = h
                 cot_them = {COT_C_V_GOP: h}
             if tuong_that:
                 cot_them = {**(cot_them or {}), COT_ARB_TRUOC: 1}
             mot = (lambda *a, **k: luot_kem_doi_chung(*a, **k)[0]) if tuong_that else dong_ket_qua
-            r = mot(vu, bp, vt, sd, None, bang, "f001", cfg_them=cfg_them, cot_them=cot_them)
+            r = mot(vu, bp, vt, sd, None, bang, bien_the, cfg_them=cfg_them, cot_them=cot_them)
             r.update(ghi_chu=vu.get("ghi_chu", ""), kho=vu["attacker_inventory"], giu_tuong=vu["t_0"] - vu["t_m"], k_that=vu["k_that"], buoc_con=vu.get("buoc_con", 1), farm_phu=vu.get("farm_phu", float("nan")))
             if theo_lu:
                 r["theo_lu"] = 1
@@ -509,16 +514,18 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--moc_ben", action="store_true", help="số đo lúc rút theo lần giá rời tick kéo dài từ 10 phút thay cho lần rời đầu của Lu (cần --tuong_that); đuôi _ben, đi cùng --nen_truoc thì _v2")
     ap.add_argument("--nen_truoc", action="store_true", help="48 giờ trước khi dựng tường, bể dày đúng như đo trên chuỗi (cần --tuong_that); đuôi _truoc, đi cùng --moc_ben thì _v2")
     ap.add_argument("--farmer_hai_chieu", action="store_true", help="độ nhạy: farmer trả phí cả lượt mua lẫn lượt bán lại; file ra thêm đuôi _2chieu")
+    ap.add_argument("--thuong_5_phi", action="store_true", help="độ nhạy: phần thưởng bằng 5 lần phí một lượt thay cho 4 lần; file ra thêm đuôi _s5")
+    ap.add_argument("--gia_ngoai_luc_xa", action="store_true", help="arbitrageur kéo giá bể về giá ngoài ngay trước lệnh xả; file ra thêm đuôi _gx")
     ap.add_argument("--bp", default=None, help="chỉ chạy các biện pháp này, cách nhau dấu phẩy (ví dụ pwr,pwrd,pwrd1d; pwr*, pwrd* cần --pwr; pwr336, pwr504, pwrd336, pwrd504 chỉ chạy khi nêu ở đây); mặc định: mọi biện pháp của bảng như cũ")
     a = ap.parse_args(argv)
-    ten = ten_file(a.min_, a.tham_so, a.c_V_gop, a.theo_lu, a.dong_sau, a.pwr, a.nhanh, a.tuong_that, a.khac, a.moc_ben, a.nen_truoc, a.farmer_hai_chieu)
+    ten = ten_file(a.min_, a.tham_so, a.c_V_gop, a.theo_lu, a.dong_sau, a.pwr, a.nhanh, a.tuong_that, a.khac, a.moc_ben, a.nen_truoc, a.farmer_hai_chieu, a.thuong_5_phi, a.gia_ngoai_luc_xa)
     out = Path(a.out or GOC / ten)
     bp = None if a.bp is None else [b.strip() for b in a.bp.split(",") if b.strip()]
     if a.do_h:
         if not a.c_V_gop:
             ap.error("--do_h cần --c_V_gop")
         vu, _ = danh_sach_luot(a.seeds, a.nhanh, a.k_max, a.min_, a.tham_so, a.pwr, bp, a.tuong_that, a.khac, a.moc_ben, a.nen_truoc)
-        ghi_h(out, {v["id"]: (v, "f001", cfg_chung(v, a.engine, a.theo_lu, a.dong_sau, a.pwr, a.tuong_that, a.farmer_hai_chieu)) for v in vu}, a.do_h)
+        ghi_h(out, {v["id"]: (v, BIEN_THE_THUONG[a.thuong_5_phi], cfg_chung(v, a.engine, a.theo_lu, a.dong_sau, a.pwr, a.tuong_that, a.farmer_hai_chieu, a.gia_ngoai_luc_xa)) for v in vu}, a.do_h)
     elif a.gop:
         print(f"đã gộp → {out}: {gop(out)} dòng")
         thieu, du, so_vu, seeds = dem_thieu(out, a.seeds, nhanh=a.nhanh, k_max=a.k_max, min_=a.min_, tham_so=a.tham_so, pwr=a.pwr, bp=bp, tuong_that=a.tuong_that, khac=a.khac,
@@ -527,7 +534,7 @@ def main(argv: list[str] | None = None) -> None:
     else:
         i, n = map(int, a.chia.split("/")) if a.chia else (0, 0)
         chay(a.seeds, out, a.nhanh, a.k_max, a.min_, (i, n) if a.chia else None, a.engine, a.tham_so, a.c_V_gop, a.theo_lu, a.dong_sau, a.pwr, bp, a.tuong_that, a.khac,
-             a.moc_ben, a.nen_truoc, a.farmer_hai_chieu)
+             a.moc_ben, a.nen_truoc, a.farmer_hai_chieu, a.thuong_5_phi, a.gia_ngoai_luc_xa)
 
 
 if __name__ == "__main__":

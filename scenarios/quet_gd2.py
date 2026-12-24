@@ -143,6 +143,7 @@ KHOA_NE = ["scenario_id", "ne", "bp", "victim_type", "seed"]
 TDSC_CHE_DO = ("tdsc", "tdsc_wid", "tdsc_cu", "tdsc_heso", "tdsc_nn", "tdsc_H")
 COT_C_V_GOP = "he_so_c_V_thich_nghi"
 COT_ARB_TRUOC = "arb_truoc_nn"
+CO_THEM = {"farmer_hai_chieu": "_2chieu", "gia_ngoai_luc_xa": "_gx"}
 
 
 def file_phan(out: Path, i: int) -> Path:
@@ -181,7 +182,17 @@ def kiem_noi_tiep(out, cot: list | None, c_V_gop: bool, arb_truoc: bool = False)
         raise ValueError(f"{out} đo với arb_truoc_nn = {not arb_truoc}, không nối tiếp được. Dùng --out file khác.")
 
 
-def doc_co_tuong(f, bien_the: str, c_V_gop: bool = False, arb_truoc: bool = False) -> dict[tuple[str, str], float]:
+def kiem_co_them(out, cot: list | None, them_co=()) -> None:
+    """Chặn nối tiếp hoặc đọc file đo bằng bộ cờ CO_THEM khác. Mỗi cờ đang bật có một cột cùng tên."""
+    la = sorted(set(them_co) - set(CO_THEM))
+    if la:
+        raise ValueError(f"cờ lạ: {la}, chỉ có {sorted(CO_THEM)}")
+    for co in CO_THEM:
+        if cot is not None and (co in cot) != (co in them_co):
+            raise ValueError(f"{out} đo với {co} = {co in cot}, đang chạy {co in them_co}. Dùng --out file khác.")
+
+
+def doc_co_tuong(f, bien_the: str, c_V_gop: bool = False, arb_truoc: bool = False, them_co=()) -> dict[tuple[str, str], float]:
     """Cỡ tường m_LA kẻ tấn công tự chọn cho mỗi (kịch bản, nạn nhân), từ CSV lưới --F_pwr đo cùng cờ: m có Δ trung bình
     (dc_excess + dc_farm_pnl) lớn nhất trên seed 0–4 khi không phòng thủ, hòa thì lấy m nhỏ hơn. Cặp chưa đủ seed 0–4 ở
     mọi m của file thì bỏ, để `danh_sach_viec` báo thiếu."""
@@ -194,6 +205,7 @@ def doc_co_tuong(f, bien_the: str, c_V_gop: bool = False, arb_truoc: bool = Fals
         raise ValueError(f"{f}: cột {COT_C_V_GOP} {'có' if COT_C_V_GOP in cot else 'không có'}, đang chạy c_V_gop = {c_V_gop}")
     if {(r.get(COT_ARB_TRUOC) or "0") not in ("0", "0.0") for r in dong} != {arb_truoc}:
         raise ValueError(f"{f}: cột {COT_ARB_TRUOC} không khớp arb_truoc = {arb_truoc} đang chạy")
+    kiem_co_them(f, cot, them_co)
     d = {(r["scenario_id"], r["victim_type"], float(r["m_LA"]), int(r["seed"])): float(r["dc_excess"] or NAN) + float(r["dc_farm_pnl"] or NAN)
          for r in dong if r["bp"] == "khong"}
     muc, chon = sorted({k[2] for k in d}), {}
@@ -739,7 +751,8 @@ def chay(seeds: int, out: Path, nhanh: bool = False, farm: bool = False, k_nho: 
          tdsc_heso: bool = False, he_so: list[float] | None = None, tdsc_nn: bool = False,
          c_V_gop: bool = False, F_pwr: bool = False, tdsc_H: bool = False,
          chia: tuple[int, int] | None = None, chi_gop: bool = False, arb_truoc: bool = False,
-         bp: list[str] | None = None, ne: bool = False, co_tuong: Path | None = None) -> None:
+         bp: list[str] | None = None, ne: bool = False, co_tuong: Path | None = None, them_co: tuple[str, ...] = ()) -> None:
+    kiem_co_them(out, None, them_co)
     if co_tuong is not None and not ne:
         raise ValueError("co_tuong chỉ dùng với ne")
     if c_V_gop and V:
@@ -793,6 +806,7 @@ def chay(seeds: int, out: Path, nhanh: bool = False, farm: bool = False, k_nho: 
                 m_cu[row["scenario_id"], row["victim_type"]] = float(row["m_LA"])
         ten = rd.fieldnames
         kiem_noi_tiep(f, ten or [], c_V_gop, arb_truoc)
+        kiem_co_them(f, ten or [], them_co)
         return thay, ten
 
     da_co, cot = doc_da_co(out)
@@ -816,7 +830,7 @@ def chay(seeds: int, out: Path, nhanh: bool = False, farm: bool = False, k_nho: 
         return (vu["id"], bp, vt, str(sd)) if fs is None else (vu["id"], str(fs), bp, vt, str(sd))
 
     viec = danh_sach_viec(che_do, seeds, nhanh, k_muc, bien_the=bien_the, he_so=he_so,
-                          co_tuong=None if co_tuong is None else doc_co_tuong(co_tuong, bien_the, c_V_gop, arb_truoc))
+                          co_tuong=None if co_tuong is None else doc_co_tuong(co_tuong, bien_the, c_V_gop, arb_truoc, them_co))
     lech = sorted({(v[0]["id"], v[2]) for v in viec if m_cu.get((v[0]["id"], v[2]), v[0].get("_m_LA")) != v[0].get("_m_LA")})
     if lech:
         raise ValueError(f"{out} đo với m_LA khác cỡ tường đang chọn ở {lech[:6]}, không nối tiếp được. Dùng --out file khác.")
@@ -844,6 +858,9 @@ def chay(seeds: int, out: Path, nhanh: bool = False, farm: bool = False, k_nho: 
             if arb_truoc:
                 cfg_them = {**(cfg_them or {}), COT_ARB_TRUOC: True}
                 cot_them = {**(cot_them or {}), COT_ARB_TRUOC: 1}
+            if them_co:
+                cfg_them = {**(cfg_them or {}), **{co: True for co in them_co}}
+                cot_them = {**(cot_them or {}), **{co: 1 for co in them_co}}
             if c_V_gop:
                 h = 1.0
                 if vt != "omniscient":
@@ -902,6 +919,8 @@ def main(argv: list[str] | None = None) -> None:
                     help="nhân c_V của nạn nhân thích nghi với tỉ số V_gộp/V_farmer đo theo từng kịch bản; file ra thêm đuôi _cVgop")
     ap.add_argument("--arb_truoc", action="store_true",
                     help="cfg arb_truoc_nn: giá bể ra khỏi tick của giá ngoài thì arbitrageur kéo về trước khi nạn nhân nạp; file ra thêm đuôi _at")
+    ap.add_argument("--farmer_hai_chieu", action="store_true", help="farmer trả phí cả lượt mua lẫn lượt bán lại (chưa dùng được khi kẻ tấn công cày thưởng); file ra thêm đuôi _2chieu")
+    ap.add_argument("--gia_ngoai_luc_xa", action="store_true", help="arbitrageur kéo giá bể về giá ngoài ngay trước lệnh xả; file ra thêm đuôi _gx")
     ap.add_argument("--co_tuong", default=None,
                     help="với --ne: CSV lưới --F_pwr đo cùng cờ; mỗi (kịch bản, nạn nhân) dùng m_LA có Δ trung bình lớn nhất trên seed 0–4 khi không phòng thủ, chạy seed 5 trở đi; file ra thêm đuôi _tuchon")
     ap.add_argument("--m_LA", default=None, help="với --F: các cỡ tường cách nhau dấu phẩy thay cho 0.25,0.5,1,2,4; dùng kèm --out khác; với --F_pwr thay cho 0.05,0.1,0.15,0.25,0.5,1")
@@ -980,6 +999,9 @@ def main(argv: list[str] | None = None) -> None:
         mac_dinh = mac_dinh.replace(".csv", "_cVgop.csv")
     if a.arb_truoc:
         mac_dinh = mac_dinh.replace(".csv", "_at.csv")
+    them_co = tuple(co for co in CO_THEM if getattr(a, co))
+    for co in them_co:
+        mac_dinh = mac_dinh.replace(".csv", f"{CO_THEM[co]}.csv")
     if a.co_tuong:
         mac_dinh = mac_dinh.replace(".csv", "_tuchon.csv")
     TAU_NN = a.tau_nn
@@ -988,7 +1010,7 @@ def main(argv: list[str] | None = None) -> None:
          a.tdsc_wid, a.tdsc_cu, a.tdsc_heso, [float(x) for x in a.he_so.split(",")] if a.he_so else None, a.tdsc_nn,
          a.c_V_gop, F_pwr=a.F_pwr, tdsc_H=a.tdsc_H, chia=chia, chi_gop=a.gop, arb_truoc=a.arb_truoc,
          bp=[b.strip() for b in a.bp.split(",") if b.strip()] if a.bp else None, ne=a.ne,
-         co_tuong=Path(a.co_tuong) if a.co_tuong else None)
+         co_tuong=Path(a.co_tuong) if a.co_tuong else None, them_co=them_co)
 
 
 if __name__ == "__main__":

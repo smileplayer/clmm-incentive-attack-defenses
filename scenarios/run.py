@@ -257,6 +257,19 @@ def arb_truoc_nn(cfg: dict) -> bool:
     return b
 
 
+def gia_ngoai_luc_xa(cfg: dict) -> bool:
+    """Khóa `gia_ngoai_luc_xa` (vắng mặt hoặc False = như cũ, log trùng từng bit). True: trước lượt của kẻ tấn công trong mỗi
+    giờ, trừ giờ dựng tường và cho tới bước xả đầu tiên, arbitrageur kéo giá bể về giá ngoài. Farmer trong mô phỏng chỉ mua, còn ví cày thật mua rồi
+    bán lại ngay, nên không có bước này thì lệnh xả bắt đầu ở chỗ giá đã bị khối lượng cày của giờ đó đẩy lên trong tick.
+    Chưa hỗ trợ cùng `san_ngoai`. Phải là bool."""
+    b = cfg.get("gia_ngoai_luc_xa", False)
+    if not isinstance(b, bool):
+        raise ValueError(f"gia_ngoai_luc_xa phải là bool: {b!r}")
+    if b and cfg.get("san_ngoai") is not None:
+        raise ValueError("gia_ngoai_luc_xa chưa hỗ trợ sàn ngoài (san_ngoai)")
+    return b
+
+
 def farmer_hai_chieu(cfg: dict) -> bool:
     """Khóa `farmer_hai_chieu` (vắng mặt hoặc False = như cũ, log trùng từng bit). True: farmer tính cả phí của lượt bán lại số
     token vừa mua, vì ví cày thật mua rồi bán trong cùng bể. Chưa hỗ trợ kẻ tấn công cày thưởng: sổ lãi lỗ của họ
@@ -339,7 +352,7 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
     if loai_victim not in ("omniscient", "adaptive"):
         raise ValueError(f"victim_type lạ: {loai_victim}")
     he_so_tn = he_so_c_V_thich_nghi(cfg)
-    arb_truoc, hai_chieu = arb_truoc_nn(cfg), farmer_hai_chieu(cfg)
+    arb_truoc, hai_chieu, keo_luc_xa = arb_truoc_nn(cfg), farmer_hai_chieu(cfg), gia_ngoai_luc_xa(cfg)
     if arb_truoc and cfg.get("san_ngoai") is not None:
         raise ValueError("arb_truoc_nn chưa hỗ trợ sàn ngoài (san_ngoai)")
     dong = tao_dong_ngau_nhien(cfg, seed)
@@ -485,6 +498,7 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
                    quay_vong=[(int(a), int(b), float(r)) for a, b, r in cfg.get("tuong_quay_vong") or []])
     ban_tt = BanThiTruong(att) if att.ti_phan_ban < 1.0 else None
     arb = Arbitrageur(von=cfg.get("arb_budget"))
+    gio_dung = {td for td, _ in att.lich}
     if m_att > 0:
         thuong_att = lambda v: m_att * thuong(v / m_att)
         thuong_att_cam = (lambda v: he_so * thuong_att(v)) if he_so != 1.0 else thuong_att
@@ -608,6 +622,8 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
         for pid in nen_rut.get(t, ()):
             pool.burn(pid)
         if not khong_att:
+            if keo_luc_xa and (att.t_rut is None or t <= att.t_rut + att.tre_xa) and t not in gio_dung:
+                arb.act(t, pool, tt)
             att.act(t, pool, tt)
             if ban_tt is not None:
                 ban_tt.act(t, pool, tt)

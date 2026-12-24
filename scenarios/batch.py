@@ -71,6 +71,7 @@ BIEN_THE = {
     "vol_prep": {"vol_prep": "vol_pre"},
     "vol_post": {"vol_post": "vol_pre"},
     "f001": {"fee": 0.0001, "sigma_nhan": 0.04},
+    "f001_s5": {"fee": 0.0001, "sigma_nhan": 0.05},
     "nen_that": {"dat": {"bg_sigma": 1.7}, "nhan": {"bg_rate": 25, "bg_size": 0.04}},
     "f001_sau045": {"fee": 0.0001, "sigma_nhan": 0.04, "dat": {"bg_do_sau_beta": 0.45}},
     "f001_sau070": {"fee": 0.0001, "sigma_nhan": 0.04, "dat": {"bg_do_sau_beta": 0.70}},
