@@ -20,10 +20,14 @@ def r2_mae(y, p):
     return round(1 - ((y - p) ** 2).sum() / ((y - y.mean()) ** 2).sum(), 3), round(np.abs(y - p).mean(), 3)
 
 
-for ten in ("f001_cVgop", "f001_sau045_that_cVgop", "f001_sau045_that"):
+for ten in ("f001_cVgop", "f001_sau045_that_cVgop", "f001_sau045_that", "f001_sau045_that_s5_cVgop_at_2chieu_gx"):
     b = pd.read_csv(D / f"quet_rho_{ten}.csv", low_memory=False)
     d = diem_tu_bang(b)
     d["lam"] = d.scenario_id.map(b[b.rho_muc == 1].groupby("scenario_id").LV_chia_LA.mean())
+    khong_nn = sorted(d.scenario_id[d.lam == 0].unique())
+    if khong_nn:
+        print(f"\n{ten}: bỏ {khong_nn}, không có nạn nhân nào nạp khi chưa cắt thưởng nên không có mức giữ lại")
+        d = d[d.lam > 0].copy()
     d["rs"] = d.scenario_id.map(rho_sao_kich_ban(b))
     d["p"] = [ret_ly_thuyet(r, s) for r, s in zip(d.rho_obs, d.rs)]
     p_cu = [ret_ly_thuyet(r, s) for r, s in zip(d.rho_obs, (1 + d.lam) ** -2)]
@@ -38,7 +42,7 @@ for ten in ("f001_cVgop", "f001_sau045_that_cVgop", "f001_sau045_that"):
     duoi = d.rho_obs <= d.rs
     print(f"  điểm dưới ngưỡng: {int(duoi.sum())}, L_V/L_A lớn nhất còn lại {(d.lam * d.ret)[duoi].max():.4f}")
 
-for ten in ("f001_v2_cVgop", "f001_sau045_that_cVgop"):
+for ten in ("f001_v2_cVgop", "f001_sau045_that_cVgop", "f001_sau045_that_s5_cVgop_at_2chieu_gx"):
     d = pd.read_csv(D / f"tomtat_tdsc_{ten}.csv", low_memory=False)
     d = d[(d.victim_type == "adaptive") & d.LV_chia_LA.notna()]
     rs = rho_sao_kich_ban(d)

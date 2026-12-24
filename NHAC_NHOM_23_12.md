@@ -2,6 +2,8 @@
 
 Đọc cùng `NHAC_NHOM_20_12.md`. File này thêm một lưới có tác nhân sát thật hơn, thay số 8 vụ thật, và ghi việc cần Hoàng, Hưng làm. **Lấy code mới nhất của nhánh `journal` trước khi chạy bất cứ thứ gì.** Bản 23/12 sửa lỗi nhận vai nạn nhân, bản 24/12 sửa số đo của 8 vụ thật (mục E7 bên dưới).
 
+> **Tối 24/12:** 12 mục của `HOP_NHOM_can_chot_23_12.md` đã chốt tạm. Mục 3 và 9 chờ Hoàng, mục 4 và 5 chờ Hưng xác nhận. Việc của từng người ở cuối file này đã viết lại theo các quyết định đó.
+
 ## Cả nhóm: lưới tác nhân sát thật
 
 > Bản 24/12: bảng mức cắt chính và bảng "đổi từng giả định về tác nhân" dưới đây đã chạy lại với số đo sửa của vụ 7, 16, 21, 22, 23.
@@ -107,12 +109,20 @@ Bảng đầy đủ: `ket_qua/gd2/doc_tn_that_v2_2chieu_gx.txt`, `ket_qua/that/d
 
 - **Cột Δ của PWR và cap05 trong bài đang cao hơn thật 9–10 điểm.** Lợi của kẻ tấn công khi không phòng thủ cũng cao hơn 31% (1.583 so với 1.212). Cột thiệt hại nạn nhân lệch không quá 6 điểm.
 - **PWR, cap05 và tắt hẳn thưởng gần như bằng nhau ở bảng này.** Ở bản đề xuất, PWR hơn cap05 1,5 điểm về Δ [0,9; 2,0] và 5 điểm về thiệt hại [4; 6]; so với tắt hẳn thưởng thì chênh −0,4 và +2,1 điểm. PWR và cap05 đã chạm trần của cách "giảm thưởng".
+- **Mốc "tắt thưởng + cảnh báo" (hệ số 4) cắt 90% Δ, ngang PWR+D** (chênh −0,1 điểm [−0,2; 0,0]). Ở lưới sát thật mốc này cắt 91%, PWR+D 88%. Trong mô phỏng, cờ của PWR+D bật ngay khi có LP bình thường nạp vào, kể cả khi không có kẻ tấn công (30/30 kịch bản), nên PWR+D trong bảng thực chất là PWR kèm một cảnh báo gần như luôn bật.
+- **Hệ số cảnh báo 1,5 thay vì 4:** PWR+D còn 73% ở bảng của bài và 64% ở lưới sát thật; tắt thưởng + cảnh báo còn 73% và 74%.
 - **PWR+D hơn tắt hẳn thưởng 30 điểm [24; 36]**, và hơn warn40 8 điểm [5; 10]. warn40 hơn tắt hẳn thưởng 22 điểm [18; 26]. Ba kết luận này đúng ở cả hai lưới theo bản đề xuất: chỉ các biện pháp cảnh báo nạn nhân vượt được mức bỏ thưởng.
 - delay168 cắt 55 / 34 / 0% khi thưởng bằng 1,25 / 2,5 / 5 lần chi phí của farmer. Đừng trích riêng số gộp 28%.
 - **Lưới cỡ tường trong bài dừng ở 0,05, hơi thuận cho PWR+D.** Với PWR+D, kẻ tấn công chọn đúng cỡ nhỏ nhất đó ở cả 30 kịch bản. Thêm 0,01 và 0,025 thì họ chuyển xuống các cỡ này ở 21–24 kịch bản và PWR+D giảm từ 91% còn 90%; các biện pháp khác đổi không quá 1 điểm. Bản 10 seed đã có hai cỡ này.
 - Nạn nhân toàn tri: PWR, PWR+D và tắt thưởng đều cắt 100%, cap05 95% (98% nếu lưới dừng ở 0,05).
 
-Bảng đầy đủ: `ket_qua/gd2/doc_F_at_gx.txt` (chỉ sửa giờ xả), `ket_qua/gd2/doc_F_at_2chieu_gx.txt` (bản đề xuất). So từng cặp bằng `ket_qua/gd2/doc_F_cap_doi.py`.
+**E1 và bảng cỡ tường cố định trên bản đề xuất (tối 24/12).** Đủ 30 kịch bản, 10 seed, đúng bộ cờ ở mục 9:
+
+- **E1 khớp Định lý 1 mà không phải chỉnh tham số nào:** ngưỡng ρ* tính riêng cho từng kịch bản cho R² 0,935 và sai số trung bình 0,019 trên 29 kịch bản. Khớp một ρ* chung cho mọi kịch bản thì chỉ được R² 0,497, nên bài phải dùng ρ* riêng. Kịch bản L27_06 bị bỏ vì không có nạn nhân nào nạp ngay cả khi chưa cắt thưởng.
+- Mức cắt thanh khoản nạn nhân dự báo được sát số đo ở các biện pháp giảm thưởng (cap50 dự báo 91%, đo 92%; delay168 57% và 56%). Với warn40 thì Định lý 1 không dự báo được (2% so với 100%), vì cảnh báo không đi qua phần thưởng.
+- File: `quet_rho_f001_sau045_that_s5_cVgop_at_2chieu_gx.csv`, `tomtat_tdsc_f001_sau045_that_s5_cVgop_at_2chieu_gx.csv`; đọc bằng `ket_qua/gd2/doc_rho_cVgop.py`.
+
+Bảng đầy đủ: `ket_qua/gd2/doc_F_at_gx.txt` (chỉ sửa giờ xả), `ket_qua/gd2/doc_F_at_2chieu_gx.txt` (bản đề xuất), `ket_qua/gd2/doc_F_moc_2chieu_gx.txt` và `doc_tn_moc_v2_2chieu_gx.txt` (thêm các mốc kèm cảnh báo và hệ số 1,5). So từng cặp bằng `ket_qua/gd2/doc_F_cap_doi.py`.
 
 **Độ nhạy: chốt nạn nhân lúc giá thủng (`victims_tb`).** Mới có bản 23/12, chưa chạy lại với số đo mới, nên không đưa vào bài. Ở bản đó thứ hạng giữ nguyên trừ dyncap, và PWR kém cap05 23 điểm [−45; −3]. Bảng: `ket_qua/gd2/doc_tn_that_tb.txt`.
 
@@ -198,22 +208,32 @@ Con số 0% phụ thuộc một giả định: trước khi có tường, bot t�
 
 ## Việc cần Hoàng
 
-1. **E3: cập nhật code trước, rồi vẫn chạy trên nền cũ** (`f001_sau045_that`), không dùng các kiểu `that*`: đường tường của kiểu này lấy từ vụ thật nên chưa ghép được với các kiểu né (`_ne`). Các điểm cần quyết trước khi chạy vẫn như trong `NHAC_NHOM_20_12.md`: cỡ đệm 1 lần và 3 lần, `--co_tuong` làm mốc, nạn nhân toàn tri chỉ ghi là cận trên. Nếu nhóm chốt mục 9 của file cần chốt thì đổi nền sang `--bien_the f001_sau045_that_s5` và thêm `--farmer_hai_chieu --gia_ngoai_luc_xa`, nên chờ mục đó rồi hãy chạy bản đầy đủ.
-2. **Thêm hàng tham chiếu "tắt thưởng"** vào Bảng 3 và phần E6 nếu có so chi phí: một biện pháp cắt được bao nhiêu chỉ có ý nghĩa khi đặt cạnh mức "bỏ hẳn thưởng". Tên là `tat_thuong`. Ở `quet_gd2` nó chỉ chạy khi gọi tên, ví dụ `--tdsc --bp khong,tat_thuong`; dùng được với `--tdsc`, `--F`, `--F_pwr`.
-3. **Tuổi tường.** Vụ 22 giữ tường 1.018 giờ, 83% tường già hơn 168 giờ lúc rút, nên PWR với H = 168 không chặn được. Đây là bằng chứng ngoài đời cho kiểu né "ủ tường", nên trích ở phần bàn về né.
-4. **Cờ PWR+D.** Có bot tạo lập thị trường thì PWR+D theo đúng luật trong bài báo động gần như liên tục. Bản `pwrd_cho1` chỉ xét lô đứng từ 1 giờ trở lên, hết báo nhầm mà mức cắt không đổi (86% ở cả hai bản). Ở nền thật của 8 vụ thì bản này gần như không giúp (mục trên), nên chưa đưa vào bài; E3 cứ chạy luật gốc.
+1. **Xác nhận mục 9 của file cần chốt, rồi chạy E3 trên nền mới.** Lấy code mới nhất trước: bản trước tối 24/12 thì hộp đen và quét ρ chưa nhận hai cờ mới. Không dùng các kiểu `that*`, vì đường tường của chúng lấy từ vụ thật nên chưa ghép được với các kiểu né.
 
-Chạy thử lưới mới (ghi dần, chạy lại thì bỏ phần đã có):
+   Lưới né (chạy lại thì bỏ phần đã có; thêm `--chia i/n` để mở n cửa sổ song song, xong thì chạy lại lệnh với `--gop`):
 
-```powershell
-$env:PYTHONIOENCODING="utf-8"; python -m scenarios.quet_tn_that --kieu that_v2 --bp khong,pwr,tat_thuong --m 1.0 --seeds 1 --out thu.csv
-```
+   ```powershell
+   $env:PYTHONIOENCODING="utf-8"; python -m scenarios.quet_gd2 --ne --seeds 10 --c_V_gop --arb_truoc --farmer_hai_chieu --gia_ngoai_luc_xa --bien_the f001_sau045_that_s5 --co_tuong ket_qua/gd2/tomtat_F_f001_sau045_that_s5_v5_cVgop_at_2chieu_gx.csv
+   ```
+
+   Hộp đen, không gian 240 giờ (đổi `ngan` thành `dai` cho 2.160 giờ):
+
+   ```powershell
+   $env:PYTHONIOENCODING="utf-8"; python -m scenarios.tim_kiem_tan_cong --khong_gian ngan --bien_phap khong,pwr,pwrd --victim adaptive --n_thu 100 --seed_hl 3 --tien_trinh 8 --c_V_gop --arb_truoc --farmer_hai_chieu --gia_ngoai_luc_xa --bien_the f001_sau045_that_s5 --co_tuong ket_qua/gd2/tomtat_F_f001_sau045_that_s5_v5_cVgop_at_2chieu_gx.csv
+   ```
+
+   Cả hai lệnh đã chạy thử bản nhỏ và ra file đúng. File sau `--co_tuong` phải là `tomtat_F_...`, không phải `tomtat_Fpwr_...` (file đó không có lượt không phòng thủ).
+2. **Chạy các cặp `khong` và `pwr*` trước, các cặp `pwrd*` sau.** Luật bật cờ có thể còn đổi khi có số báo nhầm của Hưng (mục 4), còn phần PWR thì không.
+3. **Thêm hàng `tat_thuong` vào Bảng 3.** Ở `quet_gd2` nó chỉ chạy khi gọi tên, ví dụ `--tdsc --bp khong,tat_thuong`; dùng được với `--tdsc`, `--F`, `--F_pwr`. Đức đã chạy thêm mốc `tat_w40` (tắt thưởng và luôn cảnh báo) cho hai bảng chính, Hoàng không cần chạy mốc này.
+4. **Hook tính w (E6):** chia cho tick spacing của pool, theo mục 5.
+5. **Tuổi tường.** Vụ 22 giữ tường 1.018 giờ, 83% tường già hơn 168 giờ lúc rút, nên PWR với H = 168 không chặn được. Đây là bằng chứng ngoài đời cho kiểu né "ủ tường", nên trích ở phần bàn về né.
 
 ## Việc cần Hưng
 
-1. **Đo ở các bể đối chứng** phần khối lượng do thanh khoản trẻ hơn 168 giờ và hẹp hơn 10 tick khớp (E4). Con số này quyết định PWR có làm mất thưởng của farmer bình thường hay không. Hiện mới có số ở bể bị tấn công.
-2. **Bot tạo lập thị trường**: đo độ rộng, thời gian giữ và tỉ trọng thanh khoản của các ví nạp/rút liên tục ở bể đối chứng. Lưới mới đang đặt tạm rộng 4 tick, nạp lại mỗi giờ, dày 0,1 tường.
-3. **Báo động nhầm (làm trước)**: đo cả luật gốc và bản chờ 1 giờ (`cho` = 1), và ghi riêng nhánh tuổi. Cần số giờ cờ bật ở bể không bị tấn công, vì ở 8 vụ thật cờ bật 53–100% số giờ dù đã bỏ tường ra.
+1. **Xác nhận mục 4 và 5 của file cần chốt.** Hai việc đổi so với `experiment_guide.md`: không chọn lại m, D, d (khóa 3, 100, 30%), và w chia cho tick spacing.
+2. **Báo động nhầm (làm trước).** Ngay khi xong HU3, đo trên 2–3 pool đối chứng phần trăm số giờ mà tick đang có giá bị gắn cờ. Chỉ cần nhánh tuổi và nhánh q, tức chỉ cần Mint/Burn. Đo cả luật gốc lẫn bản chờ 1 giờ (`cho` = 1). Ngưỡng đánh giá đã ghi trước ở mục 4.
+3. **Phần khối lượng do thanh khoản trẻ và hẹp khớp (E4)** ở pool đối chứng, và phần thưởng của LP bình thường bị giữ lại, báo **riêng từng mức phí**. Thêm cấu hình (168 giờ, 3) bên cạnh (168, 10) và (72, 3). Con số này quyết định bài có được viết "PWR vẫn trả thưởng cho người giao dịch bình thường" hay không.
+4. **Bot tạo lập thị trường**: đo độ rộng, thời gian giữ và tỉ trọng thanh khoản của các ví nạp/rút liên tục ở pool đối chứng. Lưới mới đang đặt tạm rộng 4 tick, nạp lại mỗi giờ, dày 0,1 tường.
 
 ## Hạn chế cần ghi trong bài
 

@@ -20,6 +20,15 @@ f001_sau045_that: 3000 dòng, 30 kịch bản, L_V/L_A gốc trung vị 0.887
   chỉ kịch bản L_V/L_A ≥ 0,1 (29): (np.float64(-0.631), np.float64(0.545))
   điểm dưới ngưỡng: 200, L_V/L_A lớn nhất còn lại 0.8907
 
+f001_sau045_that_s5_cVgop_at_2chieu_gx: bỏ ['L27_06'], không có nạn nhân nào nạp khi chưa cắt thưởng nên không có mức giữ lại
+
+f001_sau045_that_s5_cVgop_at_2chieu_gx: 3000 dòng, 29 kịch bản, L_V/L_A gốc trung vị 0.113
+  một ρ* chung: {'rhoStarFit': 0.8, 'frontR2': 0.497, 'frontMAE': 0.078, 'frontInScen': 20}
+  ρ* riêng từng kịch bản: nhỏ nhất, trung vị, lớn nhất [0.64, 0.8, 0.95]
+  không khớp tham số: R², MAE (np.float64(0.935), np.float64(0.019)) kịch bản MAE < 0,1: 29 | ρ* đọc ngược từ L_V (bản cũ): (np.float64(0.954), np.float64(0.016))
+  chỉ kịch bản L_V/L_A ≥ 0,1 (17): (np.float64(0.987), np.float64(0.015))
+  điểm dưới ngưỡng: 191, L_V/L_A lớn nhất còn lại 0.0149
+
 lưới E2 f001_v2_cVgop: mức cắt L_V (%) đo được và dự báo không khớp tham số
   cap50     ρ trung vị 0.67  đo   86.1  dự báo   87.5
   cap05     ρ trung vị 0.41  đo   99.0  dự báo  100.0
@@ -37,3 +46,12 @@ lưới E2 f001_sau045_that_cVgop: mức cắt L_V (%) đo được và dự bá
   pwr       ρ trung vị 0.35  đo   99.9  dự báo  100.0
   pwrd      ρ trung vị 0.35  đo  100.0  dự báo  100.0
   warn40    ρ trung vị 1.00  đo   98.7  dự báo    0.4
+
+lưới E2 f001_sau045_that_s5_cVgop_at_2chieu_gx: mức cắt L_V (%) đo được và dự báo không khớp tham số
+  cap50     ρ trung vị 0.65  đo   91.7  dự báo   91.4
+  cap05     ρ trung vị 0.37  đo   99.8  dự báo  100.0
+  delay168  ρ trung vị 0.88  đo   56.3  dự báo   57.0
+  dyncap    ρ trung vị 0.47  đo   98.7  dự báo   99.4
+  pwr       ρ trung vị 0.35  đo   99.9  dự báo  100.0
+  pwrd      ρ trung vị 0.35  đo  100.0  dự báo  100.0
+  warn40    ρ trung vị 1.00  đo  100.0  dự báo    2.1

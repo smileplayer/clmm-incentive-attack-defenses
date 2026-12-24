@@ -1,0 +1,27 @@
+31200 dòng, 30 kịch bản, 10 seed
+
+lợi tấn công: không phòng thủ 1226; mức cắt cap05 58, cap50 31, delay168 28, dyncap 47, pwr 60, pwrd 90, pwrd15 73, tat_thuong 60, tat_w15 73, tat_w40 90, warn15 34, warn40 82
+  pwr − cap05: +1.5 [0.9; 2.0], hơn ở 26/30
+  pwr − tat_thuong: -0.4 [-0.8; -0.0], hơn ở 6/30
+  cap05 − tat_thuong: -1.9 [-2.5; -1.2], hơn ở 2/30
+  pwrd − tat_thuong: +29.5 [23.8; 35.7], hơn ở 30/30
+  pwrd − warn40: +7.9 [5.3; 10.2], hơn ở 30/30
+  cap05 − dyncap: +11.4 [9.5; 13.3], hơn ở 30/30
+  pwrd − tat_w40: -0.1 [-0.2; 0.0], hơn ở 7/30
+  pwrd15 − tat_w15: -0.3 [-0.6; 0.0], hơn ở 10/30
+  tat_w40 − warn40: +8.0 [5.5; 10.3], hơn ở 30/30
+  tat_w40 − tat_thuong: +29.6 [24.0; 35.8], hơn ở 30/30
+  pwrd15 − tat_thuong: +12.6 [10.2; 15.2], hơn ở 30/30
+
+thiệt hại nạn nhân: không phòng thủ 740; mức cắt cap05 64, cap50 28, delay168 37, dyncap 48, pwr 69, pwrd 94, pwrd15 80, tat_thuong 67, tat_w15 77, tat_w40 92, warn15 29, warn40 84
+  pwr − cap05: +4.6 [3.7; 5.8], hơn ở 28/30
+  pwr − tat_thuong: +2.1 [1.3; 3.1], hơn ở 29/30
+  cap05 − tat_thuong: -2.5 [-3.3; -1.8], hơn ở 5/30
+  pwrd − tat_thuong: +27.0 [19.9; 35.1], hơn ở 30/30
+  pwrd − warn40: +9.6 [5.9; 13.9], hơn ở 29/30
+  cap05 − dyncap: +15.9 [13.6; 18.7], hơn ở 30/30
+  pwrd − tat_w40: +1.4 [0.9; 2.1], hơn ở 29/30
+  pwrd15 − tat_w15: +2.2 [1.5; 3.2], hơn ở 28/30
+  tat_w40 − warn40: +8.2 [4.5; 12.4], hơn ở 28/30
+  tat_w40 − tat_thuong: +25.6 [18.5; 33.9], hơn ở 30/30
+  pwrd15 − tat_thuong: +13.2 [9.6; 18.0], hơn ở 30/30

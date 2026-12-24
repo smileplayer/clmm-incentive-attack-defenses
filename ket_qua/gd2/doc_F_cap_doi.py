@@ -11,7 +11,8 @@ import numpy as np
 import pandas as pd
 from doc_F_at import chon_co, doc
 
-CAP = (("pwr", "cap05"), ("pwr", "tat_thuong"), ("cap05", "tat_thuong"), ("pwrd", "tat_thuong"), ("pwrd", "warn40"), ("cap05", "dyncap"))
+CAP = (("pwr", "cap05"), ("pwr", "tat_thuong"), ("cap05", "tat_thuong"), ("pwrd", "tat_thuong"), ("pwrd", "warn40"), ("cap05", "dyncap"),
+       ("pwrd", "tat_w40"), ("pwrd15", "tat_w15"), ("tat_w40", "warn40"), ("tat_w40", "tat_thuong"), ("pwrd15", "tat_thuong"))
 
 
 def cheo(x: pd.DataFrame) -> pd.DataFrame:

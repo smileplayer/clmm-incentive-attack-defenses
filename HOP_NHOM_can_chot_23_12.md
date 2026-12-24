@@ -1,51 +1,59 @@
-# Những việc cần nhóm chốt, bản 24/12/2026
+# Những việc cần nhóm chốt, bản 24/12/2026 (tối): đã chốt tạm
 
-Đức soạn sau khi chạy lại mô phỏng với tác nhân và số đo sát 8 vụ thật hơn. File này chỉ có việc mới; các mục của bản 21/12 không nhắc lại. Cột "Đề xuất" là ý của Đức, chưa chốt. Số đầy đủ ở `NHAC_NHOM_23_12.md` trên nhánh `journal`.
+Mọi mục dưới đây đã có quyết định tạm sau hai vòng soát (một lượt đọc như người phản biện, một lượt đối chiếu với dữ liệu thật, một lượt tính tiến độ). **Mục 3, 4, 5, 9 chạm phần việc của Hoàng và Hưng, nên chờ hai bạn xác nhận.** Các mục còn lại là câu chữ trong bài: ai không đồng ý thì nói trước khi Đức sửa file .tex. Chưa câu nào trong bài bị sửa. Số đầy đủ ở `NHAC_NHOM_23_12.md` trên nhánh `journal`.
 
-| # | Cần chốt | Đề xuất | Ai bị ảnh hưởng |
+| # | Việc | Chốt tạm | Chờ ai |
 |---|---|---|---|
-| 1 | Câu "PWR hơn cap05" trong bài | Bỏ. Viết PWR một mình không hơn cap05, kết luận chính đặt ở PWR+D kèm điều kiện | Cả nhóm |
-| 2 | Lưới tác nhân sát thật đặt ở đâu | Giữ bảng 30 kịch bản hiện có, thêm lưới này thành bảng thứ hai | Đức |
-| 3 | Thêm hàng "tắt hẳn thưởng" vào bảng | Thêm | Đức, Hoàng |
-| 4 | Luật bật cờ của PWR+D | Chưa chốt, chờ số báo động nhầm của Hưng (chờ 1 giờ không đủ) | Hưng, cả nhóm |
-| 5 | Độ rộng w tính theo tick hay theo tick spacing | Theo tick spacing | Hưng (đang làm HU3) |
-| 6 | Bảng 8 vụ thật (E7) gộp thế nào | 8 vụ, mỗi vụ một phiếu, không cộng theo USD | Đức |
-| 7 | Câu "tường hút nạn nhân" | Giữ, thêm điều kiện | Cả nhóm |
-| 8 | Trần thưởng của PWR tính trên khối lượng nào | Sửa câu trong bài: tính trên khối lượng giao dịch | Cả nhóm |
-| 9 | Farmer trả phí một lượt hay hai lượt | Hai lượt, đúng với ví cày thật | Đức, Hoàng |
-| 10 | Cảnh báo chỉ cho LP sắp nạp hay cả LP đã nạp | Cả hai, sửa câu trong bài | Cả nhóm |
+| 1 | Câu "PWR hơn cap05" | Bỏ. Viết: PWR một mình ngang mức bỏ hẳn thưởng | Cả nhóm |
+| 2 | Lưới tác nhân sát thật | Thành bảng thứ hai, chỉ viết kết luận đúng ở cả hai bảng | Không |
+| 3 | Mốc so sánh | Thêm hai hàng: "tắt thưởng" và "tắt thưởng + cảnh báo" | **Hoàng** |
+| 4 | Luật bật cờ của PWR+D | Giữ luật gốc, khóa m = 3, D = 100, d = 30%; ghi trước ngưỡng đánh giá báo nhầm | **Hưng** |
+| 5 | Độ rộng w | Tính theo tick spacing, ngưỡng 10, báo riêng từng mức phí | **Hưng** |
+| 6 | Bảng 8 vụ thật (E7) | Mỗi vụ một phiếu, thêm cột tỉ trọng USD của Lu et al. | Không |
+| 7 | Câu "tường hút nạn nhân" | Viết lại: thưởng kéo farmer, phí của farmer kéo LP, tường khuếch đại khi bể mỏng | Cả nhóm |
+| 8 | Trần thưởng của PWR | Tính trên khối lượng giao dịch; code đã sửa, còn một câu trong bài | Cả nhóm |
+| 9 | Phí của farmer | Hai lượt, thưởng 5 lần phí, kéo giá về giá ngoài trước lệnh xả | **Hoàng** |
+| 10 | Cảnh báo cho ai | Mọi LP có vị thế ở tick bị gắn cờ, ít nhất 24 giờ và tới khi lô đó rút | Cả nhóm |
+| 11 | Hệ số cảnh báo 4 | In cạnh hệ số 1,5 ở bảng chính và trong tóm tắt | Cả nhóm |
+| 12 | Mệnh đề về cờ (`prop:visible`) | Ghi rõ điều kiện k ≥ 1 − 1/D và khoảng hở còn lại | Cả nhóm |
 
-**Gấp nhất là mục 5** (Hưng cần cho HU3, hạn 30/12) và **mục 1** (đổi kết luận của bài).
+**Cần trả lời sớm nhất:** mục 9 (Hoàng, trước khi chạy E3) và mục 5 (Hưng, trước HU4). Hưng đã lưu cả hai cách đo w ở HU3 nên không phải tải lại gì.
 
 ## 1. Câu "PWR hơn cap05"
 
-Mức cắt Δ (phần lợi kẻ tấn công có thêm), nạn nhân chạy theo phí:
+Mức cắt Δ (phần lợi kẻ tấn công có thêm), nạn nhân chạy theo phí, theo cách tính ở mục 9:
 
-| | PWR+D | tắt hẳn thưởng | cap05 | PWR |
-|---|---|---|---|---|
-| Lưới tác nhân sát thật, 30 kịch bản | 86% | 66% | 64% | 43% |
-| 8 vụ thật, trung bình mỗi vụ một phiếu | 99% | 93% | 92% | 55% |
-| Bảng của bài, chạy lại theo mục 9 | 90% | 60% | 58% | 60% |
+| | PWR+D | tắt thưởng + cảnh báo | warn40 | tắt thưởng | cap05 | PWR |
+|---|---|---|---|---|---|---|
+| Bảng của bài, 30 kịch bản | 90% | 90% | 82% | 60% | 58% | 60% |
+| Lưới tác nhân sát thật, 30 kịch bản | 88% | 91% | 76% | 60% | 58% | 46% |
 
-Bảng đang có trong bài cho PWR hơn cap05 2 điểm về Δ và 6 điểm về thiệt hại nạn nhân. Chạy lại theo mục 9 thì PWR chỉ còn hơn 1,5 điểm về Δ [0,9; 2,0] và 5 điểm về thiệt hại, và cả hai chỉ ngang mức tắt hẳn thưởng. Ở lưới mới PWR kém 21 điểm, khoảng 95% là [−47; 0]. Mức kém dựa nhiều vào vụ 22: bỏ vụ này còn 9 điểm. PWR cũng đứng sau cap05 ở cả bốn lưới độ nhạy, kém 14–28 điểm. Với cách tính đề xuất ở mục 9, PWR còn kém 12 điểm [−38; 2], và bỏ vụ 22 thì hai biện pháp ngang nhau (cùng 55%). Vì vậy câu nên viết là "không hơn", chưa đủ để viết "kém". Lý do: tường thật có khi đứng rất lâu, ở vụ 4 và 22 có 55% và 83% tường đã già hơn 168 giờ lúc rút, nên farmer vẫn được trả thưởng.
+Cảnh báo ở bảng này có hệ số 4 (LP coi chi phí vốn cao gấp 4 lần).
 
-PWR+D dẫn đầu ở mọi lưới, nhưng dựa vào việc nạn nhân nghe cảnh báo. Với hệ số cảnh báo 1,5 thay vì 4 thì PWR+D còn 61%, dưới mức tắt hẳn thưởng; theo mục 9 là 64%, ngang mức tắt thưởng (60%, khoảng 95% của phần chênh là [−17; 15]). Ở 8 vụ thật, cờ bật 53–100% số giờ dù đã bỏ tường ra, nên câu về PWR+D còn phải chờ số báo động nhầm của Hưng (E4, E5).
+- **PWR một mình không hơn việc bỏ hẳn thưởng.** Ở bảng của bài hai cách ngang nhau. So với cap05, PWR hơn 1,5 điểm về Δ [0,9; 2,0] ở bảng của bài và kém 12 điểm [−38; 2] ở lưới sát thật. Câu nên viết là "không hơn", chưa đủ để viết "kém".
+- **PWR+D cũng không cắt nhiều hơn "tắt thưởng + cảnh báo".** Phần chênh là −0,1 điểm [−0,2; 0,0] ở bảng của bài và −3,4 điểm [−10,2; 0,0] ở lưới sát thật. Vậy lợi thế của PWR+D, nếu có, là vẫn trả thưởng cho khối lượng do thanh khoản già hoặc rộng khớp. Bài không được viết là PWR+D bảo vệ tốt hơn.
+- **Phần thưởng giữ lại được bao nhiêu thì chưa biết**, phải chờ E4 của Hưng (`rewLostBenign`). Điều kiện đã có sẵn trong `claims.yaml` là mất dưới 20%. Nếu E4 cho thấy PWR giữ lại phần lớn thưởng của farmer bình thường và cờ gần như luôn bật, thì PWR+D thực chất là "bỏ thưởng + cảnh báo". Khi đó kết luận chính đổi thành: chỉ biện pháp làm nạn nhân thấy chi phí cao hơn mới vượt được mức bỏ thưởng.
 
 ## 2. Lưới tác nhân sát thật
 
-Lưới mới có nạn nhân nhiều ví, tường vào ra như thật, bot tạo lập thị trường và độ trễ xả. Đề xuất đặt cạnh bảng hiện có và chỉ viết kết luận nào đúng ở cả hai bảng. Đến giờ có hai kết luận như vậy: PWR+D hơn hẳn mức tắt thưởng nếu nạn nhân nghe cảnh báo với hệ số 4 (30 điểm ở bảng của bài, 28 điểm ở lưới mới, đều theo mục 9), và PWR hay cap05 không hơn được mức tắt thưởng về Δ. Cách khác là thay hẳn bảng chính, khi đó E3 của Hoàng phải chạy lại trên nền mới.
+Lưới mới có nạn nhân nhiều ví, tường vào ra như thật, bot tạo lập thị trường và độ trễ xả. Giữ bảng 30 kịch bản làm bảng chính và đặt lưới này thành bảng thứ hai. Hai kết luận đúng ở cả hai bảng:
 
-## 3. Hàng "tắt hẳn thưởng"
+- Với hệ số cảnh báo 4, mọi biện pháp có cảnh báo hơn rõ mức tắt thưởng.
+- Biện pháp chỉ giảm thưởng (PWR, cap05, cap50, trần động) không hơn được mức tắt thưởng.
 
-Bỏ hẳn chương trình thưởng cắt 66% ở lưới sát thật. Trong 7 biện pháp chỉ có PWR+D hơn rõ mốc này (+20 điểm [7; 30]); warn40 hơn 6 điểm nhưng khoảng 95% chứa 0. Theo cách tính ở mục 9 thì warn40 cũng hơn rõ: 15 điểm [8; 21] ở lưới sát thật, 22 điểm [18; 26] ở bảng của bài. Tức là chỉ các biện pháp cảnh báo nạn nhân vượt được mức bỏ thưởng; các biện pháp chỉ giảm thưởng thì không. Không có hàng này thì người đọc không biết cắt 64% là nhiều hay ít.
+Thay hẳn bảng chính thì E3 phải ghép đường tường thật với các kiểu né, việc này chưa làm được trước hạn.
+
+## 3. Hai hàng mốc
+
+`tat_thuong` (bỏ hẳn thưởng) cho biết cắt 60% là nhiều hay ít. `tat_w40` (bỏ thưởng và luôn cảnh báo với hệ số 4) là mốc đúng cho PWR+D, vì PWR+D cũng gồm hai phần đó. Đức đã chạy cả hai cho bảng của bài và lưới sát thật. **Hoàng** chỉ cần thêm `tat_thuong` vào Bảng 3 của E3; `tat_w40` không cần chạy với các kiểu né, vì không còn thưởng thì kẻ tấn công không có gì để né.
 
 ## 4. Luật bật cờ của PWR+D
 
-Trong mô phỏng có bot tạo lập thị trường, luật gốc báo động gần như liên tục vì bot nạp lại mỗi giờ nên lot luôn mới. Chỉ xét lot đứng từ 1 giờ trở lên thì hết báo nhầm do bot, mức cắt không đổi (86% ở cả hai bản).
+**Trong mô phỏng cờ bật cả khi không có kẻ tấn công.** Chạy lại 30 kịch bản của bài mà bỏ kẻ tấn công ra: LP bình thường đầu tiên nạp vào tick đã làm cờ bật ở cả 30/30 (1 seed). Lý do là nền trong tick rất mỏng, nên một LP nạp vào đã chiếm 95–99% tick, vượt xa mức gấp 3 lần. Vì vậy số của PWR+D trong bảng đo tác dụng của "PWR + một cảnh báo gần như luôn bật", không đo khả năng nhận ra tường. Điều này cũng giải thích vì sao PWR+D ngang với "tắt thưởng + cảnh báo" ở mục 1.
 
-**Nhưng ở bể thật thì chờ 1 giờ gần như không giúp.** Phần trăm số giờ cờ bật trong lúc tường đứng ở 8 vụ, sau khi đã bỏ tường và mọi vị thế một tick ra:
+Ở bể thật cũng vậy. Bỏ tường và mọi vị thế một tick ra khỏi dữ liệu của 8 vụ, cờ vẫn bật 99–100% số giờ. Chỉ xét lô đứng từ 1, 6 hay 24 giờ trở lên cũng không cứu được:
 
-| Vụ | Luật gốc | Chờ 1 giờ | Chờ 6 giờ | Chờ 24 giờ |
+| Vụ (chỉ nhánh tuổi) | Luật gốc | Chờ 1 giờ | Chờ 6 giờ | Chờ 24 giờ |
 |---|---|---|---|---|
 | 4 | 53 | 39 | 38 | 32 |
 | 7 | 100 | 99 | 98 | 92 |
@@ -56,72 +64,113 @@ Trong mô phỏng có bot tạo lập thị trường, luật gốc báo động
 | 22 | 100 | 100 | 99 | 96 |
 | 23 | 100 | 100 | 100 | 88 |
 
-Lý do: luật so thanh khoản trẻ với phần già hơn 168 giờ, mà các bể này gần như không có phần già, nên "gấp 3 lần" gần như lúc nào cũng đúng.
+Chốt tạm ba điều:
 
-Bảng trên chỉ tính nhánh tuổi. Luật trong bài còn nhánh q (thanh khoản mới gấp 100 lần trung vị thanh khoản già quanh đó) và xét mọi lệnh nạp dù nhỏ. Tính đủ thì cờ bật 99–100% số giờ ở cả 8 vụ khi đã bỏ tường, nên sửa riêng nhánh tuổi là không đủ. Đức đã thử hai cách thay (so với trung vị 168 giờ của thanh khoản ở tick đang có giá), chưa cách nào tách được tường mà không trễ khoảng 30 giờ.
+- **Không đổi luật lúc này.** Hai luật thay thế Đức đã thử đều trễ khoảng 30 giờ mới tách được tường.
+- **Khóa m = 3, D = 100, d = 30% từ bây giờ.** `experiment_guide.md` (E5, bước 5) đang dặn Hưng chọn ba số này trên dữ liệu tháng 1–6, tức sau khi E3 đã chạy xong bằng D = 100. Nếu chọn lại thì mọi lượt PWR+D phải chạy lại. E5 vẫn báo kết quả tháng 7–10, còn các giá trị khác của m, D, d thì ghi ở phần độ nhạy.
+- **Ghi ngưỡng đánh giá trước khi thấy số của Hưng.** Đo phần trăm số giờ mà tick đang có giá bị gắn cờ, ở các pool không có vụ, lấy trung vị theo pool kèm khoảng 95% lấy mẫu lại theo pool:
 
-Đề xuất: chưa chốt luật nào. Chờ Hưng đo báo động nhầm ở pool không có vụ. Nếu ở đó cờ cũng bật phần lớn thời gian thì phải sửa nhánh tuổi của PLD, và câu "PWR+D cắt 86–99%" chỉ được viết kèm điều kiện mọi nạn nhân nghe một cảnh báo gần như luôn bật.
+| Kết quả | Bài gọi PLD là gì |
+|---|---|
+| Cận trên của khoảng 95% không quá 10% | bộ phát hiện |
+| Trung vị trên 50% | cảnh báo thường trực, coi như warn40 |
+| Ở giữa | thông báo rủi ro, in con số ngay cạnh kết luận |
+
+Hai mốc 10% và 50% do Đức đặt, không có nguồn. Để hình dung: tường của cả 29 vụ đứng tổng cộng khoảng 4.200 giờ. Theo dõi 100 pool từ tháng 1 đến tháng 10 là khoảng 730.000 giờ, nên cờ nhầm 10% số giờ đã nhiều gấp hơn mười lần số giờ có tường. Dù kết quả ra sao, bài không được viết PLD phân biệt được tường với LP bình thường trong mô phỏng hay ở 8 pool có vụ.
+
+**Hưng:** nhánh tuổi và nhánh q chỉ cần Mint/Burn đã tải, nên nhờ bạn đo trước 2–3 pool đối chứng khi xong HU3. Hai nhánh này cho cận dưới; nếu đã trên 50% thì nhóm biết sớm.
 
 ## 5. Độ rộng w
 
-Bài định nghĩa vị thế hẹp là hẹp hơn w_min = 10 tick. Ở pool phí 0,05%, 0,25% và 1%, vị thế hẹp nhất có thể đã rộng 10, 50 và 200 tick, nên PWR không bao giờ trừ thưởng. Việc này chạm 28 trong 158 pool, và 3 trong 10 pool đối chứng (P3, P4, P5). Phần khối lượng trẻ-hẹp ở đó sẽ bằng 0 chỉ vì cách đo.
+Bài định nghĩa vị thế hẹp là hẹp hơn 10 tick. Ở pool phí 0,05%, 0,25% và 1%, vị thế hẹp nhất có thể đã rộng 10, 50 và 200 tick, nên PWR không bao giờ trừ thưởng. Việc này chạm 28 trong 158 pool và 3 trong 10 pool đối chứng (P3, P4, P5).
 
-Đề xuất: w = (tick trên − tick dưới) / tick spacing. Mô phỏng và 18 pool có vụ đều có spacing 1 nên số không đổi. Bài phải sửa định nghĩa ở phần thiết kế PWR.
+Chốt tạm: w = (tick trên − tick dưới) / tick spacing, ngưỡng mặc định 10 cho mọi pool.
+
+- Mô phỏng và 18 pool có vụ đều có spacing 1 nên không số nào đổi.
+- Ở pool phí 1%, ngưỡng 10 rộng khoảng 22% giá, tức phủ cả vị thế không hề hẹp. Vì vậy phần thưởng bị giữ lại phải báo **riêng từng mức phí**, không gộp, và câu về LP bình thường chỉ dựa vào pool spacing 1.
+- Luật so sánh là w < w_min, nên **w_min = 1 nghĩa là tắt PWR**. Đề nghị thay bộ {1, 3, 10} trong `experiment_guide.md` và phần phương pháp thành {2, 3, 10}.
+- **Hưng:** nhờ thêm một cấu hình `rewLost*` là (168 giờ, 3), bên cạnh (168, 10) và (72, 3). Đây là đường lui nếu ngưỡng 10 làm LP bình thường mất quá nhiều thưởng.
 
 ## 6. Bảng 8 vụ thật
 
-- **Số vụ:** bài ghi 13 vụ có thiệt hại. Chỉ 8 vụ mô phỏng được; các vụ còn lại không còn tường lúc giá rời tick, hoặc không còn ai kẹt.
-- **Cách gộp:** cộng theo USD thì vài vụ lớn quyết định cả con số. Đề xuất lấy trung bình mỗi vụ một phiếu và in kèm bảng từng vụ. Khi đó khóa `histCutLossUSD` trong bài phải bỏ hoặc đổi nghĩa.
+- **Số vụ:** bài ghi 13 vụ có thiệt hại, chỉ 8 vụ mô phỏng được. Các vụ còn lại không còn tường lúc giá rời tick, hoặc không còn ai kẹt.
+- **Cách gộp:** trung bình mỗi vụ một phiếu. In kèm bảng từng vụ, có cột tỉ trọng USD theo số của Lu et al. Không cộng USD cả 8 vụ, vì vụ 4 chiếm 88% và kết quả của PWR ở vụ này lật từ 100% (nạn nhân chạy theo phí) xuống 0% (nạn nhân biết trước). Khóa `histCutLossUSD` trong bài phải bỏ hoặc đổi nghĩa.
+- **Ghi rõ cạnh bảng:** chỉ vụ 8, 16, 22 phân biệt được các mức trần. Ở năm vụ kia cap50, cap05 và tắt thưởng đều ra 100%.
 
 ## 7. Câu "tường hút nạn nhân"
 
-Khi các nạn nhân cạnh tranh nhau, hoặc bể đã có bot dày bằng tường, tường bằng 1% cỡ gốc vẫn cho kẻ tấn công 96–100% Δ. Ở lưới chính con số này là 56%. Đề xuất thêm điều kiện: tường quan trọng khi bể còn mỏng và nạn nhân ít cạnh tranh, còn không thì riêng phần thưởng đã đủ kéo LP vào.
+Tường bằng 1% cỡ gốc vẫn giữ 28% Δ ở bảng của bài và 51% ở lưới sát thật (so với cỡ tường lợi nhất). Trên nền cũ, khi nhiều nạn nhân cạnh tranh hoặc bể đã có bot dày bằng tường, con số này là 96–100%. Vậy phần thưởng mới là thứ kéo nạn nhân vào, còn tường làm mạnh thêm.
+
+Câu mới nói theo thứ tự đó: thưởng kéo farmer, phí của farmer kéo LP, tường khuếch đại khi bể còn mỏng và ít LP cạnh tranh.
 
 ## 8. Trần thưởng của PWR
 
-Bài viết trần Q áp lên phần khối lượng **được ghi thưởng**, sau khi PWR đã trừ. Code áp trần lên khối lượng **giao dịch**. Ví dụ Q = 100 và một nửa khối lượng do thanh khoản mới, hẹp khớp:
+Bài viết trần Q áp lên phần khối lượng được ghi thưởng, sau khi PWR đã trừ. Ví dụ Q = 100 và một nửa khối lượng do thanh khoản mới, hẹp khớp: farmer sẽ giao dịch 200 để được ghi đủ 100, tức PWR làm khối lượng giả tăng gấp đôi. Khi đó Định lý 3(c) (farmer không giao dịch nhiều hơn khi có PWR) sai ở 9/135 ô đã thử.
 
-- Theo code, farmer giao dịch tối đa 100 và được ghi 50.
-- Theo bài, farmer giao dịch 200 để được ghi đủ 100. PWR lúc này làm khối lượng giả tăng gấp đôi.
-
-Thử trên 27 kịch bản (1 seed), PWR cắt 53% Δ theo code và 37% theo bài; PWR+D không đổi (88%). Định lý 3(c) nói farmer không giao dịch nhiều hơn khi có PWR: đúng với code, sai ở 9/135 ô nếu theo bài.
-
-Đề xuất: sửa một câu trong phần thiết kế PWR thành trần tính trên khối lượng giao dịch. Định lý, chứng minh và số đã chạy giữ nguyên.
+**Đính chính:** bản trước của file này nói code đã áp trần lên khối lượng giao dịch. Không đúng. Code cũng trừ theo phần được ghi; kết quả đúng chỉ nhờ farmer chia khối lượng đều theo giờ. Nay code đã sửa thành đếm khối lượng giao dịch, có test, và 60 lượt PWR chạy lại trùng từng số với bảng cũ. Không phải chạy lại gì. Còn một câu trong phần thiết kế PWR cần sửa theo.
 
 ## 9. Phí của farmer
 
-Mô phỏng cho farmer trả phí ở lượt mua. Ví cày thật mua rồi bán lại, và đo trên chuỗi thì tốn khoảng 0,02% mỗi vòng, đúng hai lần phí của pool 0,01%.
+Ví cày thật mua rồi bán lại, tốn khoảng 0,02% mỗi vòng, đúng hai lần phí của pool 0,01%. Mức thưởng ước từ dữ liệu là khoảng 5 lần phí. Lựa chọn này đổi hẳn trả trễ và PWR; cap05, tắt thưởng, warn40 và PWR+D gần như không đổi:
 
-Lựa chọn này đổi hẳn trả trễ và PWR; cap05, tắt thưởng, warn40 và PWR+D lệch không quá 1 điểm:
-
-| Mức cắt Δ | Một lượt, thưởng 4 lần phí | Hai lượt, thưởng 4 lần phí | Hai lượt, thưởng 5 lần phí | Như cột trước, thêm sửa giờ xả (đề xuất) |
+| Mức cắt Δ | Một lượt, thưởng 4 lần phí | Hai lượt, 4 lần | Hai lượt, 5 lần | Hai lượt, 5 lần, sửa giờ xả (**chốt tạm**) |
 |---|---|---|---|---|
 | Trả trễ 168 giờ, 8 vụ thật | 0% | 93% | 37% | 42% |
 | PWR, 8 vụ thật | 55% | 82% | 70% | 70% |
-| Trả trễ 168 giờ, lưới 30 kịch bản | 18% (thưởng 2, 4, 8 lần) | chưa chạy | 18% | 16% |
-| PWR, lưới 30 kịch bản | 43% (thưởng 2, 4, 8 lần) | chưa chạy | 50% | 46% |
-| Trả trễ 168 giờ, bảng của bài | 18% (thưởng 2, 4, 8 lần) | chưa chạy | chưa chạy | 28% |
-| PWR, bảng của bài | 69% (thưởng 2, 4, 8 lần) | chưa chạy | chưa chạy | 60% |
+| Trả trễ 168 giờ, lưới sát thật | 18% | chưa chạy | 18% | 16% |
+| PWR, lưới sát thật | 43% | chưa chạy | 50% | 46% |
+| Trả trễ 168 giờ, bảng của bài | 18% | chưa chạy | chưa chạy | 28% |
+| PWR, bảng của bài | 69% | chưa chạy | chưa chạy | 60% |
 
-Lý do là tỉ số thưởng trên chi phí. Trả trễ chỉ làm farmer bỏ cuộc khi tỉ số dưới khoảng 2,3. Hai lượt với thưởng 4 lần phí cho tỉ số 2, với 5 lần cho 2,5, tức nằm ngay hai bên ngưỡng. Số ước từ dữ liệu thật là khoảng 5 lần phí, nhưng chỉ chắc được tỉ số nằm trong khoảng 1–4. Vì vậy con số nào của trả trễ cũng chưa đáng tin. PWR đổi ít hơn. Ở 8 vụ và ở lưới sát thật, PWR dưới cap05 ở mọi cột (cap05 cắt 92% và 58–64%); ở bảng của bài thì hai biện pháp chênh nhau 1–3 điểm.
+Hai lưới 30 kịch bản có ba mức thưởng: 2, 4, 8 lần phí ở cột đầu, 2,5, 5, 10 lần ở cột cuối.
 
-Đề xuất:
+- In bản một lượt làm độ nhạy.
+- **Trả trễ in thành khoảng, không xếp hạng.** Nó chỉ có tác dụng qua mức chiết khấu 0,995 mỗi giờ, một số giả định. Bỏ chiết khấu thì cả 30 kịch bản trùng hệt không phòng thủ (cắt 0%); chiết khấu 0,999 cho 9%, 0,995 cho 29% (1 seed, tường 0,25 cỡ gốc).
+- Với hai lượt phí, ngưỡng để farmer tham gia là 2f thay vì f. Ví dụ trong phần phân tích phải tính lại: thưởng 5 lần phí cho k_min = 1 − 2/5 = 0,6.
 
-- Lấy hai lượt, thưởng 5 lần phí làm bản chính; in bản một lượt làm độ nhạy.
-- Bật luôn khóa kéo giá về giá ngoài trước lệnh xả (`gia_ngoai_luc_xa`). Đây là sửa lỗi, không phải lựa chọn: thiếu nó thì mức cắt lợi tấn công của cap05, tắt thưởng và PWR bị tính cao 5–7 điểm ở lưới sát thật, và của PWR, cap05 cao 9–10 điểm ở bảng của bài.
-- Không xếp hạng trả trễ. Viết là tác dụng giảm dần theo tỉ số thưởng trên chi phí của farmer: ở bảng của bài, tỉ số 1,25 / 2,5 / 5 cho mức cắt 55% / 34% / 0%.
-
-Nếu chốt vậy thì số trong bảng của bài phải thay (đã chạy sẵn đủ 10 seed, có cả cỡ tường 0,01 và 0,025; bảng ở `NHAC_NHOM_23_12.md`) và E3 chạy trên nền mới, nên cần quyết trước khi Hoàng chạy E3. Lệnh cũ chỉ cần thêm `--farmer_hai_chieu --gia_ngoai_luc_xa --bien_the f001_sau045_that_s5`, file ra tự có tên riêng nên không đè số cũ. Biến thể này giữ nguyên nền của bảng trong bài, chỉ nhân mọi mức thưởng với 5/4 (2, 4, 8 lần phí thành 2,5, 5, 10 lần). **Bản file sáng 24/12 ghi `f001_s5` là sai**: biến thể đó bỏ mất phần nền theo độ sâu. Đã chạy thử cả 39 cặp cách né và biện pháp của E3, không cặp nào báo lỗi. Lưới tác nhân sát thật và 8 vụ thật đã có sẵn bản theo đúng đề xuất này.
+**Hoàng:** E3 chạy trên nền này. Mọi script của E3 (`quet_gd2 --ne`, `tim_kiem_tan_cong`, `quet_rho`) nay đều nhận hai cờ `--farmer_hai_chieu --gia_ngoai_luc_xa`; bản trước tối 24/12 thì hộp đen và quét ρ chưa nhận. Lệnh cụ thể ở `NHAC_NHOM_23_12.md`.
 
 ## 10. Cảnh báo cho ai
 
-Bài viết cảnh báo hiện cho LP **sắp nạp** vào tick bị gắn cờ. Trong code, LP **đã nạp** cũng thấy cờ và rút bớt. Cho LP cũ đứng yên thì PWR+D giảm từ 85% xuống 83% (10 kịch bản), nên khác biệt nhỏ.
+Giữ code: mọi LP có vị thế ở tick bị gắn cờ đều thấy, kể cả LP đã nạp. Cờ giữ ít nhất 24 giờ và tới khi lô bị gắn cờ rút. Nếu LP đã nạp không phản ứng, PWR+D giảm từ 85% xuống 83% (10 kịch bản, nền cũ). Sửa hai câu trong bài đang ghi "LPs who mint" và "shown for one day".
 
-Đề xuất: giữ code, sửa câu trong bài thành cảnh báo cho mọi LP có vị thế ở tick đó. Sửa luôn câu "shown for one day" ở phần đánh giá, vì trong code cờ giữ tới khi lô bị gắn cờ rút.
+## 11. Hệ số cảnh báo
+
+Hệ số 4 là giả định, không có số đo hành vi nào đứng sau. Kết quả của PWR+D phụ thuộc hẳn vào nó, nên in hai cột cạnh nhau:
+
+| Mức cắt Δ | hệ số 4 | hệ số 1,5 |
+|---|---|---|
+| PWR+D, bảng của bài | 90% | 73% |
+| tắt thưởng + cảnh báo, bảng của bài | 90% | 73% |
+| warn, bảng của bài | 82% | 34% |
+| PWR+D, lưới sát thật | 88% | 64% |
+| tắt thưởng + cảnh báo, lưới sát thật | 91% | 74% |
+| warn, lưới sát thật | 76% | 32% |
+
+**Đổi hệ số thì đổi luôn kết luận về PWR+D:**
+
+- Ở bảng của bài, hệ số 1,5 vẫn hơn mức tắt thưởng 13 điểm [10; 15].
+- Ở lưới sát thật, hệ số 1,5 chỉ hơn mức tắt thưởng 4 điểm, khoảng tin cậy [−17; 16], tức **không phân biệt được**. Về thiệt hại nạn nhân, chênh −1 điểm [−23; 13].
+- Chỉ cảnh báo mà không giảm thưởng (warn) với hệ số 1,5 thì cắt 32–34%, kém hẳn mức tắt thưởng 60%.
+
+Vậy câu "PWR+D hơn mức bỏ thưởng" phải kèm điều kiện: LP coi cảnh báo như chi phí vốn cao gấp 4 lần. Nếu LP chỉ phản ứng ở mức 1,5 lần thì trên lưới sát thật không viết được câu này.
+
+## 12. Mệnh đề về cờ
+
+Mệnh đề bảo đảm cờ bật khi D ≤ 1/(1 − k), với k là tỉ trọng của tường trong tick. Với D = 100, điều kiện này cần k ≥ 0,99.
+
+- **Trong mô phỏng thì đạt:** tường từ 0,25 cỡ gốc trở lên chiếm trên 99% tick ở cả 30 kịch bản.
+- **Ở vụ thật thì phần lớn không đạt.** Trước khi dựng tường, tick ở vụ 4, 7, 8, 16, 20, 21 đã dày bằng 0,5–7 lần tường, tức tường chỉ chiếm khoảng 12–67%. Chỉ vụ 22 và 23 có nền gần 0.
+
+Chốt tạm:
+
+- Ghi điều kiện k ≥ 1 − 1/D ngay trong phần (b)–(d), và sửa câu trong tóm tắt và mở đầu cho khớp.
+- Nói rõ khoảng hở. Nhánh tuổi cần tường gấp 3 lần phần già, tức k ≥ 0,75. Với thưởng 5 lần phí, tường có k từ 0,6 tới 0,75 vẫn kéo được farmer; khi đó chỉ còn nhánh tồn kho có thể báo, và nhánh này bị né bằng cách để token ở ví khác.
+- **Không hạ D** để lấp khoảng hở. Hạ sau khi đã thấy số là chỉnh cho khớp, và cờ vốn đã bật quá nhiều (mục 4).
 
 ## Ghi vào phần hạn chế, không cần họp
 
 - Δ và thiệt hại nạn nhân gần như là một phép đo (tương quan 0,98), nên không viết hai cột này như hai bằng chứng độc lập.
 - Ở 6 trong 8 vụ, phần lớn bức tường thuộc về ví không nằm trong danh sách kẻ tấn công của Lu et al. Mô phỏng gộp cả tường cho một kẻ tấn công.
-- Ở vụ 4, 7, 20, 21, 23, cap50, cap05 và tắt thưởng đều ra 100%, vì giảm nửa thưởng là nạn nhân đã không nạp. Năm vụ này không phân biệt được các mức trần.
+- Mô phỏng chỉ có một pool, nên farmer không thể bỏ sang pool khác khi PWR trừ thưởng.
 - Giá sàn c_A = 0,5 dùng chung cho 30 kịch bản. Gán theo từng vụ thì mức cắt trong một vụ đổi không quá 3 điểm.
