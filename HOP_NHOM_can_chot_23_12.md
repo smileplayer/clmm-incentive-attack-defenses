@@ -25,18 +25,19 @@ Mức cắt Δ (phần lợi kẻ tấn công có thêm), nạn nhân chạy the
 |---|---|---|---|---|
 | Lưới tác nhân sát thật, 30 kịch bản | 86% | 66% | 64% | 43% |
 | 8 vụ thật, trung bình mỗi vụ một phiếu | 99% | 93% | 92% | 55% |
+| Bảng của bài, chạy lại theo mục 9 | 89% | 60% | 58% | 59% |
 
-Bảng đang có trong bài cho PWR hơn cap05 6 điểm. Ở lưới mới PWR kém 21 điểm, khoảng 95% là [−47; 0]. Mức kém dựa nhiều vào vụ 22: bỏ vụ này còn 9 điểm. PWR cũng đứng sau cap05 ở cả bốn lưới độ nhạy, kém 14–28 điểm. Với cách tính đề xuất ở mục 9, PWR còn kém 12 điểm [−38; 2], và bỏ vụ 22 thì hai biện pháp ngang nhau (cùng 55%). Vì vậy câu nên viết là "không hơn", chưa đủ để viết "kém". Lý do: tường thật có khi đứng rất lâu, ở vụ 4 và 22 có 55% và 83% tường đã già hơn 168 giờ lúc rút, nên farmer vẫn được trả thưởng.
+Bảng đang có trong bài cho PWR hơn cap05 2 điểm về Δ và 6 điểm về thiệt hại nạn nhân. Chạy lại theo mục 9 thì PWR chỉ còn hơn 1 điểm về Δ [0,2; 2,0] và 5 điểm về thiệt hại, và cả hai chỉ ngang mức tắt hẳn thưởng. Ở lưới mới PWR kém 21 điểm, khoảng 95% là [−47; 0]. Mức kém dựa nhiều vào vụ 22: bỏ vụ này còn 9 điểm. PWR cũng đứng sau cap05 ở cả bốn lưới độ nhạy, kém 14–28 điểm. Với cách tính đề xuất ở mục 9, PWR còn kém 12 điểm [−38; 2], và bỏ vụ 22 thì hai biện pháp ngang nhau (cùng 55%). Vì vậy câu nên viết là "không hơn", chưa đủ để viết "kém". Lý do: tường thật có khi đứng rất lâu, ở vụ 4 và 22 có 55% và 83% tường đã già hơn 168 giờ lúc rút, nên farmer vẫn được trả thưởng.
 
-PWR+D dẫn đầu ở mọi lưới, nhưng dựa vào việc nạn nhân nghe cảnh báo. Với hệ số cảnh báo 1,5 thay vì 4 thì PWR+D còn 61%, dưới mức tắt hẳn thưởng. Ở 8 vụ thật, cờ bật 53–100% số giờ dù đã bỏ tường ra, nên câu về PWR+D còn phải chờ số báo động nhầm của Hưng (E4, E5).
+PWR+D dẫn đầu ở mọi lưới, nhưng dựa vào việc nạn nhân nghe cảnh báo. Với hệ số cảnh báo 1,5 thay vì 4 thì PWR+D còn 61%, dưới mức tắt hẳn thưởng; theo mục 9 là 64%, ngang mức tắt thưởng (60%, khoảng 95% của phần chênh là [−17; 15]). Ở 8 vụ thật, cờ bật 53–100% số giờ dù đã bỏ tường ra, nên câu về PWR+D còn phải chờ số báo động nhầm của Hưng (E4, E5).
 
 ## 2. Lưới tác nhân sát thật
 
-Lưới mới có nạn nhân nhiều ví, tường vào ra như thật, bot tạo lập thị trường và độ trễ xả. Đề xuất đặt cạnh bảng hiện có và chỉ viết kết luận nào đúng ở cả hai bảng. Cách khác là thay hẳn bảng chính, khi đó E3 của Hoàng phải chạy lại trên nền mới.
+Lưới mới có nạn nhân nhiều ví, tường vào ra như thật, bot tạo lập thị trường và độ trễ xả. Đề xuất đặt cạnh bảng hiện có và chỉ viết kết luận nào đúng ở cả hai bảng. Đến giờ có hai kết luận như vậy: PWR+D hơn hẳn mức tắt thưởng nếu nạn nhân nghe cảnh báo với hệ số 4 (30 điểm ở bảng của bài, 28 điểm ở lưới mới, đều theo mục 9), và PWR hay cap05 không hơn được mức tắt thưởng về Δ. Cách khác là thay hẳn bảng chính, khi đó E3 của Hoàng phải chạy lại trên nền mới.
 
 ## 3. Hàng "tắt hẳn thưởng"
 
-Bỏ hẳn chương trình thưởng cắt 66% ở lưới sát thật. Trong 7 biện pháp chỉ có PWR+D hơn rõ mốc này (+20 điểm [7; 30]); warn40 hơn 6 điểm nhưng khoảng 95% chứa 0. Không có hàng này thì người đọc không biết cắt 64% là nhiều hay ít.
+Bỏ hẳn chương trình thưởng cắt 66% ở lưới sát thật. Trong 7 biện pháp chỉ có PWR+D hơn rõ mốc này (+20 điểm [7; 30]); warn40 hơn 6 điểm nhưng khoảng 95% chứa 0. Theo cách tính ở mục 9 thì warn40 cũng hơn rõ: 15 điểm [8; 21] ở lưới sát thật, 22 điểm [18; 26] ở bảng của bài. Tức là chỉ các biện pháp cảnh báo nạn nhân vượt được mức bỏ thưởng; các biện pháp chỉ giảm thưởng thì không. Không có hàng này thì người đọc không biết cắt 64% là nhiều hay ít.
 
 ## 4. Luật bật cờ của PWR+D
 
@@ -99,16 +100,18 @@ Lựa chọn này đổi hẳn trả trễ và PWR; cap05, tắt thưởng, warn
 | PWR, 8 vụ thật | 55% | 82% | 70% | 70% |
 | Trả trễ 168 giờ, lưới 30 kịch bản | 18% (thưởng 2, 4, 8 lần) | chưa chạy | 18% | 16% |
 | PWR, lưới 30 kịch bản | 43% (thưởng 2, 4, 8 lần) | chưa chạy | 50% | 46% |
+| Trả trễ 168 giờ, bảng của bài | 18% (thưởng 2, 4, 8 lần) | chưa chạy | chưa chạy | 28% |
+| PWR, bảng của bài | 69% (thưởng 2, 4, 8 lần) | chưa chạy | chưa chạy | 59% |
 
-Lý do là tỉ số thưởng trên chi phí. Trả trễ chỉ làm farmer bỏ cuộc khi tỉ số dưới khoảng 2,3. Hai lượt với thưởng 4 lần phí cho tỉ số 2, với 5 lần cho 2,5, tức nằm ngay hai bên ngưỡng. Số ước từ dữ liệu thật là khoảng 5 lần phí, nhưng chỉ chắc được tỉ số nằm trong khoảng 1–4. Vì vậy con số nào của trả trễ cũng chưa đáng tin. PWR đổi ít hơn và ở mọi cột vẫn dưới cap05 (92% ở 8 vụ, 58–64% ở lưới).
+Lý do là tỉ số thưởng trên chi phí. Trả trễ chỉ làm farmer bỏ cuộc khi tỉ số dưới khoảng 2,3. Hai lượt với thưởng 4 lần phí cho tỉ số 2, với 5 lần cho 2,5, tức nằm ngay hai bên ngưỡng. Số ước từ dữ liệu thật là khoảng 5 lần phí, nhưng chỉ chắc được tỉ số nằm trong khoảng 1–4. Vì vậy con số nào của trả trễ cũng chưa đáng tin. PWR đổi ít hơn. Ở 8 vụ và ở lưới sát thật, PWR dưới cap05 ở mọi cột (cap05 cắt 92% và 58–64%); ở bảng của bài thì hai biện pháp chênh nhau 1–3 điểm.
 
 Đề xuất:
 
 - Lấy hai lượt, thưởng 5 lần phí làm bản chính; in bản một lượt làm độ nhạy.
-- Bật luôn khóa kéo giá về giá ngoài trước lệnh xả (`gia_ngoai_luc_xa`). Đây là sửa lỗi, không phải lựa chọn: thiếu nó thì mức cắt lợi tấn công của cap05, tắt thưởng và PWR bị tính cao 5–7 điểm. Thứ hạng của các biện pháp này không đổi.
-- Không xếp hạng trả trễ. Viết là "chỉ có tác dụng khi thưởng dưới khoảng 2,3 lần chi phí của farmer".
+- Bật luôn khóa kéo giá về giá ngoài trước lệnh xả (`gia_ngoai_luc_xa`). Đây là sửa lỗi, không phải lựa chọn: thiếu nó thì mức cắt lợi tấn công của cap05, tắt thưởng và PWR bị tính cao 5–7 điểm ở lưới sát thật, và của PWR, cap05 cao 9–10 điểm ở bảng của bài.
+- Không xếp hạng trả trễ. Viết là tác dụng giảm dần theo tỉ số thưởng trên chi phí của farmer: ở bảng của bài, tỉ số 1,25 / 2,5 / 5 cho mức cắt 55% / 33% / 0%.
 
-Nếu chốt vậy thì bảng 30 kịch bản trong bài và E3 phải chạy lại, nên cần quyết trước khi Hoàng chạy E3. Lệnh cũ chỉ cần thêm `--farmer_hai_chieu --gia_ngoai_luc_xa --bien_the f001_sau045_that_s5`, file ra tự có tên riêng nên không đè số cũ. Biến thể này giữ nguyên nền của bảng trong bài, chỉ nhân mọi mức thưởng với 5/4 (2, 4, 8 lần phí thành 2,5, 5, 10 lần). **Bản file sáng 24/12 ghi `f001_s5` là sai**: biến thể đó bỏ mất phần nền theo độ sâu. Đã chạy thử cả 39 cặp cách né và biện pháp của E3, không cặp nào báo lỗi. Lưới tác nhân sát thật và 8 vụ thật đã có sẵn bản theo đúng đề xuất này.
+Nếu chốt vậy thì số trong bảng của bài phải thay (đã chạy sẵn 4 seed, bảng ở `NHAC_NHOM_23_12.md`; bản cuối nên chạy đủ 10 seed và thêm cỡ tường 0,01; 0,025) và E3 chạy trên nền mới, nên cần quyết trước khi Hoàng chạy E3. Lệnh cũ chỉ cần thêm `--farmer_hai_chieu --gia_ngoai_luc_xa --bien_the f001_sau045_that_s5`, file ra tự có tên riêng nên không đè số cũ. Biến thể này giữ nguyên nền của bảng trong bài, chỉ nhân mọi mức thưởng với 5/4 (2, 4, 8 lần phí thành 2,5, 5, 10 lần). **Bản file sáng 24/12 ghi `f001_s5` là sai**: biến thể đó bỏ mất phần nền theo độ sâu. Đã chạy thử cả 39 cặp cách né và biện pháp của E3, không cặp nào báo lỗi. Lưới tác nhân sát thật và 8 vụ thật đã có sẵn bản theo đúng đề xuất này.
 
 ## 10. Cảnh báo cho ai
 

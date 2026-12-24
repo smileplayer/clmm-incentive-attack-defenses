@@ -6,7 +6,7 @@
 
 > Bản 24/12: bảng mức cắt chính và bảng "đổi từng giả định về tác nhân" dưới đây đã chạy lại với số đo sửa của vụ 7, 16, 21, 22, 23.
 
-Bảng 30 kịch bản trong bài (`ket_qua/gd2/doc_F_at.txt`) giữ nguyên. Lưới mới dùng cùng 30 kịch bản nhưng đổi các chỗ sau theo số đo trên chuỗi:
+Bảng 30 kịch bản trong bài (`ket_qua/gd2/doc_F_at.txt`) chưa đổi, nhưng cột Δ của nó đang bị tính cao (mục "Bảng trong bài" bên dưới). Lưới mới dùng cùng 30 kịch bản nhưng đổi các chỗ sau theo số đo trên chuỗi:
 
 | Phần | Bảng trong bài | Lưới mới |
 |---|---|---|
@@ -35,7 +35,7 @@ Mức cắt khi kẻ tấn công tự chọn cỡ tường (30 kịch bản, 4 s
 
 σ thật ước khoảng 5 lần phí. Bảng đầy đủ: `ket_qua/gd2/doc_tn_that_v2.txt` (`doc_tn_that.txt` là bản 23/12). So với bản 23/12, dyncap giảm từ 29% xuống 19%, PWR từ 46% xuống 43%, sáu dòng còn lại lệch không quá 1 điểm.
 
-- **PWR một mình không hơn cap05.** Ở bảng trong bài PWR hơn 6 điểm. Ở lưới này PWR kém cap05 21 điểm [−47; 0] về Δ. PWR vẫn cắt nhiều hơn ở 19/30 kịch bản, nhưng thua ở các vụ giữ tường lâu: vụ 4 (43% so với 71%), vụ 8 (34% so với 61%) và nhất là vụ 22 (0% so với 73%), nơi 83% tường đã già hơn 168 giờ lúc rút. Trong bài không nên viết "PWR hơn cap05".
+- **PWR một mình không hơn cap05.** Ở bảng trong bài PWR hơn 2 điểm về Δ và 6 điểm về thiệt hại. Ở lưới này PWR kém cap05 21 điểm [−47; 0] về Δ. PWR vẫn cắt nhiều hơn ở 19/30 kịch bản, nhưng thua ở các vụ giữ tường lâu: vụ 4 (43% so với 71%), vụ 8 (34% so với 61%) và nhất là vụ 22 (0% so với 73%), nơi 83% tường đã già hơn 168 giờ lúc rút. Trong bài không nên viết "PWR hơn cap05".
 - **Mức chênh PWR so với cap05 dựa nhiều vào vụ 22.** Bỏ vụ này thì PWR 52%, cap05 61%, tức kém khoảng 9 điểm thay vì 21. Bỏ từng vụ khác thì PWR vẫn kém 19–31 điểm. Thứ hạng của hai biện pháp không đổi ở lần bỏ nào.
 - **PWR+D dẫn đầu ở mọi mức trợ cấp, nhưng dựa nhiều vào cảnh báo.** Kết quả này giả định nạn nhân nghe cảnh báo với hệ số 4. Với hệ số 1,5 thì PWR+D còn 61%, dưới mức tắt hẳn thưởng, và cảnh báo thường còn 29%.
 - **delay168 chỉ cắt được khi trợ cấp thấp.** Không nên trích riêng số gộp 18%.
@@ -70,7 +70,7 @@ Chỉ PWR đổi đáng kể, vì farmer có lãi mỏng hơn nên bỏ cuộc s
 | dyncap | 19% | 21% | 16% | 22% |
 | delay168 | 16% | 13% | 17% | 17% |
 
-Bốn biện pháp giảm thưởng (tắt thưởng, cap05, cap50, PWR) bị tính cao 5–7 điểm ở cột Δ. Thứ hạng ở cột Δ giữ nguyên cho cả tám biện pháp, và PWR vẫn kém cap05 khoảng 22 điểm. Cột thiệt hại nạn nhân lệch không quá 3 điểm, trừ dyncap (6 điểm), nên khi trích mức tuyệt đối thì dùng cột này. Ở 8 vụ thật chỉ cap50 đổi đáng kể (71% lên 77%, 1 seed), các biện pháp khác lệch không quá 2 điểm. Bảng 30 kịch bản trong bài cũng dùng thứ tự lệnh cũ, chưa đo lệch bao nhiêu. Bảng đầy đủ: `ket_qua/gd2/doc_tn_that_v2_gx.txt`, `ket_qua/that/doc_vu_pwr_tuong_v2_gx.txt`.
+Bốn biện pháp giảm thưởng (tắt thưởng, cap05, cap50, PWR) bị tính cao 5–7 điểm ở cột Δ. Thứ hạng ở cột Δ giữ nguyên cho cả tám biện pháp, và PWR vẫn kém cap05 khoảng 22 điểm. Cột thiệt hại nạn nhân lệch không quá 3 điểm, trừ dyncap (6 điểm), nên khi trích mức tuyệt đối thì dùng cột này. Ở 8 vụ thật chỉ cap50 đổi đáng kể (71% lên 77%, 1 seed), các biện pháp khác lệch không quá 2 điểm. Bảng đầy đủ: `ket_qua/gd2/doc_tn_that_v2_gx.txt`, `ket_qua/that/doc_vu_pwr_tuong_v2_gx.txt`.
 
 **Bản đề xuất làm bản chính (mục 9 của file cần chốt).** Farmer trả phí hai lượt, thưởng 5 lần phí, giá được kéo về trước lệnh xả. Lưới 30 kịch bản chạy 4 seed, 8 vụ thật chạy 2 seed:
 
@@ -87,9 +87,32 @@ Bốn biện pháp giảm thưởng (tắt thưởng, cap05, cap50, PWR) bị t�
 
 - Thứ hạng ở lưới giống bảng chính một lượt phí.
 - **Ở bản này, PWR chỉ thua cap05 vì vụ 22.** Tính cả 8 vụ thì PWR kém 12 điểm [−38; 2]. Bỏ vụ 22 thì hai biện pháp ngang nhau (cùng 55%, chênh −1 điểm [−5; 3]). Riêng vụ 22, tường đứng 1.018 giờ, PWR cắt 2% còn cap05 cắt 70%. Câu đúng cho bài là "PWR một mình không hơn cap05, và mất tác dụng khi tường đứng lâu hơn H", không phải "PWR kém cap05".
-- PWR+D hơn mốc tắt thưởng 28 điểm [16; 35], bỏ vụ 22 vẫn hơn 33 điểm. Hệ số cảnh báo 1,5 chưa chạy ở bản này.
+- PWR+D hơn mốc tắt thưởng 28 điểm [16; 35], bỏ vụ 22 vẫn hơn 33 điểm. warn40 cũng hơn mốc này 15 điểm [8; 21]; ở bảng chính một lượt phí thì chưa rõ (6 điểm [−2; 12]). Hệ số cảnh báo 1,5 thay vì 4 thì PWR+D (bản chờ 1 giờ) còn 64% [50; 75], ngang mốc tắt thưởng (chênh +4 điểm [−17; 15]), và cảnh báo thường còn 32%.
 
 Bảng đầy đủ: `ket_qua/gd2/doc_tn_that_v2_2chieu_gx.txt`, `ket_qua/that/doc_vu_pwr_tuong_v2_2chieu_s5_gx.txt`.
+
+**Bảng trong bài, chạy lại trưa 24/12.** Bảng 30 kịch bản của bài cũng dính chỗ lệch ở giờ xả. Cột "chỉ sửa giờ xả" so với cột đầu trên cùng 2 seed; cột "bản đề xuất" là bản ở trên, 4 seed, thêm hai cỡ tường 0,01 và 0,025. Cỡ tường chọn trên nửa số seed, đo trên nửa kia, rồi đổi vai, nên cột đầu lệch vài điểm so với số in trong bài (PWR 66%, cap05 64%):
+
+| Biện pháp | Δ, cách tính cũ | Δ, chỉ sửa giờ xả | Δ, bản đề xuất | Thiệt hại, cách tính cũ | Thiệt hại, chỉ sửa giờ xả | Thiệt hại, bản đề xuất |
+|---|---|---|---|---|---|---|
+| PWR+D | 94% | 91% | 89% | 94% | 94% | 94% |
+| warn40 | 82% | 81% | 81% | 84% | 85% | 85% |
+| PWR | 69% | 59% | 59% | 69% | 71% | 71% |
+| tắt hẳn thưởng (mốc so) | chưa có | 59% | 60% | chưa có | 69% | 69% |
+| cap05 | 66% | 57% | 58% | 64% | 67% | 66% |
+| dyncap | 51% | 46% | 47% | 45% | 51% | 49% |
+| cap50 | 32% | 29% | 31% | 26% | 28% | 28% |
+| warn15 | 27% | 33% | 33% | 36% | 30% | 32% |
+| delay168 | 18% | 15% | 28% | 18% | 22% | 37% |
+
+- **Cột Δ của PWR và cap05 trong bài đang cao hơn thật 9–10 điểm.** Lợi của kẻ tấn công khi không phòng thủ cũng cao hơn 31% (1.583 so với 1.212). Cột thiệt hại nạn nhân lệch không quá 6 điểm.
+- **PWR, cap05 và tắt hẳn thưởng gần như bằng nhau ở bảng này.** Ở bản đề xuất, PWR hơn cap05 1 điểm về Δ [0,2; 2,0] và 5 điểm về thiệt hại [4; 6]; so với tắt hẳn thưởng thì chênh −0,4 và +1,7 điểm. PWR và cap05 đã chạm trần của cách "giảm thưởng".
+- **PWR+D hơn tắt hẳn thưởng 30 điểm [24; 36]**, và hơn warn40 8 điểm [6; 10]. warn40 hơn tắt hẳn thưởng 22 điểm [18; 26]. Ba kết luận này đúng ở cả hai lưới theo bản đề xuất: chỉ các biện pháp cảnh báo nạn nhân vượt được mức bỏ thưởng.
+- delay168 cắt 55 / 33 / 0% khi thưởng bằng 1,25 / 2,5 / 5 lần chi phí của farmer. Đừng trích riêng số gộp 28%.
+- **Lưới cỡ tường trong bài dừng ở 0,05, hơi thuận cho PWR+D.** Với PWR+D, kẻ tấn công chọn đúng cỡ nhỏ nhất đó ở cả 30 kịch bản. Thêm 0,01 và 0,025 thì họ chuyển xuống các cỡ này ở 21 kịch bản và PWR+D giảm từ 91% còn 89%; các biện pháp khác đổi không quá 1 điểm. Bản cuối của bảng nên có hai cỡ này.
+- Nạn nhân toàn tri: PWR, PWR+D và tắt thưởng đều cắt 100%, cap05 95% (98% nếu lưới dừng ở 0,05).
+
+Bảng đầy đủ: `ket_qua/gd2/doc_F_at_gx.txt` (chỉ sửa giờ xả), `ket_qua/gd2/doc_F_at_2chieu_gx.txt` (bản đề xuất). So từng cặp bằng `ket_qua/gd2/doc_F_cap_doi.py`.
 
 **Độ nhạy: chốt nạn nhân lúc giá thủng (`victims_tb`).** Mới có bản 23/12, chưa chạy lại với số đo mới, nên không đưa vào bài. Ở bản đó thứ hạng giữ nguyên trừ dyncap, và PWR kém cap05 23 điểm [−45; −3]. Bảng: `ket_qua/gd2/doc_tn_that_tb.txt`.
 
