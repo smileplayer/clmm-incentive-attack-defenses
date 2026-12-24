@@ -30,7 +30,7 @@ KIEU = {"goc": (False, None), "nn10": (True, None), "bot01": (False, "bot01"), "
         "bot1_rong": (False, "bot1_rong"), "nn10_bot1": (True, "bot1"), "nn10_bot01": (True, "bot01")}
 KIEU_LICH = {"nn10_lich": None, "that_13vu": "bot01", "that_k_goc": "bot01"}
 KIEU_LO = {"that", "that_giu_som", "that_bot1", "that_canh_tranh", "that_nen03", "that_tb"}
-KIEU_V2 = {"that_v2", "that_giu_som_v2", "that_bot1_v2", "that_canh_tranh_v2", "that_nen03_v2", "that_v2_2chieu", "that_v2_gx", "that_v2_2chieu_gx"}
+KIEU_V2 = {"that_v2_2chieu_gx_cn", "that_v2_2chieu_gx_e05", "that_v2_2chieu_gx_e1", "that_v2_2chieu_gx_e2", "that_v2", "that_giu_som_v2", "that_bot1_v2", "that_canh_tranh_v2", "that_nen03_v2", "that_v2_2chieu", "that_v2_gx", "that_v2_2chieu_gx"}
 
 
 def tn():

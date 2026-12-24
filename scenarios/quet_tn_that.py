@@ -57,6 +57,8 @@ KIEU.update({f"{ten}_v2": {**KIEU[ten], "moc_nn": "_v2", "nen_truoc": True}
 KIEU_V2 = tuple(ten for ten in KIEU if ten.endswith("_v2"))
 KIEU["that_v2_2chieu"] = {**KIEU["that_v2"], "farmer_hai_chieu": True, "sigma": 5e-4}
 KIEU.update({f"{ten}_gx": {**KIEU[ten], "gia_ngoai_luc_xa": True} for ten in ("that_v2", "that_v2_2chieu")})
+KIEU["that_v2_2chieu_gx_cn"] = {**KIEU["that_v2_2chieu_gx"], "victim_chi_nap": True}
+KIEU.update({f"that_v2_2chieu_gx_{ten}": {**KIEU["that_v2_2chieu_gx"], "cung_eps": e} for ten, e in (("e05", 0.5), ("e1", 1.0), ("e2", 2.0))})
 KIEU_MAC_DINH = ("that", "that_giu_som", "that_bot1", "that_canh_tranh", "that_nen03", "that_tb")
 VU_THAT = ((2, 120, 0.1239, 0), (4, 265, 0.6442, 0), (6, 47, 0.8777, 11), (7, 304, 0.303, 2), (8, 318, 0.0216, 45),
            (14, 5, 0.932, 1), (15, 19, 0.8251, 57), (16, 107, 0.188, 1), (20, 113, 0.9102, 4), (21, 93, 0.7072, 0),
@@ -172,7 +174,7 @@ def cfg_kieu(vu: dict, kieu: str, bien_the: str) -> dict:
     them = {"khong_ke_tan_cong": False, "bg_tuoi_dau": 720, "pwr_bong": True, "arb_truoc_nn": True, **KIEU[kieu]}
     ten, lich = them.pop("lp_bot", None), them.pop("lich_that", False)
     duong, moc = them.pop("tuong_that", None), them.pop("moc_nn", "")
-    nen_truoc = them.pop("nen_truoc", False)
+    nen_truoc, eps = them.pop("nen_truoc", False), them.pop("cung_eps", None)
     doi_k, nhan_nen = them.pop("k_that", False) or duong is not None, them.pop("nhan_nen", None)
     goc = cau_hinh(vu) if bien_the == "goc" else cau_hinh_bien_the(vu, bien_the)
     if nhan_nen is not None:
@@ -206,6 +208,9 @@ def cfg_kieu(vu: dict, kieu: str, bien_the: str) -> dict:
     if ten is not None or n > 1:
         n = 1 if them.get("victim_nhom") else n
         them["c_V"] = c_V_voi_bot(goc, r, n)
+    if eps is not None:
+        s = 1 / math.sqrt(goc["k"]) - 1
+        them["victim_cung"] = {"eps": eps, "S0": s * goc["L_A"], "q": (1 + r + s) / (1 + r)}
     return them
 
 

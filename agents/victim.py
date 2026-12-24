@@ -49,6 +49,26 @@ def l_v_sao(f: float, V: float, L_A: float, c_V: float) -> float:
     return max(0.0, math.sqrt(f * V * L_A / c_V) - L_A)
 
 
+def l_cung(f: float, V: float, L_khac: float, c_V: float, eps: float, S0: float, q: float) -> float:
+    """Nghiệm L của L = S0·(f·V / ((L_khac + L)·c_V·q))^eps: tổng thanh khoản LP đưa vào khi lợi suất trên mỗi đơn vị L đổi, eps là độ
+    co giãn của cung. S0 và c_V·q là mức L và lợi suất lúc hiệu chỉnh; eps rất lớn thì lợi suất bị kéo về đúng c_V·q."""
+    if V <= 0:
+        return 0.0
+    y = f * V / (c_V * q)
+    lo, hi = 0.0, max(S0, y)
+    while hi - S0 * (y / (L_khac + hi)) ** eps < 0:
+        hi *= 2
+    for _ in range(200):
+        m = (lo + hi) / 2
+        if m == lo or m == hi:
+            break
+        if m == 0 or math.log(m / S0) < eps * math.log(y / (L_khac + m)):
+            lo = m
+        else:
+            hi = m
+    return (lo + hi) / 2
+
+
 class VictimToanTri:
     """Dưới PWR hoặc trả trễ có chiết khấu, V chỉ còn `V_nen` (khối lượng không nhạy thưởng, mặc định 0) khi thưởng biên của farmer
     không lớn hơn phí. farmer_hai_chieu: farmer trả phí cả lượt mua lẫn lượt bán lại, ngưỡng thành 1 − (1 − phí)², xét cả khi không có biện pháp."""
@@ -80,6 +100,8 @@ class VictimToanTri:
         self.t_dong_bang: int | None = None
         self.trong_khoang = False
         self.dung_yen = False
+        self.chi_nap = False
+        self.cung: tuple[float, float, float] | None = None
         self.nhom: list | None = None
 
     def rut_het(self, pool: Any) -> None:
@@ -150,7 +172,7 @@ class VictimToanTri:
                 L_khac = L_tick - L_minh
             else:
                 L_khac, n = L_tick - sum(v.L_phu(pool, tick) for v in self.nhom), len(self.nhom)
-            muc_tieu = l_v_sao(pool.fee * self.he_so_phi, V, L_khac, self.c_V * he) / n
+            muc_tieu = self.muc_tieu_L(pool, V, L_khac, he, n)
         else:
             muc_tieu = self.muc_tieu_theo_von(pool, V, tick, he)
         if self.L_tran is not None:
@@ -158,7 +180,7 @@ class VictimToanTri:
         if muc_tieu > L_minh * (1 + self.nguong) and muc_tieu - L_minh > 0:
             pid, _, _ = pool.mint(self.owner, self.tick_lower, self.tick_upper, muc_tieu - L_minh)
             self.vi_the.append(pid)
-        elif muc_tieu < L_minh * (1 - self.nguong):
+        elif muc_tieu < L_minh * (1 - self.nguong) and not self.chi_nap:
             can_rut = L_minh - muc_tieu
             for pid in reversed(list(self.vi_the)):
                 if can_rut <= 0:
@@ -173,6 +195,10 @@ class VictimToanTri:
                 if rut >= L_p:
                     self.vi_the.remove(pid)
 
+
+    def muc_tieu_L(self, pool: Any, V: float, L_khac: float, he: float, n: int) -> float:
+        f, c = pool.fee * self.he_so_phi, self.c_V * he
+        return (l_v_sao(f, V, L_khac, c) if self.cung is None else l_cung(f, V, L_khac, c, *self.cung)) / n
 
     def muc_tieu_theo_von(self, pool: Any, V: float, tick: int, he: float = 1.0) -> float:
         phi = pool.fee_weight or (lambda w: 1.0)

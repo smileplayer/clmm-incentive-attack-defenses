@@ -146,7 +146,7 @@ KHOA_NE = ["scenario_id", "ne", "bp", "victim_type", "seed"]
 TDSC_CHE_DO = ("tdsc", "tdsc_wid", "tdsc_cu", "tdsc_heso", "tdsc_nn", "tdsc_H")
 COT_C_V_GOP = "he_so_c_V_thich_nghi"
 COT_ARB_TRUOC = "arb_truoc_nn"
-CO_THEM = {"farmer_hai_chieu": "_2chieu", "gia_ngoai_luc_xa": "_gx"}
+CO_THEM = {"farmer_hai_chieu": "_2chieu", "gia_ngoai_luc_xa": "_gx", "victim_chi_nap": "_cn"}
 
 
 def file_phan(out: Path, i: int) -> Path:
@@ -928,6 +928,7 @@ def main(argv: list[str] | None = None) -> None:
                     help="cfg arb_truoc_nn: giá bể ra khỏi tick của giá ngoài thì arbitrageur kéo về trước khi nạn nhân nạp; file ra thêm đuôi _at")
     ap.add_argument("--farmer_hai_chieu", action="store_true", help="farmer trả phí cả lượt mua lẫn lượt bán lại (chưa dùng được khi kẻ tấn công cày thưởng); file ra thêm đuôi _2chieu")
     ap.add_argument("--gia_ngoai_luc_xa", action="store_true", help="arbitrageur kéo giá bể về giá ngoài ngay trước lệnh xả; file ra thêm đuôi _gx")
+    ap.add_argument("--victim_chi_nap", action="store_true", help="nạn nhân chỉ nạp thêm, không rút bớt cho tới khi tường rút; file ra thêm đuôi _cn")
     ap.add_argument("--co_tuong", default=None,
                     help="với --ne: CSV lưới --F_pwr đo cùng cờ; mỗi (kịch bản, nạn nhân) dùng m_LA có Δ trung bình lớn nhất trên seed 0–4 khi không phòng thủ, chạy seed 5 trở đi; file ra thêm đuôi _tuchon")
     ap.add_argument("--m_LA", default=None, help="với --F: các cỡ tường cách nhau dấu phẩy thay cho 0.25,0.5,1,2,4; dùng kèm --out khác; với --F_pwr thay cho 0.05,0.1,0.15,0.25,0.5,1")

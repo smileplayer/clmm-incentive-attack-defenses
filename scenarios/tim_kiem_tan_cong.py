@@ -505,6 +505,7 @@ def main(argv=None) -> None:
                     help="cfg arb_truoc_nn: giá bể ra khỏi tick của giá ngoài thì arbitrageur kéo về trước khi nạn nhân nạp; file ra thêm đuôi _at")
     ap.add_argument("--farmer_hai_chieu", action="store_true", help="farmer trả phí cả lượt mua lẫn lượt bán lại; file ra thêm đuôi _2chieu")
     ap.add_argument("--gia_ngoai_luc_xa", action="store_true", help="arbitrageur kéo giá bể về giá ngoài ngay trước lệnh xả; file ra thêm đuôi _gx")
+    ap.add_argument("--victim_chi_nap", action="store_true", help="nạn nhân chỉ nạp thêm, không rút bớt cho tới khi tường rút; file ra thêm đuôi _cn")
     ap.add_argument("--khong_gian", choices=KHONG_GIAN, default="cu",
                     help="ngan thêm tuoi, w; dai thêm bac_thang, buoc, rua, dem; file ra thêm đuôi _ngan/_dai")
     ap.add_argument("--bien_the", default=None,

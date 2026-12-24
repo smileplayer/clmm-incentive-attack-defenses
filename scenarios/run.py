@@ -270,6 +270,29 @@ def gia_ngoai_luc_xa(cfg: dict) -> bool:
     return b
 
 
+def victim_chi_nap(cfg: dict) -> bool:
+    """Khóa `victim_chi_nap` (vắng mặt hoặc False = như cũ, log trùng từng bit). True: cho tới hết giờ tường rút, nạn nhân chỉ
+    nạp thêm, không rút bớt. LP bị kẹt trên chuỗi nạp rồi để yên, nên khóa này là cận trên của tính ì: phòng thủ và cảnh báo
+    chỉ còn tác động lên quyết định nạp. Phải là bool."""
+    b = cfg.get("victim_chi_nap", False)
+    if not isinstance(b, bool):
+        raise ValueError(f"victim_chi_nap phải là bool: {b!r}")
+    return b
+
+
+def victim_cung(cfg: dict) -> tuple[float, float, float] | None:
+    """Khóa `victim_cung` = {"eps", "S0", "q"} (vắng mặt hoặc None = Lemma 4 như cũ): nạn nhân nạp theo đường cung `agents.victim.l_cung`.
+    Chỉ dùng khi c_V tính theo L (không có c_V_von)."""
+    x = cfg.get("victim_cung")
+    if x is None:
+        return None
+    if not isinstance(x, dict) or set(x) != {"eps", "S0", "q"} or not all(isinstance(v, (int, float)) and math.isfinite(v) and v > 0 for v in x.values()):
+        raise ValueError(f"victim_cung phải gồm đúng eps, S0, q là số hữu hạn > 0: {x!r}")
+    if cfg.get("c_V_von") is not None:
+        raise ValueError("victim_cung chưa hỗ trợ c_V_von")
+    return float(x["eps"]), float(x["S0"]), float(x["q"])
+
+
 def farmer_hai_chieu(cfg: dict) -> bool:
     """Khóa `farmer_hai_chieu` (vắng mặt hoặc False = như cũ, log trùng từng bit). True: farmer tính cả phí của lượt bán lại số
     token vừa mua, vì ví cày thật mua rồi bán trong cùng bể. Chưa hỗ trợ kẻ tấn công cày thưởng: sổ lãi lỗ của họ
@@ -468,6 +491,9 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
         return VictimToanTri(f"victim:{k}", V=V_ky_vong, V_nen=V_nen, **chung)
 
     victims = [tao_victim(k) for k in range(len(loai_k))]
+    chi_nap, cung = victim_chi_nap(cfg), victim_cung(cfg)
+    for v in victims:
+        v.chi_nap, v.cung = chi_nap, cung
     if cfg.get("victim_nhom"):
         if cfg.get("victim_tran_lemma4") or c_von is not None:
             raise ValueError("victim_nhom chưa dùng được cùng victim_tran_lemma4 hoặc c_von")
@@ -628,6 +654,9 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
             att.act(t, pool, tt)
             if ban_tt is not None:
                 ban_tt.act(t, pool, tt)
+        if chi_nap and att.t_rut == t:
+            for v in victims:
+                v.chi_nap = False
         if phan_ung is not None and att.t_rut == t:
             for v, (thay, d_pu) in zip(victims, phan_ung):
                 v.trong_khoang = bool(cfg["victim_phan_ung"].get("trong_khoang"))

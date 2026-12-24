@@ -245,6 +245,7 @@ if __name__ == "__main__":
                     help="cfg arb_truoc_nn: giá bể ra khỏi tick của giá ngoài thì arbitrageur kéo về trước khi nạn nhân nạp; file ra thêm đuôi _at")
     ap.add_argument("--farmer_hai_chieu", action="store_true", help="farmer trả phí cả lượt mua lẫn lượt bán lại; file ra thêm đuôi _2chieu")
     ap.add_argument("--gia_ngoai_luc_xa", action="store_true", help="arbitrageur kéo giá bể về giá ngoài ngay trước lệnh xả; file ra thêm đuôi _gx")
+    ap.add_argument("--victim_chi_nap", action="store_true", help="nạn nhân chỉ nạp thêm, không rút bớt cho tới khi tường rút; file ra thêm đuôi _cn")
     ap.add_argument("--luong", type=int, default=1, help="số tiến trình chạy song song theo kịch bản (mặc định 1)")
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
@@ -252,6 +253,6 @@ if __name__ == "__main__":
     muc, seeds = a.muc, a.seeds
     if a.nhanh:
         ds, muc, seeds = ds[:2], [0.3, 0.7], 1
-    them_co = tuple(co for co in ("farmer_hai_chieu", "gia_ngoai_luc_xa") if getattr(a, co))
+    them_co = tuple(co for co in ("farmer_hai_chieu", "gia_ngoai_luc_xa", "victim_chi_nap") if getattr(a, co))
     out = Path(a.out) if a.out else ten_file(a.bien_the, a.c_V_gop, a.arb_truoc, them_co, a.nhanh)
     chay(out, ds=ds, muc=muc, seeds=seeds, bien_the=a.bien_the, c_V_gop=a.c_V_gop, luong=a.luong, arb_truoc=a.arb_truoc, them_co=them_co)
