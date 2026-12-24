@@ -178,6 +178,26 @@ Mọi cột dùng cùng 2 seed, nên cột Lemma 4 lệch 1–5 điểm so với
 
 Chạy lại: `quet_tn_that --seeds 2 --kieu <kiểu>` với kiểu `that_v2_2chieu_gx` thêm đuôi `_cn`, `_e2`, `_e1`, `_e05`, `_ds`, `_ds_e1`. Bảng đầy đủ: `ket_qua/gd2/doc_tn_nn_v2_2chieu_gx.txt`, `doc_tn_ds_v2_2chieu_gx.txt`.
 
+**Độ nhạy: mức thưởng 3 và 8 lần phí (mới, 25/12).** Bản đề xuất chỉ chạy ở thưởng 5 lần phí, trong khi dữ liệu cho khoảng 0,03–0,08%, tức 3–8 lần phí. Chạy thêm hai đầu khoảng này (30 kịch bản, 2 seed ở cả ba cột):
+
+| Mức cắt Δ | 3 lần phí | 5 lần phí | 8 lần phí |
+|---|---|---|---|
+| tắt thưởng + cảnh báo | 90% | 90% | 90% |
+| PWR+D | 89% | 87% | 85% |
+| warn40 | 75% | 75% | 75% |
+| tắt hẳn thưởng | 57% | 57% | 57% |
+| cap05 | 56% | 56% | 56% |
+| delay168 | **56%** [49; 66] | **15%** | **0%** [−1; 0] |
+| PWR | 48% [38; 59] | 41% [24; 55] | 31% [13; 48] |
+| cap50 | 33% | 33% | 32% |
+| PWR trừ cap05 (điểm) | −8 [−25; 1] | −15 [−40; 0] | −25 [−51; −3] |
+
+- **Trả trễ 168 giờ chỉ có tác dụng khi thưởng thấp.** Trễ 168 giờ làm thưởng còn 0,995^168 = 0,43 giá trị, còn farmer tốn 2 lần phí mỗi vòng. Thưởng 3 lần phí còn 1,3 nên farmer bỏ; 5 lần còn 2,15, vừa đủ lời; 8 lần còn 3,4. Khi viết phải kèm mức thưởng, không trích một số.
+- **PWR yếu dần khi thưởng tăng**, và ở 8 lần phí thì kém cap05 (khoảng tin cậy không chứa 0). Câu "PWR không hơn cap05" đúng ở cả ba mức.
+- PWR+D, cảnh báo, cap05, cap50 và tắt thưởng gần như không phụ thuộc mức thưởng.
+
+Chạy lại: kiểu `that_v2_2chieu_gx_s3`, `that_v2_2chieu_gx_s8`; bảng đầy đủ ở `ket_qua/gd2/doc_tn_muc_v2_2chieu_gx.txt`.
+
 **Đính chính cột thiệt hại ở cỡ tường cố định (chỉ về các bảng bản 23/12).** Bản đẩy lên sáng 23/12 tính nhầm kẻ tấn công thành nạn nhân ở những lượt không còn nạn nhân nào (sai số làm tròn của tường vượt ngưỡng "còn thanh khoản"). Đã chạy lại các dòng đó; chỉ các cột về nạn nhân đổi, Δ và mọi cột còn lại giữ nguyên. Cột "thiệt hại cố định m = 1" trong `doc_tn_that.txt` đổi nhiều (PWR+D 82 → 98, warn40 49 → 80, cap05 60 → 70, cap50 19 → 44). Bảng 30 kịch bản trong bài (`doc_F_at.txt`) chỉ đổi hai đầu khoảng tin cậy, mỗi chỗ 1 điểm (cap50 [80; 95] → [80; 96], dyncap [92; 99] → [93; 99]). Các bảng cũ hơn (`tomtat_tdsc_*`, `quet_rho_*`) chưa chạy lại; mỗi bảng có nhiều nhất khoảng 150 dòng có thể dính.
 
 ## Cả nhóm: số mới của 8 vụ thật (E7)
