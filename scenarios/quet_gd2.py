@@ -146,7 +146,8 @@ KHOA_NE = ["scenario_id", "ne", "bp", "victim_type", "seed"]
 TDSC_CHE_DO = ("tdsc", "tdsc_wid", "tdsc_cu", "tdsc_heso", "tdsc_nn", "tdsc_H")
 COT_C_V_GOP = "he_so_c_V_thich_nghi"
 COT_ARB_TRUOC = "arb_truoc_nn"
-CO_THEM = {"farmer_hai_chieu": "_2chieu", "gia_ngoai_luc_xa": "_gx", "victim_chi_nap": "_cn"}
+CO_THEM = {"farmer_hai_chieu": "_2chieu", "gia_ngoai_luc_xa": "_gx", "victim_chi_nap": "_cn", "victim_cung_e1": "_e1",
+           "farmer_khu_hoi": "_kh", "arb_theo_phi": "_ap"}
 
 
 def file_phan(out: Path, i: int) -> Path:
@@ -306,7 +307,7 @@ def phat_lai_ban_thang(df, owner: str = "attacker:0", c_A: float | None = None) 
         th_o = (lambda v: so * th(v / so)) if so != 1.0 else th
         th_cam = (lambda v: he_so * th_o(v)) if he_so != 1.0 else th_o
         f = Farmer(o, th_cam, None if Q_tran is None else so * Q_tran, window=W, v_tran=so * Q_t / W / int(meta.get("buoc_con", 1) or 1),
-                   pwr=pwr, hai_chieu=bool(meta.get("farmer_hai_chieu", False)))
+                   pwr=pwr, hai_chieu=bool(meta.get("farmer_hai_chieu", False)), khu_hoi=khu_hoi)
         f._cua_so = t // W
         cu = mua_that[(mua_that.owner == o) & (mua_that.t // W == t // W) & (mua_that.index < i)]
         f.v_cua_so = float(cu.amount1.sum())
@@ -314,6 +315,7 @@ def phat_lai_ban_thang(df, owner: str = "attacker:0", c_A: float | None = None) 
             f.e_cua_so = _e_truoc_moc(ghi_that, o, W, t, (t_i, seq_i))
         return f
 
+    khu_hoi = bool(meta.get("farmer_khu_hoi", False))
     farmer: dict[str, Farmer] = {}
     z_dung = math.sqrt(c_A / (1 - fee)) if c_A > 0 else None
     out = x_sold = x_xin = 0.0
@@ -337,7 +339,11 @@ def phat_lai_ban_thang(df, owner: str = "attacker:0", c_A: float | None = None) 
                 v_cf, u = farmer[o].ke_hoach(pool, pe)
                 z_max = None if g_gia is None else math.sqrt(pe * (1 + g_gia))
                 if v_cf > 1e-9 and u > 0 and (z_max is None or pool.sqrt_price < z_max):
-                    farmer[o].v_cua_so += pool.swap(o, False, amount_in=v_cf, sqrt_price_limit=z_max).amount_in
+                    kq = pool.swap(o, False, amount_in=v_cf, sqrt_price_limit=z_max)
+                    farmer[o].v_cua_so += kq.amount_in
+                    farmer[o].ban_lai(pool, kq)
+                continue
+            if khu_hoi and xuong and str(r.owner).startswith("farmer:"):
                 continue
             la_xa = r.owner == owner and xuong
             if la_xa and z_dung is not None and pool.sqrt_price <= z_dung:
@@ -436,7 +442,7 @@ def dong_ket_qua(vu: dict, bp: str, victim: str, seed: int, farm_share: float | 
     cfg = cau_hinh(vu) if bien_the == "goc" else cau_hinh_bien_the(vu, bien_the)
     if bang is None:
         bang = BIEN_PHAP if farm_share is None else BIEN_PHAP_FARM
-    m_LA = vu.get("_m_LA")
+    m_LA, L_A_goc = vu.get("_m_LA"), cfg["L_A"]
     if m_LA is not None:
         cfg["L_A"] = cfg["L_A"] * float(m_LA)
     bp_cfg = dict(bang[bp] or {})
@@ -450,7 +456,11 @@ def dong_ket_qua(vu: dict, bp: str, victim: str, seed: int, farm_share: float | 
     if ne is not None and ne_ghep is not None:
         raise ValueError("chỉ đặt một trong hai khóa _ne và _ne_ghep")
     ba_gia = cfg_them.pop("_ba_gia", False)
+    cung_e1 = cfg_them.pop("victim_cung_e1", False)
     cfg.update(cfg_them)
+    if cung_e1:
+        s = 1 / math.sqrt(cfg["k"]) - 1
+        cfg["victim_cung"] = {"eps": 1.0, "S0": s * L_A_goc, "q": 1 + s}
     if ne:
         from agents.evasion import cau_hinh_ne
         cfg = cau_hinh_ne(cfg, **ne)
@@ -928,7 +938,10 @@ def main(argv: list[str] | None = None) -> None:
                     help="cfg arb_truoc_nn: giá bể ra khỏi tick của giá ngoài thì arbitrageur kéo về trước khi nạn nhân nạp; file ra thêm đuôi _at")
     ap.add_argument("--farmer_hai_chieu", action="store_true", help="farmer trả phí cả lượt mua lẫn lượt bán lại (chưa dùng được khi kẻ tấn công cày thưởng); file ra thêm đuôi _2chieu")
     ap.add_argument("--gia_ngoai_luc_xa", action="store_true", help="arbitrageur kéo giá bể về giá ngoài ngay trước lệnh xả; file ra thêm đuôi _gx")
+    ap.add_argument("--farmer_khu_hoi", action="store_true", help="farmer bán lại ngay trong bể số token vừa mua (cần --farmer_hai_chieu); file ra thêm đuôi _kh")
+    ap.add_argument("--arb_theo_phi", action="store_true", help="arbitrageur chỉ giao dịch phần có lời sau phí; file ra thêm đuôi _ap")
     ap.add_argument("--victim_chi_nap", action="store_true", help="nạn nhân chỉ nạp thêm, không rút bớt cho tới khi tường rút; file ra thêm đuôi _cn")
+    ap.add_argument("--victim_cung_e1", action="store_true", help="nạn nhân theo đường cung co giãn 1 thay cho Lemma 4; file ra thêm đuôi _e1")
     ap.add_argument("--co_tuong", default=None,
                     help="với --ne: CSV lưới --F_pwr đo cùng cờ; mỗi (kịch bản, nạn nhân) dùng m_LA có Δ trung bình lớn nhất trên seed 0–4 khi không phòng thủ, chạy seed 5 trở đi; file ra thêm đuôi _tuchon")
     ap.add_argument("--m_LA", default=None, help="với --F: các cỡ tường cách nhau dấu phẩy thay cho 0.25,0.5,1,2,4; dùng kèm --out khác; với --F_pwr thay cho 0.05,0.1,0.15,0.25,0.5,1")

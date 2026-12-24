@@ -8,7 +8,8 @@
   (lượt không sập để trống, như bản hội nghị); rewSaved*: `subsidy_total`; volLossAtt* / volLossNo*: `vol_farmer` (khối
   lượng do thưởng tạo ra; Đức chốt 07/12, khác cột Volume = vol_tong của bản hội nghị vì ở bể không kẻ tấn công dòng nền
   lấn át vol_tong), so bể bị tấn công / cùng bể không kẻ tấn công; các khoá này trên nạn nhân fee-chasing
-  (`adaptive`) như bảng bản hội nghị; cutOmni* trên nạn nhân informed (`omniscient`).
+  (`adaptive`) như bảng bản hội nghị; volIndNo*: `mat_do_thuong`, chỉ có khi bảng có mốc `tat_thuong` (25/12, đề xuất
+  thay volLossNo*, chờ chốt); cutOmni* trên nạn nhân informed (`omniscient`).
   crash*: −trung vị `do_sap`, fee-chasing (bản hội nghị: "median adaptive crash 16% → 47% under warn40").
   obsRet*: phí trong tick tường (`phi_tuong`) có / không phòng thủ, fee-chasing (Def. observed fee retention).
   rewSavedPwrManuf: luật PWR áp lên dòng không phòng thủ (`pwr_giu_tuong` / `pwr_giu_tong`, tổng trên lưới):
@@ -33,6 +34,7 @@ import pandas as pd
 B_E2, SEED_E2 = 2000, 2026
 BP_GOC = "khong"
 BP_KHONG_NN = "khong_nn"
+BP_TAT = "tat_thuong"
 KHOA_GHEP = ["scenario_id", "seed"]
 TEN_BP = {"cap50": "Cfifty", "cap05": "Cfive", "delay168": "Dly", "warn40": "Wrn", "dyncap": "Dyn", "pen168": "Pen",
           "width": "Wid", "pwr": "Pwr", "pwrd": "Pwrd"}
@@ -85,6 +87,13 @@ def giam_ghep_cap(df: pd.DataFrame, cot: str, bp: str, loai: str, ke_tan_cong: i
     return diem, float(np.quantile(tk, 0.025)), float(np.quantile(tk, 0.975))
 
 
+def mat_do_thuong(df: pd.DataFrame, bp: str) -> float:
+    """Phần khối lượng do thưởng tạo ra mà bp làm mất ở bể không có kẻ tấn công: (không phòng thủ − bp) / (không phòng thủ − tắt
+    thưởng), tính trên khối lượng cả bể. vol_farmer không dùng được vì farmer cũng mua chênh giá, việc đó không cần thưởng."""
+    x, tat = (giam_ghep_cap(df, "vol_tong", b, FEE_CHASING, ke_tan_cong=0, B=0)[0] for b in (bp, BP_TAT))
+    return x / tat
+
+
 def khoa_e2(df: pd.DataFrame, B: int = B_E2, seed: int = SEED_E2, pwrd: str = "pwrd") -> dict[str, float]:
     if pwrd not in BIEN_THE_PWRD:
         raise ValueError(f"biến thể PWR+D không có: {pwrd} (chọn {sorted(BIEN_THE_PWRD)})")
@@ -104,6 +113,8 @@ def khoa_e2(df: pd.DataFrame, B: int = B_E2, seed: int = SEED_E2, pwrd: str = "p
         k[f"volLossAtt{ten}"] = giam_ghep_cap(df, "vol_farmer", bp, FEE_CHASING, B=0)[0]
         if co_khong_att:
             k[f"volLossNo{ten}"] = giam_ghep_cap(df, "vol_farmer", bp, FEE_CHASING, ke_tan_cong=0, B=0)[0]
+            if BP_TAT in set(df.bp):
+                k[f"volIndNo{ten}"] = mat_do_thuong(df, bp)
         d = _loc(df, FEE_CHASING, 1)
         k[f"crash{ten}"] = -float(d[d.bp == bp].do_sap.median())
         if "phi_tuong" in df.columns:
@@ -131,6 +142,31 @@ def khoa_e2(df: pd.DataFrame, B: int = B_E2, seed: int = SEED_E2, pwrd: str = "p
             raise ValueError("lượt bỏ nạn nhân không ghép đủ cặp với lượt không phòng thủ (informed)")
         k["wallGainShare"] = float((bo / co.loc[bo.index]).median())
     return k
+
+
+def chon_tuong(df: pd.DataFrame) -> pd.DataFrame:
+    """Bảng đo ở nhiều cỡ tường (cột m_LA): ở mỗi (kịch bản, biện pháp, loại nạn nhân), kẻ tấn công lấy cỡ có Δ trung bình cao nhất
+    trên nửa đầu số seed; trả về các lượt cỡ đó ở nửa seed còn lại."""
+    seed = sorted(df.seed.unique())
+    if len(seed) < 2:
+        raise ValueError("cần ít nhất 2 seed để chọn cỡ tường và đo trên hai nửa khác nhau")
+    khoa = ["scenario_id", "bp", "victim_type"]
+    co = df.groupby(khoa).m_LA.agg(lambda x: tuple(sorted(set(x))))
+    if co.nunique() != 1:
+        raise ValueError(f"các biện pháp đo ở những cỡ tường khác nhau: {sorted(set(co))[:3]}")
+    tb = df[df.seed.isin(seed[:len(seed) // 2])].groupby(khoa + ["m_LA"]).loi_tang_them.mean()
+    chon = pd.MultiIndex.from_tuples(tb.groupby(khoa).idxmax(), names=khoa + ["m_LA"]).to_frame(index=False)
+    return df[df.seed.isin(seed[len(seed) // 2:])].merge(chon, on=khoa + ["m_LA"]).assign(ke_tan_cong=1)
+
+
+def khoa_e2_chon(chon, vao, B: int = B_E2, seed: int = SEED_E2, pwrd: str = "pwrd") -> dict[str, float]:
+    """Như khoa_e2 nhưng mọi cột có kẻ tấn công lấy ở cỡ tường kẻ tấn công tự chọn (các file --F, --F_pwr); chỉ lượt bể không kẻ tấn
+    công lấy từ file --tdsc `vao`. Biện pháp chưa đo ở nhiều cỡ tường thì không có khóa, không lấy số ở cỡ cố định bù vào."""
+    from metrics.gd2 import them_cot
+    t = chon_tuong(them_cot(pd.concat([pd.read_csv(f, low_memory=False) for f in chon], ignore_index=True)))
+    v = them_cot(pd.read_csv(vao, low_memory=False))
+    v = v[(v.ke_tan_cong.astype(int) == 0) & v.bp.isin([*t.bp.unique(), BP_TAT])]
+    return khoa_e2(pd.concat([t, v], ignore_index=True), B=B, seed=seed, pwrd=pwrd)
 
 
 def khoa_e2_cu(df: pd.DataFrame, B: int = B_E2, seed: int = SEED_E2) -> dict[str, float]:
@@ -267,6 +303,8 @@ def main(argv=None) -> Path:
     ap.add_argument("--machine", required=True)
     ap.add_argument("--note", default="")
     ap.add_argument("--B", type=int, default=B_E2)
+    ap.add_argument("--chon", nargs="+", default=None,
+                    help="các file --F, --F_pwr cùng nền: mọi khóa có kẻ tấn công lấy ở cỡ tường kẻ tấn công tự chọn")
     ap.add_argument("--cu", default=None, help="bảng khối tường cũ (quet_gd2 --tdsc_cu), nếu đã chạy")
     ap.add_argument("--pwrd", default="pwrd", choices=sorted(BIEN_THE_PWRD),
                     help="biến thể báo thành khoá *Pwrd: pwrd (cờ đến khi tường rút) hoặc pwrd1d (cờ một ngày)")
@@ -275,7 +313,8 @@ def main(argv=None) -> Path:
     df = them_cot(pd.read_csv(a.vao))
     n_kb, n_sd = df.scenario_id.nunique(), df.seed.nunique()
     note = (a.note or f"{n_kb} scen x {n_sd} seeds, paired, cluster bootstrap B={a.B} seed {SEED_E2}") +         f"; PWR+D = {a.pwrd} ({BIEN_THE_PWRD[a.pwrd]})"
-    khoa = khoa_e2(df, B=a.B, pwrd=a.pwrd)
+    khoa = khoa_e2_chon(a.chon, a.vao, B=a.B, pwrd=a.pwrd) if a.chon else khoa_e2(df, B=a.B, pwrd=a.pwrd)
+    note += "; wall size chosen by the attacker" if a.chon else "; wall size fixed at the scenario value"
     if a.cu:
         khoa.update(khoa_e2_cu(them_cot(pd.read_csv(a.cu)), B=a.B))
     return ghi_jsonl(khoa, a.ra, commit=commit, machine=a.machine, note=note)

@@ -281,7 +281,7 @@ def kiem_gia_dinh(df: pd.DataFrame) -> dict:
     lo, hi = int(mint["tick_lower"].iloc[0]), int(mint["tick_upper"].iloc[0])
     sw = df[(df["kind"] == "swap") & df["owner"].astype(str).str.startswith("farmer") & (df["t"] >= t0) & (df["t"] < t1)]
     tran = float(m["n_farmers"]) * float(m["Q_eff"]) / float(m["subsidy_window"])
-    v = sw.groupby("t")["amount1"].sum().reindex(range(t0, t1), fill_value=0.0)
+    v = sw[sw["amount1"] > 0].groupby("t")["amount1"].sum().reindex(range(t0, t1), fill_value=0.0)
     ngoai = (sw["tick_after"] >= hi) | (sw["tick_after"] < lo)
     xa = np.maximum(sw["tick_after"] - (hi - 1), lo - sw["tick_after"]).clip(lower=0)
     return dict(lap_day=float(v.median() / tran), ra_tick=float(ngoai.mean()) if len(sw) else 0.0,

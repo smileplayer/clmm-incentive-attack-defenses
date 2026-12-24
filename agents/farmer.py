@@ -19,8 +19,11 @@ def thuong_log(sigma: float, Q: float) -> Thuong:
 class Farmer:
 
     def __init__(self, owner: str, thuong: Thuong, Q: float | None = None, window: int = 24,
-                 v_tran: float | None = None, so_vong: int = 100, pwr: Any = None, hai_chieu: bool = False):
+                 v_tran: float | None = None, so_vong: int = 100, pwr: Any = None, hai_chieu: bool = False,
+                 khu_hoi: bool = False):
         """hai_chieu: tính cả phí của lượt bán lại số token vừa mua trong cùng bể (ví cày thật mua rồi bán); mặc định chỉ tính lượt mua.
+        khu_hoi: bán lại ngay trong bể bằng một lệnh thật, nên chỉ tốn hai lần phí: lượt bán lấy lại phần trượt giá của lượt mua và
+        farmer không ăn chênh giá ngoài. Tắt (mặc định): số token mua được tính theo giá ngoài.
         Q: trần của chương trình, đếm khối lượng giao dịch trong cửa sổ kể cả phần PWR không ghi."""
         if Q is None and v_tran is None:
             raise ValueError("cần Q hoặc v_tran để chặn miền tìm kiếm")
@@ -33,6 +36,7 @@ class Farmer:
         self.v_cua_so = 0.0
         self.pwr = pwr
         self.hai_chieu = hai_chieu
+        self.khu_hoi = khu_hoi
         self.e_cua_so = 0.0
         self.lich_su_ghi: list[tuple[int, int, float]] = []
         self.chu_tuong = "attacker:0"
@@ -57,6 +61,8 @@ class Farmer:
         ban_lai = p_e * r.amount_out
         if self.hai_chieu:
             ban_lai *= 1 - pool.fee
+        if self.khu_hoi:
+            ban_lai = vao * (1 - pool.fee) ** 2
         return (self.thuong(self.v_thuong + ghi) - self.thuong(self.v_thuong)) - (vao - ban_lai)
 
     def dao_ham(self, pool: Any, p_e: float, v: float) -> float:
@@ -77,6 +83,8 @@ class Farmer:
         ban_lai = p_e * (1 - pool.fee) / z ** 2
         if self.hai_chieu:
             ban_lai *= 1 - pool.fee
+        if self.khu_hoi:
+            ban_lai = (1 - pool.fee) ** 2
         return thuong_bien - 1 + ban_lai
 
     def ke_hoach(self, pool: Any, p_e: float) -> tuple[float, float]:
@@ -116,6 +124,11 @@ class Farmer:
         if self.tien_to_theo is not None:
             self.giu_lai_theo += giu * pw.y_cua_tien_to(pool, r, self.tien_to_theo) / y
 
+    def ban_lai(self, pool: Any, r: Any) -> None:
+        """Lượt bán của farmer khứ hồi: bán hết số token vừa mua, không giới hạn giá. Không khứ hồi thì không làm gì."""
+        if self.khu_hoi and r.amount_out > 0:
+            pool.swap(self.owner, zero_for_one=True, amount_in=r.amount_out)
+
     def act(self, t: int, pool: Any, market: Market) -> None:
         if t // self.window != self._cua_so:
             self._cua_so, self.v_cua_so, self.e_cua_so = t // self.window, 0.0, 0.0
@@ -131,3 +144,4 @@ class Farmer:
                 self.e_cua_so += e
                 self.lich_su_ghi.append((t, int(pool.log.rows[-1]["seq"]), e))
             self._ghi_giu_lai(pool, r)
+            self.ban_lai(pool, r)

@@ -30,9 +30,15 @@ def kich_ban() -> list[dict]:
     return list({v[0]["id"]: v[0] for v in q.danh_sach_viec("tdsc", 1, bien_the=BT)}.values())
 
 
+def co_them(farmer_khu_hoi: bool = False, gia_yen: bool = False) -> dict:
+    """gia_yen: giá ngoài đứng yên thay cho dao động 0,2%/giờ của bảng chính. Trước khi dựng tường, 6/8 bể thật giữ nguyên tick 83–98% số giờ."""
+    return {**({"farmer_khu_hoi": True} if farmer_khu_hoi else {}), **({"vol_pre": 0.0} if gia_yen else {})}
+
+
 def chay_mot(viec: tuple) -> list[dict]:
-    vu, xs, seeds = viec
-    them = {**THEM, q.COT_C_V_GOP: q.ti_so_kich_ban({k: v for k, v in vu.items() if k != "_m_LA"}, BT, THEM)}
+    vu, xs, seeds, *co = viec
+    goc = {**THEM, **(co[0] if co else {})}
+    them = {**goc, q.COT_C_V_GOP: q.ti_so_kich_ban({k: v for k, v in vu.items() if k != "_m_LA"}, BT, goc)}
     ra = []
     for sd in seeds:
         for bp, x in [(b, 0.0) for b in BP] + [("pwr", x) for x in xs]:
@@ -62,9 +68,12 @@ def main() -> None:
     ap.add_argument("--seeds", type=int, default=4)
     ap.add_argument("--procs", type=int, default=8)
     ap.add_argument("--out", default="ket_qua/gd2/nen_tre_be_thuong.csv")
+    ap.add_argument("--farmer_khu_hoi", action="store_true", help="farmer bán lại ngay trong bể số token vừa mua; dùng kèm --out khác")
+    ap.add_argument("--gia_yen", action="store_true", help="giá ngoài đứng yên; dùng kèm --out khác")
     a = ap.parse_args()
+    co = co_them(a.farmer_khu_hoi, a.gia_yen)
     with Pool(a.procs) as p:
-        d = pd.DataFrame([r for o in p.imap(chay_mot, [(v, X, tuple(range(a.seeds))) for v in kich_ban()]) for r in o])
+        d = pd.DataFrame([r for o in p.imap(chay_mot, [(v, X, tuple(range(a.seeds)), co) for v in kich_ban()]) for r in o])
     d.to_csv(a.out, index=False)
     s = d.groupby("muc")[["vol_tong", "vol_farmer", "subsidy_total"]].sum()
     r = phan_mat(d)

@@ -528,7 +528,7 @@ def main(argv=None) -> None:
         ap.error(str(e))
     if a.co_tuong and a.khong_gian == "cu":
         ap.error("--co_tuong chỉ dùng với --khong_gian ngan hoặc dai")
-    them_co = tuple(co for co in CO_THEM if getattr(a, co))
+    them_co = tuple(co for co in CO_THEM if getattr(a, co, False))
     a.hau_to += duoi_file(a.khong_gian, a.bien_the, a.tru_chi_phi, a.c_V_gop, a.arb_truoc, bool(a.co_tuong), them_co)
     them = {**({"khong_gian": a.khong_gian} if a.khong_gian != "cu" else {}),
             **({"bien_the": a.bien_the} if a.bien_the else {}),

@@ -319,6 +319,30 @@ def farmer_hai_chieu(cfg: dict) -> bool:
     return b
 
 
+def farmer_khu_hoi(cfg: dict) -> bool:
+    """Khóa `farmer_khu_hoi` (vắng mặt hoặc False = như cũ, log trùng từng bit). True: farmer bán lại ngay trong bể số token vừa mua,
+    nên chỉ tốn hai lần phí, không chịu trượt giá và không ăn chênh giá ngoài (đầu kia của giả định về chi phí farmer; ví cày thật ở
+    các bể đang có tường tốn đúng hai lần phí). Cần `farmer_hai_chieu`; chưa hỗ trợ `san_ngoai`. Phải là bool."""
+    b = cfg.get("farmer_khu_hoi", False)
+    if not isinstance(b, bool):
+        raise ValueError(f"farmer_khu_hoi phải là bool: {b!r}")
+    if b and not farmer_hai_chieu(cfg):
+        raise ValueError("farmer_khu_hoi cần farmer_hai_chieu")
+    if b and cfg.get("san_ngoai") is not None:
+        raise ValueError("farmer_khu_hoi chưa hỗ trợ sàn ngoài (san_ngoai)")
+    return b
+
+
+def arb_theo_phi(cfg: dict) -> bool:
+    """Khóa `arb_theo_phi` (vắng mặt hoặc False = như cũ, log trùng từng bit). True: arbitrageur chỉ giao dịch phần có lời sau phí, nên
+    giá bể được lệch giá ngoài tới một lần phí. Áp cho mọi lần arbitrageur can thiệp, kể cả trước khi nạn nhân nạp và trước lệnh xả.
+    Phải là bool."""
+    b = cfg.get("arb_theo_phi", False)
+    if not isinstance(b, bool):
+        raise ValueError(f"arb_theo_phi phải là bool: {b!r}")
+    return b
+
+
 def ra_khoi_tick(pool: Pool, gia_ngoai: float) -> bool:
     return tick_chua_gia(pool) != tick_at_sqrt_price(math.sqrt(gia_ngoai))
 
@@ -434,7 +458,7 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
     pwrd = PWRD.tu_defense(defense, ton_kho=lambda o: att.ti_phan_ban * att.kho if (o == att.owner and not rua) else 0.0)
     if pwrd is not None:
         pool.sau_mint = lambda pid, o, lo, hi: pwrd.sau_mint(pool, pid, o, lo, hi)
-    farmers = [Farmer(f"farmer:{k}", thuong_farmer, Q_tran, window=W, v_tran=v_buoc, pwr=pwr, hai_chieu=hai_chieu)
+    farmers = [Farmer(f"farmer:{k}", thuong_farmer, Q_tran, window=W, v_tran=v_buoc, pwr=pwr, hai_chieu=hai_chieu, khu_hoi=farmer_khu_hoi(cfg))
                for k in range(cfg["n_farmers"])]
     khong_att = bool(cfg.get("khong_ke_tan_cong", False))
     s_att = 0.0 if khong_att else cfg.get("attacker_farm_share", 0.0)
@@ -538,7 +562,7 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
                    kho_ti_le=cfg.get("kho_xa_ti_le"), ti_phan_ban=cfg.get("ti_phan_ban_att"),
                    quay_vong=[(int(a), int(b), float(r)) for a, b, r in cfg.get("tuong_quay_vong") or []])
     ban_tt = BanThiTruong(att) if att.ti_phan_ban < 1.0 else None
-    arb = Arbitrageur(von=cfg.get("arb_budget"))
+    arb = Arbitrageur(von=cfg.get("arb_budget"), theo_phi=arb_theo_phi(cfg))
     gio_dung = {td for td, _ in att.lich}
     if m_att > 0:
         thuong_att = lambda v: m_att * thuong(v / m_att)

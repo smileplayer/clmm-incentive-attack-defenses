@@ -48,3 +48,28 @@ def test_farmer_van_mua_chenh_gia_khi_khong_con_thuong(mot_kich_ban):
     """Vì vậy vol_farmer không phải thước đo khối lượng do thưởng tạo ra."""
     d = mot_kich_ban
     assert d.loc["pwr_1", "vol_farmer"] > 0.5 * d.loc["khong", "vol_farmer"] and d.loc["tat_thuong", "vol_farmer"] == 0
+
+
+def test_farmer_khu_hoi_khong_mua_chenh_gia_va_cay_du_tran(mot_kich_ban):
+    """PWR giữ hết thưởng thì farmer khứ hồi nghỉ hẳn, còn farmer một lượt vẫn mua chênh giá. Thưởng tạo ra nhiều khối lượng hơn vì
+    trượt giá không cản."""
+    vu = next(v for v in m.kich_ban() if v["id"] == "L27_02")
+    r, d = pd.DataFrame(m.chay_mot((vu, (0.0, 1.0), (0,), {"farmer_khu_hoi": True}))).set_index("muc"), mot_kich_ban
+    assert r.vol_farmer["pwr_1"] == 0 < d.vol_farmer["pwr_1"]
+    assert r.vol_tong["khong"] - r.vol_tong["tat_thuong"] > 5 * (d.vol_tong["khong"] - d.vol_tong["tat_thuong"])
+    assert r.vol_farmer["cap50"] == pytest.approx(0.5 * r.vol_farmer["khong"])
+
+
+def test_gia_yen_thi_pwr_mat_gan_het_du_nen_deu_gia():
+    """Giá đứng yên trong một tick (6/8 bể thật trước khi dựng tường): LP thường một tick nằm trong khoảng giá, mà lô của họ trẻ và hẹp,
+    nên PWR giữ gần hết thưởng dù mọi thanh khoản nền đều già. Giá trôi thì LP đó ở ngoài khoảng và PWR trông như không tốn gì."""
+    vu = next(v for v in m.kich_ban() if v["id"] == "L27_02")
+    mat = {}
+    for ten, co in (("troi", {}), ("yen", m.co_them(gia_yen=True))):
+        r = pd.DataFrame(m.chay_mot((vu, (0.0,), (0,), co))).set_index("muc").vol_tong
+        mat[ten] = (r["khong"] - r["pwr_0"]) / (r["khong"] - r["tat_thuong"])
+    assert mat["troi"] < 0.15 and mat["yen"] > 0.5
+
+
+def test_co_them():
+    assert m.co_them() == {} and m.co_them(farmer_khu_hoi=True, gia_yen=True) == {"farmer_khu_hoi": True, "vol_pre": 0.0}

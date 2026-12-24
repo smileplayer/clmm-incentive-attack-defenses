@@ -59,6 +59,8 @@ KIEU["that_v2_2chieu"] = {**KIEU["that_v2"], "farmer_hai_chieu": True, "sigma": 
 KIEU.update({f"{ten}_gx": {**KIEU[ten], "gia_ngoai_luc_xa": True} for ten in ("that_v2", "that_v2_2chieu")})
 KIEU.update({f"{ten}_2chieu_gx": {**KIEU[ten], "farmer_hai_chieu": True, "sigma": 5e-4, "gia_ngoai_luc_xa": True} for ten in KIEU_V2 if ten != "that_v2"})
 KIEU.update({f"that_v2_2chieu_gx_s{k}": {**KIEU["that_v2_2chieu_gx"], "sigma": k / 1e4} for k in (3, 8)})
+KIEU["that_v2_2chieu_gx_kh"] = {**KIEU["that_v2_2chieu_gx"], "farmer_khu_hoi": True}
+KIEU.update({f"{ten}_ap": {**KIEU[ten], "arb_theo_phi": True} for ten in ("that_v2_2chieu_gx", "that_v2_2chieu_gx_kh")})
 KIEU["that_v2_2chieu_gx_cn"] = {**KIEU["that_v2_2chieu_gx"], "victim_chi_nap": True}
 KIEU.update({f"that_v2_2chieu_gx_{ten}": {**KIEU["that_v2_2chieu_gx"], "cung_eps": e} for ten, e in (("e05", 0.5), ("e1", 1.0), ("e2", 2.0))})
 KIEU.update({goc: {**KIEU[goc.replace("_ds", "")], "farm_beta": 0.45} for goc in ("that_v2_2chieu_gx_ds", "that_v2_2chieu_gx_ds_e1", "that_v2_2chieu_gx_ds_e2")})
