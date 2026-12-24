@@ -150,7 +150,7 @@ Bảng đầy đủ: `ket_qua/gd2/doc_F_at_gx.txt` (chỉ sửa giờ xả), `ke
 
 Bảng đầy đủ: `ket_qua/gd2/doc_that_nen03_v2.txt`, `doc_that_bot1_v2.txt`, `doc_that_canh_tranh_v2.txt`, `doc_that_giu_som_v2.txt` (file cùng tên không có `_v2` là bản 23/12).
 
-**Độ nhạy: nạn nhân không theo Lemma 4, farmer theo độ sâu bể (mới, 25/12).** Lemma 4 coi LP có đủ vốn để tự chọn cỡ tối ưu, nên khối lượng giảm vài phần trăm là họ có thể rút sạch. Thử thay bằng hai kiểu khác, giữ nguyên mọi thứ còn lại của lưới sát thật bản đề xuất (30 kịch bản, 2 seed):
+**Độ nhạy: nạn nhân không theo Lemma 4, farmer theo độ sâu bể (mới, 25/12).** Lemma 4 coi LP có đủ vốn để tự chọn cỡ tối ưu, nên khối lượng giảm vài phần trăm là họ có thể rút sạch. Thử thay bằng hai kiểu khác, giữ nguyên mọi thứ còn lại của lưới sát thật bản đề xuất (30 kịch bản, 4 seed):
 
 - *Chỉ nạp:* nạn nhân nạp thêm chứ không rút bớt cho tới khi tường rút, kể cả khi thấy cảnh báo.
 - *Đường cung:* tổng thanh khoản nạn nhân tỉ lệ với (lợi suất)^ε, chỉnh để khi không phòng thủ vẫn khớp lượng thật. Ví dụ ε = 1: lợi suất còn một nửa thì thanh khoản còn một nửa.
@@ -158,42 +158,42 @@ Bảng đầy đủ: `ket_qua/gd2/doc_that_nen03_v2.txt`, `doc_that_bot1_v2.txt`
 
 | Mức cắt Δ | Lemma 4 | chỉ nạp | ε = 2 | ε = 1 | ε = 0,5 | Lemma 4, farmer theo độ sâu | ε = 1, farmer theo độ sâu |
 |---|---|---|---|---|---|---|---|
-| tắt thưởng + cảnh báo | 90% | 89% | 82% | 71% | 55% | 90% | 70% |
-| PWR+D | 87% | 86% | 77% | 64% | 48% | 86% | 63% |
-| warn40 | 75% | 74% | 64% | 53% | 38% | 77% | 53% |
-| tắt hẳn thưởng | 57% | 56% | 50% | 39% | 28% | 55% | 37% |
-| cap05 | 56% | 54% | 46% | 37% | 26% | 55% | 35% |
-| PWR | 41% | 40% | 34% | 24% | 16% | 40% | 22% |
-| cap50 | 33% | 29% | 24% | 18% | 12% | 32% | 17% |
-| PWR trừ cap05 (điểm) | −15 [−40; 0] | −14 [−36; 2] | −12 [−34; 4] | −13 [−32; 1] | −10 [−24; 1] | −15 [−41; 1] | −13 [−32; 1] |
+| tắt thưởng + cảnh báo | 91% | 90% | 83% | 72% | 55% | 91% | 71% |
+| PWR+D | 88% | 87% | 78% | 66% | 50% | 88% | 66% |
+| warn40 | 76% | 76% | 64% | 52% | 38% | 78% | 54% |
+| tắt hẳn thưởng | 60% | 55% | 49% | 40% | 29% | 59% | 38% |
+| cap05 | 58% | 53% | 48% | 38% | 28% | 57% | 37% |
+| PWR | 46% | 43% | 36% | 29% | 21% | 45% | 27% |
+| cap50 | 31% | 30% | 25% | 18% | 13% | 33% | 17% |
+| PWR trừ cap05 (điểm) | −12 [−38; 2] | −10 [−34; 2] | −12 [−33; 0] | −10 [−28; 1] | −7 [−21; 2] | −12 [−39; 2] | −10 [−29; 1] |
 
-Mọi cột dùng cùng 2 seed, nên cột Lemma 4 lệch 1–5 điểm so với bảng chính 4 seed (PWR 41% so với 46%).
+Mọi cột 4 seed, cùng cách đọc với bảng chính.
 
-- **Thứ hạng giống nhau ở cả bảy cột** (tắt thưởng và cap05 luôn sát nhau, chênh không quá 4 điểm). Đây là kết quả chắc nhất của lưới này.
-- **Số phần trăm thì phụ thuộc Lemma 4.** Với ε = 1, PWR+D còn 64% và tắt thưởng còn 39%.
+- **Thứ hạng giống nhau ở cả bảy cột** (tắt thưởng và cap05 luôn sát nhau, chênh không quá 2 điểm). Đây là kết quả chắc nhất của lưới này.
+- **Số phần trăm thì phụ thuộc Lemma 4.** Với ε = 1, PWR+D còn 66% và tắt thưởng còn 40%.
 - **Hành vi LP thật nghiêng về ε thấp.** Lấy mức lợi suất mà từng lô bị kẹt đã chấp nhận lúc nạp và lúc giữ làm chặn, ở mức cắt mạnh (cap05, tắt thưởng) thì ε không quá 1,6–1,7 ở vụ 7, 0,7–0,8 ở vụ 8 và 1,2–1,5 ở vụ 16. Các vụ còn lại không cho chặn có ích. Phép chặn này coi LP có theo dõi lợi suất, nên chỉ là ước lượng thô.
-- Với ε = 1 và hệ số cảnh báo 1,5, PWR+D cắt 38%, ngang tắt thưởng (39%); tắt thưởng + cảnh báo cắt 51%.
+- Với ε = 1 và hệ số cảnh báo 1,5, PWR+D cắt 42%, gần bằng tắt thưởng (40%); tắt thưởng + cảnh báo cắt 51%.
 - Khi nạn nhân theo đường cung, bỏ hẳn bức tường vẫn giữ 100% Δ, so với 51% theo Lemma 4. Vậy phần "tường khuếch đại" trong mô phỏng đến từ Lemma 4.
 - **Cho farmer theo độ sâu thì mỗi mức cắt đổi không quá 2 điểm**, và bỏ tường vẫn giữ 48% Δ (cũ 51%). Lý do: khi không có tường, LP tự nạp đủ dày nên farmer vẫn tới.
 
-Chạy lại: `quet_tn_that --seeds 2 --kieu <kiểu>` với kiểu `that_v2_2chieu_gx` thêm đuôi `_cn`, `_e2`, `_e1`, `_e05`, `_ds`, `_ds_e1`. Bảng đầy đủ: `ket_qua/gd2/doc_tn_nn_v2_2chieu_gx.txt`, `doc_tn_ds_v2_2chieu_gx.txt`.
+Chạy lại: `quet_tn_that --seeds 4 --kieu <kiểu>` với kiểu `that_v2_2chieu_gx` thêm đuôi `_cn`, `_e2`, `_e1`, `_e05`, `_ds`, `_ds_e1`. Bảng đầy đủ: `ket_qua/gd2/doc_tn_nn_v2_2chieu_gx.txt`, `doc_tn_ds_v2_2chieu_gx.txt`.
 
-**Độ nhạy: mức thưởng 3 và 8 lần phí (mới, 25/12).** Bản đề xuất chỉ chạy ở thưởng 5 lần phí, trong khi dữ liệu cho khoảng 0,03–0,08%, tức 3–8 lần phí. Chạy thêm hai đầu khoảng này (30 kịch bản, 2 seed ở cả ba cột):
+**Độ nhạy: mức thưởng 3 và 8 lần phí (mới, 25/12).** Bản đề xuất chỉ chạy ở thưởng 5 lần phí, trong khi dữ liệu cho khoảng 0,03–0,08%, tức 3–8 lần phí. Chạy thêm hai đầu khoảng này (30 kịch bản, 4 seed ở cả ba cột):
 
 | Mức cắt Δ | 3 lần phí | 5 lần phí | 8 lần phí |
 |---|---|---|---|
-| tắt thưởng + cảnh báo | 90% | 90% | 90% |
-| PWR+D | 89% | 87% | 85% |
-| warn40 | 75% | 75% | 75% |
-| tắt hẳn thưởng | 57% | 57% | 57% |
-| cap05 | 56% | 56% | 56% |
-| delay168 | **56%** [49; 66] | **15%** | **0%** [−1; 0] |
-| PWR | 48% [38; 59] | 41% [24; 55] | 31% [13; 48] |
-| cap50 | 33% | 33% | 32% |
-| PWR trừ cap05 (điểm) | −8 [−25; 1] | −15 [−40; 0] | −25 [−51; −3] |
+| tắt thưởng + cảnh báo | 91% | 91% | 91% |
+| PWR+D | 90% [88; 93] | 88% [83; 93] | 87% [82; 93] |
+| warn40 | 76% | 76% | 76% |
+| tắt hẳn thưởng | 60% | 60% | 60% |
+| cap05 | 58% | 58% | 58% |
+| delay168 | **60%** [55; 67] | **16%** [9; 30] | **0%** [0; 0] |
+| PWR | 53% [43; 62] | 46% [26; 58] | 36% [17; 53] |
+| cap50 | 31% | 31% | 31% |
+| PWR trừ cap05 (điểm) | −5 [−21; 3] | −12 [−38; 2] | −22 [−48; −1] |
 
 - **Trả trễ 168 giờ chỉ có tác dụng khi thưởng thấp.** Trễ 168 giờ làm thưởng còn 0,995^168 = 0,43 giá trị, còn farmer tốn 2 lần phí mỗi vòng. Thưởng 3 lần phí còn 1,3 nên farmer bỏ; 5 lần còn 2,15, vừa đủ lời; 8 lần còn 3,4. Khi viết phải kèm mức thưởng, không trích một số.
-- **PWR yếu dần khi thưởng tăng**, và ở 8 lần phí thì kém cap05 (khoảng tin cậy không chứa 0). Câu "PWR không hơn cap05" đúng ở cả ba mức.
+- **PWR yếu dần khi thưởng tăng**, và ở 8 lần phí thì kém cap05 (khoảng tin cậy vừa đủ không chứa 0). Câu "PWR không hơn cap05" đúng ở cả ba mức.
 - PWR+D, cảnh báo, cap05, cap50 và tắt thưởng gần như không phụ thuộc mức thưởng.
 
 Chạy lại: kiểu `that_v2_2chieu_gx_s3`, `that_v2_2chieu_gx_s8`; bảng đầy đủ ở `ket_qua/gd2/doc_tn_muc_v2_2chieu_gx.txt`.

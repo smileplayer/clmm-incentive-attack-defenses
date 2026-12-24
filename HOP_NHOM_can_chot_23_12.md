@@ -32,7 +32,7 @@ Mức cắt Δ (phần lợi kẻ tấn công có thêm), nạn nhân chạy the
 Cảnh báo ở bảng này có hệ số 4 (LP coi chi phí vốn cao gấp 4 lần).
 
 - **PWR một mình không hơn việc bỏ hẳn thưởng.** Ở bảng của bài hai cách ngang nhau. So với cap05, PWR hơn 1,5 điểm về Δ [0,9; 2,0] ở bảng của bài và kém 12 điểm [−38; 2] ở lưới sát thật. Câu nên viết là "không hơn", chưa đủ để viết "kém".
-- **Mức thưởng càng cao thì PWR càng yếu** (mới 25/12, lưới sát thật, 2 seed). Thưởng bằng 3, 5, 8 lần phí thì PWR cắt 48, 41, 31%, còn cap05 đứng yên ở 56%. Ở mức 8 PWR kém cap05 25 điểm [−51; −3], tức ở mức này viết "kém" được.
+- **Mức thưởng càng cao thì PWR càng yếu** (mới 25/12, lưới sát thật, 4 seed). Thưởng bằng 3, 5, 8 lần phí thì PWR cắt 53, 46, 36%, còn cap05 đứng yên ở 58%. Ở mức 8 PWR kém cap05 22 điểm [−48; −1], khoảng tin cậy chỉ vừa đủ không chứa 0.
 - **PWR+D cũng không cắt nhiều hơn "tắt thưởng + cảnh báo".** Phần chênh là −0,1 điểm [−0,2; 0,0] ở bảng của bài và −3,4 điểm [−10,2; 0,0] ở lưới sát thật. Vậy lợi thế của PWR+D, nếu có, là vẫn trả thưởng cho khối lượng do thanh khoản già hoặc rộng khớp. Bài không được viết là PWR+D bảo vệ tốt hơn.
 - **Phần thưởng giữ lại được bao nhiêu thì chưa biết**, phải chờ E4 của Hưng (`rewLostBenign`). Điều kiện đã có sẵn trong `claims.yaml` là mất dưới 20%. Nếu E4 cho thấy PWR giữ lại phần lớn thưởng của farmer bình thường và cờ gần như luôn bật, thì PWR+D thực chất là "bỏ thưởng + cảnh báo". Khi đó kết luận chính đổi thành: chỉ biện pháp làm nạn nhân thấy chi phí cao hơn mới vượt được mức bỏ thưởng.
 
@@ -130,7 +130,7 @@ Hai lưới 30 kịch bản có ba mức thưởng: 2, 4, 8 lần phí ở cột
 
 - In bản một lượt làm độ nhạy.
 - **Trả trễ in thành khoảng, không xếp hạng.** Nó chỉ có tác dụng qua mức chiết khấu 0,995 mỗi giờ, một số giả định. Bỏ chiết khấu thì cả 30 kịch bản trùng hệt không phòng thủ (cắt 0%); chiết khấu 0,999 cho 9%, 0,995 cho 29% (1 seed, tường 0,25 cỡ gốc).
-- Mức 5 lần phí là ước lượng giữa khoảng 3–8. Đã chạy cả hai đầu (25/12): chỉ trả trễ và PWR đổi. Trả trễ 168 giờ cắt 56 / 15 / 0% ở mức 3 / 5 / 8, nên trong bài phải ghi kèm mức thưởng. PWR+D (89 / 87 / 85%), cảnh báo, cap05 và tắt thưởng đổi không quá 4 điểm.
+- Mức 5 lần phí là ước lượng giữa khoảng 3–8. Đã chạy cả hai đầu (25/12): chỉ trả trễ và PWR đổi. Trả trễ 168 giờ cắt 60 / 16 / 0% ở mức 3 / 5 / 8, nên trong bài phải ghi kèm mức thưởng. PWR+D (90 / 88 / 87%), cảnh báo, cap05 và tắt thưởng đổi không quá 3 điểm.
 - Với hai lượt phí, ngưỡng để farmer tham gia là 2f thay vì f. Ví dụ trong phần phân tích phải tính lại: thưởng 5 lần phí cho k_min = 1 − 2/5 = 0,6.
 
 **Hoàng:** E3 chạy trên nền này. Mọi script của E3 (`quet_gd2 --ne`, `tim_kiem_tan_cong`, `quet_rho`) nay đều nhận hai cờ `--farmer_hai_chieu --gia_ngoai_luc_xa`; bản trước tối 24/12 thì hộp đen và quét ρ chưa nhận. Lệnh cụ thể ở `NHAC_NHOM_23_12.md`.
@@ -179,14 +179,14 @@ Lemma 4 coi LP đủ vốn để chọn cỡ tối ưu, nên phản ứng rất 
 
 | Mức cắt Δ | tắt thưởng + cảnh báo | PWR+D | warn40 | tắt thưởng | cap05 | PWR | cap50 |
 |---|---|---|---|---|---|---|---|
-| Lemma 4 | 90% | 87% | 75% | 57% | 56% | 41% | 33% |
-| ε = 2 | 82% | 77% | 64% | 50% | 46% | 34% | 24% |
-| ε = 1 | 71% | 64% | 53% | 39% | 37% | 24% | 18% |
+| Lemma 4 | 91% | 88% | 76% | 60% | 58% | 46% | 31% |
+| ε = 2 | 83% | 78% | 64% | 49% | 48% | 36% | 25% |
+| ε = 1 | 72% | 66% | 52% | 40% | 38% | 29% | 18% |
 
-Bảng này dùng 2 seed ở mọi dòng, nên dòng Lemma 4 lệch 1–5 điểm so với mục 1 (4 seed).
+Mọi dòng 4 seed, dòng Lemma 4 chính là số ở mục 1.
 
 - Thứ hạng không đổi, nên các kết luận ở mục 1 và 2 giữ nguyên. Cho farmer theo độ sâu bể cũng không đổi: mỗi mức cắt lệch không quá 2 điểm.
-- Con số tuyệt đối thì đổi nhiều: PWR+D từ 87% còn 64%. Hành vi LP thật ở vụ 7, 8, 16 cho ε khoảng 0,7–1,7 là nhiều nhất, tức gần hàng ε = 1 hơn hàng Lemma 4.
+- Con số tuyệt đối thì đổi nhiều: PWR+D từ 88% còn 66%. Hành vi LP thật ở vụ 7, 8, 16 cho ε khoảng 0,7–1,7 là nhiều nhất, tức gần hàng ε = 1 hơn hàng Lemma 4.
 - Định lý 1 (ngưỡng ρ* mà dưới đó nạn nhân không nạp nữa) cũng dựa vào Lemma 4. Với đường cung thì không có ngưỡng nào, nạn nhân chỉ ít dần.
 
 **Chốt tạm:** giữ Lemma 4 làm bản chính vì đó là mô hình của Lu et al., thêm cột ε = 1 vào bảng thứ hai, và trong tóm tắt không trích số phần trăm nào mà không ghi "theo mô hình LP của Lu et al.".
