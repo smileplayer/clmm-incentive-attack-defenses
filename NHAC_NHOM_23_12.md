@@ -128,27 +128,31 @@ Bảng đầy đủ: `ket_qua/gd2/doc_F_at_gx.txt` (chỉ sửa giờ xả), `ke
 
 **Độ nhạy: chốt nạn nhân lúc giá thủng (`victims_tb`).** Mới có bản 23/12, chưa chạy lại với số đo mới, nên không đưa vào bài. Ở bản đó thứ hạng giữ nguyên trừ dyncap, và PWR kém cap05 23 điểm [−45; −3]. Bảng: `ket_qua/gd2/doc_tn_that_tb.txt`.
 
-**Độ nhạy: đổi từng giả định về tác nhân.** Mỗi lưới 30 kịch bản, 4 seed, 7 biện pháp; số trong bảng là mức cắt Δ khi kẻ tấn công tự chọn cỡ tường.
+**Độ nhạy: đổi từng giả định về tác nhân (chạy lại 25/12 trên bản đề xuất).** Mỗi lưới 30 kịch bản, 4 seed; số trong bảng là mức cắt Δ khi kẻ tấn công tự chọn cỡ tường.
 
-| Biện pháp | Lưới chính | Giao dịch nền ×0,3 | Bot dày bằng tường | 10 nạn nhân cạnh tranh | Tường dựng sớm |
+| Biện pháp | Bản đề xuất | Giao dịch nền ×0,3 | Bot dày bằng tường | 10 nạn nhân cạnh tranh | Tường dựng sớm |
 |---|---|---|---|---|---|
-| PWR+D | 86% | 91% | 99% | 91% | 83% |
-| tắt hẳn thưởng | 66% | 87% | 69% | 69% | 65% |
-| cap05 | 64% | 84% | 68% | 67% | 62% |
-| PWR | 43% | 62% | 53% | 51% | 35% |
-| cap50 | 34% | 44% | 40% | 33% | 33% |
-| dyncap | 19% | 24% | 15% | 23% | 27% |
-| PWR trừ cap05 (điểm) | −21 [−47; 0] | −22 [−53; 0] | −14 [−39; 2] | −16 [−40; 1] | −28 [−53; −4] |
-| Bỏ vụ 22: PWR so với cap05 | 52 / 61 | 75 / 83 | 64 / 66 | 60 / 65 | 42 / 60 |
-| Δ khi gần như không có tường | 56% | 55% | 96% | 100% | 57% |
+| tắt thưởng + cảnh báo | 91% | 97% | 99% | 95% | 91% |
+| PWR+D | 88% | 93% | 99% | 94% | 84% |
+| warn40 | 76% | 76% | 90% | 80% | 75% |
+| tắt hẳn thưởng | 60% | 84% | 67% | 65% | 59% |
+| cap05 | 58% | 81% | 64% | 63% | 58% |
+| PWR | 46% | 68% | 56% | 53% | 30% |
+| cap50 | 31% | 43% | 36% | 32% | 30% |
+| dyncap | 18% | 24% | 14% | 22% | 25% |
+| PWR trừ cap05 (điểm) | −12 [−38; 2] | −13 [−47; 3] | −8 [−32; 3] | −10 [−33; 3] | −27 [−53; −3] |
+| PWR+D trừ tắt thưởng (điểm) | 28 [16; 35] | 8 [−3; 15] | 33 [21; 39] | 29 [21; 36] | 25 [13; 35] |
+| Bỏ vụ 22: PWR so với cap05 | 55 / 55 | 81 / 80 | 65 / 62 | 62 / 61 | 36 / 55 |
+| Δ khi gần như không có tường | 51% | 50% | 95% | 100% | 52% |
 
-- PWR+D đứng đầu, rồi tới tắt thưởng và cap05, PWR đứng sau, ở cả năm lưới. Bỏ bất kỳ vụ nào thì PWR vẫn dưới cap05. Kết luận "PWR một mình không hơn cap05" không dựa vào một giả định nào trong bảng.
-- Riêng khi giao dịch nền còn 0,3 lần, PWR+D chỉ hơn mốc tắt thưởng 4 điểm [−8; 13], chưa đủ để nói là hơn.
-- Mức cắt của các biện pháp giảm thưởng phụ thuộc mạnh vào lượng giao dịch không vì thưởng: bớt lượng này còn 0,3 lần thì cap05 tăng từ 64% lên 84%. Số tuyệt đối vì vậy chỉ nên đọc theo thứ hạng.
-- **dyncap hầu như chỉ làm được việc ở vụ 22 và 23**: 48–70% ở cả năm lưới. Sáu vụ còn lại phần lớn gần 0; cao nhất là 43% ở vụ 16 khi tường dựng sớm.
-- **Có lúc kẻ tấn công không cần tường.** Khi nạn nhân cạnh tranh nhau, hoặc bot đã dày, tường bằng 1% cỡ gốc cho Δ gần bằng tường tự chọn cỡ (100% và 96%): riêng phần thưởng đã đủ kéo LP vào. Câu "tường hút nạn nhân" trong bài cần kèm điều kiện này.
+- **PWR một mình không hơn cap05 ở cả năm lưới.** Chỉ khi tường dựng sớm thì khoảng tin cậy mới cho phép viết "kém". Bốn lưới còn lại, bỏ vụ 22 thì hai biện pháp ngang nhau. (Bản chạy trên nền cũ, phí một lượt, từng cho PWR dưới cap05 dù bỏ vụ nào; trên bản đề xuất câu đó không còn đúng.)
+- **Tường dựng sớm làm PWR yếu nhất:** 46% còn 30%, bằng cap50. Tường đứng đủ lâu thì được PWR trả thưởng như LP bình thường. Mức này chưa tính việc kẻ tấn công cố tình ủ tường, phần đó thuộc E3.
+- **Câu "biện pháp có cảnh báo hơn tắt thưởng" cần điều kiện.** Khi giao dịch nền chỉ còn 0,3 lần, warn40 kém tắt thưởng 8 điểm [−13; −4] và PWR+D chỉ hơn 8 điểm [−3; 15]. Lý do: lúc đó gần hết phí của LP đến từ farmer, nên tắt thưởng đã cắt 84%. Ở bốn lưới kia warn40 hơn 15–23 điểm, khoảng tin cậy không chứa 0.
+- Mức cắt của các biện pháp giảm thưởng phụ thuộc mạnh vào lượng giao dịch không vì thưởng: bớt lượng này còn 0,3 lần thì cap05 tăng từ 58% lên 81%. Số tuyệt đối vì vậy chỉ nên đọc theo thứ hạng.
+- **dyncap hầu như chỉ làm được việc ở vụ 22 và 23**: 41–69% ở cả năm lưới. Sáu vụ còn lại phần lớn gần 0; cao nhất là 41% ở vụ 16 khi tường dựng sớm.
+- **Có lúc kẻ tấn công không cần tường.** Khi nạn nhân cạnh tranh nhau, hoặc bot đã dày, tường bằng 1% cỡ gốc cho Δ gần bằng tường tự chọn cỡ (100% và 95%): riêng phần thưởng đã đủ kéo LP vào. Câu "tường hút nạn nhân" trong bài cần kèm điều kiện này.
 
-Bảng đầy đủ: `ket_qua/gd2/doc_that_nen03_v2.txt`, `doc_that_bot1_v2.txt`, `doc_that_canh_tranh_v2.txt`, `doc_that_giu_som_v2.txt` (file cùng tên không có `_v2` là bản 23/12).
+Bảng đầy đủ: `ket_qua/gd2/doc_tn_gd_v2_2chieu_gx.txt`; so từng cặp, bỏ từng vụ và mức cắt ở từng vụ: `ket_qua/gd2/doc_tn_gd_bo_vu.txt`. Chạy lại: `quet_tn_that --seeds 4 --kieu <kiểu>_v2_2chieu_gx`, đọc bằng `doc_tn_that.py` và `doc_tn_bo_vu.py`. Bản chạy trên nền cũ còn ở `doc_that_<kiểu>_v2.txt`.
 
 **Độ nhạy: nạn nhân không theo Lemma 4, farmer theo độ sâu bể (mới, 25/12).** Lemma 4 coi LP có đủ vốn để tự chọn cỡ tối ưu, nên khối lượng giảm vài phần trăm là họ có thể rút sạch. Thử thay bằng hai kiểu khác, giữ nguyên mọi thứ còn lại của lưới sát thật bản đề xuất (30 kịch bản, 4 seed):
 

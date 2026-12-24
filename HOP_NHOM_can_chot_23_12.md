@@ -33,6 +33,7 @@ Cảnh báo ở bảng này có hệ số 4 (LP coi chi phí vốn cao gấp 4 l
 
 - **PWR một mình không hơn việc bỏ hẳn thưởng.** Ở bảng của bài hai cách ngang nhau. So với cap05, PWR hơn 1,5 điểm về Δ [0,9; 2,0] ở bảng của bài và kém 12 điểm [−38; 2] ở lưới sát thật. Câu nên viết là "không hơn", chưa đủ để viết "kém".
 - **Mức thưởng càng cao thì PWR càng yếu** (mới 25/12, lưới sát thật, 4 seed). Thưởng bằng 3, 5, 8 lần phí thì PWR cắt 53, 46, 36%, còn cap05 đứng yên ở 58%. Ở mức 8 PWR kém cap05 22 điểm [−48; −1], khoảng tin cậy chỉ vừa đủ không chứa 0.
+- **Câu "không hơn" đứng vững khi đổi từng giả định về tác nhân** (mới 25/12: giao dịch nền ×0,3, bot dày, nạn nhân cạnh tranh, tường dựng sớm). Riêng tường dựng sớm, PWR chỉ còn 30%, kém cap05 27 điểm [−53; −3], vì tường đứng đủ lâu thì được trả thưởng như LP bình thường. Bốn lưới còn lại (kể cả lưới gốc), bỏ vụ 22 thì PWR ngang cap05.
 - **PWR+D cũng không cắt nhiều hơn "tắt thưởng + cảnh báo".** Phần chênh là −0,1 điểm [−0,2; 0,0] ở bảng của bài và −3,4 điểm [−10,2; 0,0] ở lưới sát thật. Vậy lợi thế của PWR+D, nếu có, là vẫn trả thưởng cho khối lượng do thanh khoản già hoặc rộng khớp. Bài không được viết là PWR+D bảo vệ tốt hơn.
 - **Phần thưởng giữ lại được bao nhiêu thì chưa biết**, phải chờ E4 của Hưng (`rewLostBenign`). Điều kiện đã có sẵn trong `claims.yaml` là mất dưới 20%. Nếu E4 cho thấy PWR giữ lại phần lớn thưởng của farmer bình thường và cờ gần như luôn bật, thì PWR+D thực chất là "bỏ thưởng + cảnh báo". Khi đó kết luận chính đổi thành: chỉ biện pháp làm nạn nhân thấy chi phí cao hơn mới vượt được mức bỏ thưởng.
 
@@ -40,7 +41,7 @@ Cảnh báo ở bảng này có hệ số 4 (LP coi chi phí vốn cao gấp 4 l
 
 Lưới mới có nạn nhân nhiều ví, tường vào ra như thật, bot tạo lập thị trường và độ trễ xả. Giữ bảng 30 kịch bản làm bảng chính và đặt lưới này thành bảng thứ hai. Hai kết luận đúng ở cả hai bảng:
 
-- Với hệ số cảnh báo 4, mọi biện pháp có cảnh báo hơn rõ mức tắt thưởng.
+- Với hệ số cảnh báo 4, mọi biện pháp có cảnh báo hơn rõ mức tắt thưởng. **Điều kiện (mới 25/12):** bể phải có đủ giao dịch không vì thưởng. Khi lượng này còn 0,3 lần, tắt thưởng đã cắt 84%, warn40 kém nó 8 điểm [−13; −4] và PWR+D chỉ hơn 8 điểm [−3; 15].
 - Biện pháp chỉ giảm thưởng (PWR, cap05, cap50, trần động) không hơn được mức tắt thưởng.
 
 Thay hẳn bảng chính thì E3 phải ghép đường tường thật với các kiểu né, việc này chưa làm được trước hạn.
@@ -101,7 +102,7 @@ Chốt tạm: w = (tick trên − tick dưới) / tick spacing, ngưỡng mặc 
 
 ## 7. Câu "tường hút nạn nhân"
 
-Tường bằng 1% cỡ gốc vẫn giữ 28% Δ ở bảng của bài và 51% ở lưới sát thật (so với cỡ tường lợi nhất). Trên nền cũ, khi nhiều nạn nhân cạnh tranh hoặc bể đã có bot dày bằng tường, con số này là 96–100%. Vậy phần thưởng mới là thứ kéo nạn nhân vào, còn tường làm mạnh thêm.
+Tường bằng 1% cỡ gốc vẫn giữ 28% Δ ở bảng của bài và 51% ở lưới sát thật (so với cỡ tường lợi nhất). Khi nhiều nạn nhân cạnh tranh hoặc bể đã có bot dày bằng tường, con số này là 95–100%. Vậy phần thưởng mới là thứ kéo nạn nhân vào, còn tường làm mạnh thêm.
 
 Câu mới nói theo thứ tự đó: thưởng kéo farmer, phí của farmer kéo LP, tường khuếch đại khi bể còn mỏng và ít LP cạnh tranh.
 
