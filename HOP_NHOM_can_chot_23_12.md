@@ -177,12 +177,14 @@ Lemma 4 coi LP đủ vốn để chọn cỡ tối ưu, nên phản ứng rất 
 
 | Mức cắt Δ | tắt thưởng + cảnh báo | PWR+D | warn40 | tắt thưởng | cap05 | PWR | cap50 |
 |---|---|---|---|---|---|---|---|
-| Lemma 4 | 91% | 88% | 76% | 60% | 58% | 46% | 31% |
+| Lemma 4 | 90% | 87% | 75% | 57% | 56% | 41% | 33% |
 | ε = 2 | 82% | 77% | 64% | 50% | 46% | 34% | 24% |
 | ε = 1 | 71% | 64% | 53% | 39% | 37% | 24% | 18% |
 
-- Thứ hạng không đổi, nên các kết luận ở mục 1 và 2 giữ nguyên.
-- Con số tuyệt đối thì đổi nhiều: PWR+D từ 88% còn 64%. Hành vi LP thật ở vụ 7, 8, 16 cho ε khoảng 0,7–1,7 là nhiều nhất, tức gần hàng ε = 1 hơn hàng Lemma 4.
+Bảng này dùng 2 seed ở mọi dòng, nên dòng Lemma 4 lệch 1–5 điểm so với mục 1 (4 seed).
+
+- Thứ hạng không đổi, nên các kết luận ở mục 1 và 2 giữ nguyên. Cho farmer theo độ sâu bể cũng không đổi: mỗi mức cắt lệch không quá 2 điểm.
+- Con số tuyệt đối thì đổi nhiều: PWR+D từ 87% còn 64%. Hành vi LP thật ở vụ 7, 8, 16 cho ε khoảng 0,7–1,7 là nhiều nhất, tức gần hàng ε = 1 hơn hàng Lemma 4.
 - Định lý 1 (ngưỡng ρ* mà dưới đó nạn nhân không nạp nữa) cũng dựa vào Lemma 4. Với đường cung thì không có ngưỡng nào, nạn nhân chỉ ít dần.
 
 **Chốt tạm:** giữ Lemma 4 làm bản chính vì đó là mô hình của Lu et al., thêm cột ε = 1 vào bảng thứ hai, và trong tóm tắt không trích số phần trăm nào mà không ghi "theo mô hình LP của Lu et al.".

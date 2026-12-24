@@ -146,33 +146,37 @@ Bảng đầy đủ: `ket_qua/gd2/doc_F_at_gx.txt` (chỉ sửa giờ xả), `ke
 - Riêng khi giao dịch nền còn 0,3 lần, PWR+D chỉ hơn mốc tắt thưởng 4 điểm [−8; 13], chưa đủ để nói là hơn.
 - Mức cắt của các biện pháp giảm thưởng phụ thuộc mạnh vào lượng giao dịch không vì thưởng: bớt lượng này còn 0,3 lần thì cap05 tăng từ 64% lên 84%. Số tuyệt đối vì vậy chỉ nên đọc theo thứ hạng.
 - **dyncap hầu như chỉ làm được việc ở vụ 22 và 23**: 48–70% ở cả năm lưới. Sáu vụ còn lại phần lớn gần 0; cao nhất là 43% ở vụ 16 khi tường dựng sớm.
+- **Có lúc kẻ tấn công không cần tường.** Khi nạn nhân cạnh tranh nhau, hoặc bot đã dày, tường bằng 1% cỡ gốc cho Δ gần bằng tường tự chọn cỡ (100% và 96%): riêng phần thưởng đã đủ kéo LP vào. Câu "tường hút nạn nhân" trong bài cần kèm điều kiện này.
 
-**Độ nhạy: nạn nhân không theo Lemma 4 (mới, 25/12).** Lemma 4 coi LP có đủ vốn để tự chọn cỡ tối ưu, nên khối lượng giảm vài phần trăm là họ có thể rút sạch. Thử thay bằng hai kiểu khác, giữ nguyên mọi thứ còn lại của lưới sát thật bản đề xuất (30 kịch bản, 2 seed):
+Bảng đầy đủ: `ket_qua/gd2/doc_that_nen03_v2.txt`, `doc_that_bot1_v2.txt`, `doc_that_canh_tranh_v2.txt`, `doc_that_giu_som_v2.txt` (file cùng tên không có `_v2` là bản 23/12).
+
+**Độ nhạy: nạn nhân không theo Lemma 4, farmer theo độ sâu bể (mới, 25/12).** Lemma 4 coi LP có đủ vốn để tự chọn cỡ tối ưu, nên khối lượng giảm vài phần trăm là họ có thể rút sạch. Thử thay bằng hai kiểu khác, giữ nguyên mọi thứ còn lại của lưới sát thật bản đề xuất (30 kịch bản, 2 seed):
 
 - *Chỉ nạp:* nạn nhân nạp thêm chứ không rút bớt cho tới khi tường rút, kể cả khi thấy cảnh báo.
 - *Đường cung:* tổng thanh khoản nạn nhân tỉ lệ với (lợi suất)^ε, chỉnh để khi không phòng thủ vẫn khớp lượng thật. Ví dụ ε = 1: lợi suất còn một nửa thì thanh khoản còn một nửa.
+- *Farmer theo độ sâu:* bể mỏng hơn tường thật thì farmer chạy ít đi theo (L/L tường)^0,45. Trên chuỗi, khối lượng ở 8 vụ co giãn theo độ sâu 0,15–0,62; ở vụ 22 và 23, khi tường đứng khối lượng gấp 225 và 131 lần 48 giờ trước đó.
 
-| Mức cắt Δ | Lemma 4 | chỉ nạp | ε = 2 | ε = 1 | ε = 0,5 |
-|---|---|---|---|---|---|
-| tắt thưởng + cảnh báo | 91% | 89% | 82% | 71% | 55% |
-| PWR+D | 88% | 86% | 77% | 64% | 48% |
-| warn40 | 76% | 74% | 64% | 53% | 38% |
-| tắt hẳn thưởng | 60% | 56% | 50% | 39% | 28% |
-| cap05 | 58% | 54% | 46% | 37% | 26% |
-| PWR | 46% | 40% | 34% | 24% | 16% |
-| cap50 | 31% | 29% | 24% | 18% | 12% |
-| PWR trừ cap05 (điểm) | −12 [−38; 2] | −14 [−36; 2] | −12 [−34; 4] | −13 [−32; 1] | −10 [−24; 1] |
+| Mức cắt Δ | Lemma 4 | chỉ nạp | ε = 2 | ε = 1 | ε = 0,5 | Lemma 4, farmer theo độ sâu | ε = 1, farmer theo độ sâu |
+|---|---|---|---|---|---|---|---|
+| tắt thưởng + cảnh báo | 90% | 89% | 82% | 71% | 55% | 90% | 70% |
+| PWR+D | 87% | 86% | 77% | 64% | 48% | 86% | 63% |
+| warn40 | 75% | 74% | 64% | 53% | 38% | 77% | 53% |
+| tắt hẳn thưởng | 57% | 56% | 50% | 39% | 28% | 55% | 37% |
+| cap05 | 56% | 54% | 46% | 37% | 26% | 55% | 35% |
+| PWR | 41% | 40% | 34% | 24% | 16% | 40% | 22% |
+| cap50 | 33% | 29% | 24% | 18% | 12% | 32% | 17% |
+| PWR trừ cap05 (điểm) | −15 [−40; 0] | −14 [−36; 2] | −12 [−34; 4] | −13 [−32; 1] | −10 [−24; 1] | −15 [−41; 1] | −13 [−32; 1] |
 
-- **Thứ hạng giống hệt ở cả năm cột.** Đây là kết quả chắc nhất của lưới này.
+Mọi cột dùng cùng 2 seed, nên cột Lemma 4 lệch 1–5 điểm so với bảng chính 4 seed (PWR 41% so với 46%).
+
+- **Thứ hạng giống nhau ở cả bảy cột** (tắt thưởng và cap05 luôn sát nhau, chênh không quá 4 điểm). Đây là kết quả chắc nhất của lưới này.
 - **Số phần trăm thì phụ thuộc Lemma 4.** Với ε = 1, PWR+D còn 64% và tắt thưởng còn 39%.
 - **Hành vi LP thật nghiêng về ε thấp.** Lấy mức lợi suất mà từng lô bị kẹt đã chấp nhận lúc nạp và lúc giữ làm chặn, ở mức cắt mạnh (cap05, tắt thưởng) thì ε không quá 1,6–1,7 ở vụ 7, 0,7–0,8 ở vụ 8 và 1,2–1,5 ở vụ 16. Các vụ còn lại không cho chặn có ích. Phép chặn này coi LP có theo dõi lợi suất, nên chỉ là ước lượng thô.
 - Với ε = 1 và hệ số cảnh báo 1,5, PWR+D cắt 38%, ngang tắt thưởng (39%); tắt thưởng + cảnh báo cắt 51%.
 - Khi nạn nhân theo đường cung, bỏ hẳn bức tường vẫn giữ 100% Δ, so với 51% theo Lemma 4. Vậy phần "tường khuếch đại" trong mô phỏng đến từ Lemma 4.
+- **Cho farmer theo độ sâu thì mỗi mức cắt đổi không quá 2 điểm**, và bỏ tường vẫn giữ 48% Δ (cũ 51%). Lý do: khi không có tường, LP tự nạp đủ dày nên farmer vẫn tới.
 
-Chạy lại: `quet_tn_that --kieu that_v2_2chieu_gx_cn,that_v2_2chieu_gx_e2,that_v2_2chieu_gx_e1,that_v2_2chieu_gx_e05`; bảng đầy đủ ở `ket_qua/gd2/doc_tn_nn_v2_2chieu_gx.txt`.
-- **Có lúc kẻ tấn công không cần tường.** Khi nạn nhân cạnh tranh nhau, hoặc bot đã dày, tường bằng 1% cỡ gốc cho Δ gần bằng tường tự chọn cỡ (100% và 96%): riêng phần thưởng đã đủ kéo LP vào. Câu "tường hút nạn nhân" trong bài cần kèm điều kiện này.
-
-Bảng đầy đủ: `ket_qua/gd2/doc_that_nen03_v2.txt`, `doc_that_bot1_v2.txt`, `doc_that_canh_tranh_v2.txt`, `doc_that_giu_som_v2.txt` (file cùng tên không có `_v2` là bản 23/12).
+Chạy lại: `quet_tn_that --seeds 2 --kieu <kiểu>` với kiểu `that_v2_2chieu_gx` thêm đuôi `_cn`, `_e2`, `_e1`, `_e05`, `_ds`, `_ds_e1`. Bảng đầy đủ: `ket_qua/gd2/doc_tn_nn_v2_2chieu_gx.txt`, `doc_tn_ds_v2_2chieu_gx.txt`.
 
 **Đính chính cột thiệt hại ở cỡ tường cố định (chỉ về các bảng bản 23/12).** Bản đẩy lên sáng 23/12 tính nhầm kẻ tấn công thành nạn nhân ở những lượt không còn nạn nhân nào (sai số làm tròn của tường vượt ngưỡng "còn thanh khoản"). Đã chạy lại các dòng đó; chỉ các cột về nạn nhân đổi, Δ và mọi cột còn lại giữ nguyên. Cột "thiệt hại cố định m = 1" trong `doc_tn_that.txt` đổi nhiều (PWR+D 82 → 98, warn40 49 → 80, cap05 60 → 70, cap50 19 → 44). Bảng 30 kịch bản trong bài (`doc_F_at.txt`) chỉ đổi hai đầu khoảng tin cậy, mỗi chỗ 1 điểm (cap50 [80; 95] → [80; 96], dyncap [92; 99] → [93; 99]). Các bảng cũ hơn (`tomtat_tdsc_*`, `quet_rho_*`) chưa chạy lại; mỗi bảng có nhiều nhất khoảng 150 dòng có thể dính.
 
