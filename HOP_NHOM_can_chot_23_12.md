@@ -1,4 +1,4 @@
-# Những việc cần nhóm chốt, bản 24/12/2026 (tối): đã chốt tạm
+# Những việc cần nhóm chốt, bản 25/12/2026: đã chốt tạm
 
 Mọi mục dưới đây đã có quyết định tạm sau hai vòng soát (một lượt đọc như người phản biện, một lượt đối chiếu với dữ liệu thật, một lượt tính tiến độ). **Mục 3, 4, 5, 9 chạm phần việc của Hoàng và Hưng, nên chờ hai bạn xác nhận.** Các mục còn lại là câu chữ trong bài: ai không đồng ý thì nói trước khi Đức sửa file .tex. Chưa câu nào trong bài bị sửa. Số đầy đủ ở `NHAC_NHOM_23_12.md` trên nhánh `journal`.
 
@@ -16,6 +16,7 @@ Mọi mục dưới đây đã có quyết định tạm sau hai vòng soát (m�
 | 10 | Cảnh báo cho ai | Mọi LP có vị thế ở tick bị gắn cờ, ít nhất 24 giờ và tới khi lô đó rút | Cả nhóm |
 | 11 | Hệ số cảnh báo 4 | In cạnh hệ số 1,5 ở bảng chính và trong tóm tắt | Cả nhóm |
 | 12 | Mệnh đề về cờ (`prop:visible`) | Ghi rõ điều kiện k ≥ 1 − 1/D và khoảng hở còn lại | Cả nhóm |
+| 13 | Số phần trăm phụ thuộc Lemma 4 (mới 25/12) | Thêm cột ε = 1 vào bảng thứ hai; kết luận viết theo thứ hạng | Cả nhóm |
 
 **Cần trả lời sớm nhất:** mục 9 (Hoàng, trước khi chạy E3) và mục 5 (Hưng, trước HU4). Hưng đã lưu cả hai cách đo w ở HU3 nên không phải tải lại gì.
 
@@ -103,6 +104,8 @@ Tường bằng 1% cỡ gốc vẫn giữ 28% Δ ở bảng của bài và 51% �
 
 Câu mới nói theo thứ tự đó: thưởng kéo farmer, phí của farmer kéo LP, tường khuếch đại khi bể còn mỏng và ít LP cạnh tranh.
 
+Thêm 25/12: vế "tường khuếch đại" chỉ đúng khi LP theo Lemma 4. Nếu LP nạp theo đường cung (mục 13) thì bỏ hẳn tường vẫn giữ 100% Δ. Vế này phải viết là "theo Lemma 4", không viết như một quan sát.
+
 ## 8. Trần thưởng của PWR
 
 Bài viết trần Q áp lên phần khối lượng được ghi thưởng, sau khi PWR đã trừ. Ví dụ Q = 100 và một nửa khối lượng do thanh khoản mới, hẹp khớp: farmer sẽ giao dịch 200 để được ghi đủ 100, tức PWR làm khối lượng giả tăng gấp đôi. Khi đó Định lý 3(c) (farmer không giao dịch nhiều hơn khi có PWR) sai ở 9/135 ô đã thử.
@@ -167,6 +170,22 @@ Chốt tạm:
 - Ghi điều kiện k ≥ 1 − 1/D ngay trong phần (b)–(d), và sửa câu trong tóm tắt và mở đầu cho khớp.
 - Nói rõ khoảng hở. Nhánh tuổi cần tường gấp 3 lần phần già, tức k ≥ 0,75. Với thưởng 5 lần phí, tường có k từ 0,6 tới 0,75 vẫn kéo được farmer; khi đó chỉ còn nhánh tồn kho có thể báo, và nhánh này bị né bằng cách để token ở ví khác.
 - **Không hạ D** để lấp khoảng hở. Hạ sau khi đã thấy số là chỉnh cho khớp, và cờ vốn đã bật quá nhiều (mục 4).
+
+## 13. Số phần trăm phụ thuộc Lemma 4
+
+Lemma 4 coi LP đủ vốn để chọn cỡ tối ưu, nên phản ứng rất mạnh khi phí giảm. Thử cho LP rút dần theo lợi suất (đường cung có độ co giãn ε) trên lưới sát thật:
+
+| Mức cắt Δ | tắt thưởng + cảnh báo | PWR+D | warn40 | tắt thưởng | cap05 | PWR | cap50 |
+|---|---|---|---|---|---|---|---|
+| Lemma 4 | 91% | 88% | 76% | 60% | 58% | 46% | 31% |
+| ε = 2 | 82% | 77% | 64% | 50% | 46% | 34% | 24% |
+| ε = 1 | 71% | 64% | 53% | 39% | 37% | 24% | 18% |
+
+- Thứ hạng không đổi, nên các kết luận ở mục 1 và 2 giữ nguyên.
+- Con số tuyệt đối thì đổi nhiều: PWR+D từ 88% còn 64%. Hành vi LP thật ở vụ 7, 8, 16 cho ε khoảng 0,7–1,7 là nhiều nhất, tức gần hàng ε = 1 hơn hàng Lemma 4.
+- Định lý 1 (ngưỡng ρ* mà dưới đó nạn nhân không nạp nữa) cũng dựa vào Lemma 4. Với đường cung thì không có ngưỡng nào, nạn nhân chỉ ít dần.
+
+**Chốt tạm:** giữ Lemma 4 làm bản chính vì đó là mô hình của Lu et al., thêm cột ε = 1 vào bảng thứ hai, và trong tóm tắt không trích số phần trăm nào mà không ghi "theo mô hình LP của Lu et al.".
 
 ## Ghi vào phần hạn chế, không cần họp
 

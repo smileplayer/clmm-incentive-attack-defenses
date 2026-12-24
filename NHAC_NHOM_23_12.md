@@ -1,8 +1,10 @@
-# Nhắc nhóm, 23/12/2026 (cập nhật 24/12)
+# Nhắc nhóm, 23/12/2026 (cập nhật 25/12)
 
 Đọc cùng `NHAC_NHOM_20_12.md`. File này thêm một lưới có tác nhân sát thật hơn, thay số 8 vụ thật, và ghi việc cần Hoàng, Hưng làm. **Lấy code mới nhất của nhánh `journal` trước khi chạy bất cứ thứ gì.** Bản 23/12 sửa lỗi nhận vai nạn nhân, bản 24/12 sửa số đo của 8 vụ thật (mục E7 bên dưới).
 
 > **Tối 24/12:** 12 mục của `HOP_NHOM_can_chot_23_12.md` đã chốt tạm. Mục 3 và 9 chờ Hoàng, mục 4 và 5 chờ Hưng xác nhận. Việc của từng người ở cuối file này đã viết lại theo các quyết định đó.
+>
+> **25/12:** thêm mục 13 vào file đó: số phần trăm phụ thuộc mô hình LP của Lu et al., thứ hạng thì không (bảng "nạn nhân không theo Lemma 4" bên dưới). Simulator chạy nhanh hơn 1,3–1,85 lần, kết quả không đổi; lấy code mới của nhánh `journal`.
 
 ## Cả nhóm: lưới tác nhân sát thật
 
@@ -144,6 +146,30 @@ Bảng đầy đủ: `ket_qua/gd2/doc_F_at_gx.txt` (chỉ sửa giờ xả), `ke
 - Riêng khi giao dịch nền còn 0,3 lần, PWR+D chỉ hơn mốc tắt thưởng 4 điểm [−8; 13], chưa đủ để nói là hơn.
 - Mức cắt của các biện pháp giảm thưởng phụ thuộc mạnh vào lượng giao dịch không vì thưởng: bớt lượng này còn 0,3 lần thì cap05 tăng từ 64% lên 84%. Số tuyệt đối vì vậy chỉ nên đọc theo thứ hạng.
 - **dyncap hầu như chỉ làm được việc ở vụ 22 và 23**: 48–70% ở cả năm lưới. Sáu vụ còn lại phần lớn gần 0; cao nhất là 43% ở vụ 16 khi tường dựng sớm.
+
+**Độ nhạy: nạn nhân không theo Lemma 4 (mới, 25/12).** Lemma 4 coi LP có đủ vốn để tự chọn cỡ tối ưu, nên khối lượng giảm vài phần trăm là họ có thể rút sạch. Thử thay bằng hai kiểu khác, giữ nguyên mọi thứ còn lại của lưới sát thật bản đề xuất (30 kịch bản, 2 seed):
+
+- *Chỉ nạp:* nạn nhân nạp thêm chứ không rút bớt cho tới khi tường rút, kể cả khi thấy cảnh báo.
+- *Đường cung:* tổng thanh khoản nạn nhân tỉ lệ với (lợi suất)^ε, chỉnh để khi không phòng thủ vẫn khớp lượng thật. Ví dụ ε = 1: lợi suất còn một nửa thì thanh khoản còn một nửa.
+
+| Mức cắt Δ | Lemma 4 | chỉ nạp | ε = 2 | ε = 1 | ε = 0,5 |
+|---|---|---|---|---|---|
+| tắt thưởng + cảnh báo | 91% | 89% | 82% | 71% | 55% |
+| PWR+D | 88% | 86% | 77% | 64% | 48% |
+| warn40 | 76% | 74% | 64% | 53% | 38% |
+| tắt hẳn thưởng | 60% | 56% | 50% | 39% | 28% |
+| cap05 | 58% | 54% | 46% | 37% | 26% |
+| PWR | 46% | 40% | 34% | 24% | 16% |
+| cap50 | 31% | 29% | 24% | 18% | 12% |
+| PWR trừ cap05 (điểm) | −12 [−38; 2] | −14 [−36; 2] | −12 [−34; 4] | −13 [−32; 1] | −10 [−24; 1] |
+
+- **Thứ hạng giống hệt ở cả năm cột.** Đây là kết quả chắc nhất của lưới này.
+- **Số phần trăm thì phụ thuộc Lemma 4.** Với ε = 1, PWR+D còn 64% và tắt thưởng còn 39%.
+- **Hành vi LP thật nghiêng về ε thấp.** Lấy mức lợi suất mà từng lô bị kẹt đã chấp nhận lúc nạp và lúc giữ làm chặn, ở mức cắt mạnh (cap05, tắt thưởng) thì ε không quá 1,6–1,7 ở vụ 7, 0,7–0,8 ở vụ 8 và 1,2–1,5 ở vụ 16. Các vụ còn lại không cho chặn có ích. Phép chặn này coi LP có theo dõi lợi suất, nên chỉ là ước lượng thô.
+- Với ε = 1 và hệ số cảnh báo 1,5, PWR+D cắt 38%, ngang tắt thưởng (39%); tắt thưởng + cảnh báo cắt 51%.
+- Khi nạn nhân theo đường cung, bỏ hẳn bức tường vẫn giữ 100% Δ, so với 51% theo Lemma 4. Vậy phần "tường khuếch đại" trong mô phỏng đến từ Lemma 4.
+
+Chạy lại: `quet_tn_that --kieu that_v2_2chieu_gx_cn,that_v2_2chieu_gx_e2,that_v2_2chieu_gx_e1,that_v2_2chieu_gx_e05`; bảng đầy đủ ở `ket_qua/gd2/doc_tn_nn_v2_2chieu_gx.txt`.
 - **Có lúc kẻ tấn công không cần tường.** Khi nạn nhân cạnh tranh nhau, hoặc bot đã dày, tường bằng 1% cỡ gốc cho Δ gần bằng tường tự chọn cỡ (100% và 96%): riêng phần thưởng đã đủ kéo LP vào. Câu "tường hút nạn nhân" trong bài cần kèm điều kiện này.
 
 Bảng đầy đủ: `ket_qua/gd2/doc_that_nen03_v2.txt`, `doc_that_bot1_v2.txt`, `doc_that_canh_tranh_v2.txt`, `doc_that_giu_som_v2.txt` (file cùng tên không có `_v2` là bản 23/12).
@@ -241,7 +267,9 @@ Con số 0% phụ thuộc một giả định: trước khi có tường, bot t�
 - Lu et al. ghi vụ 14 và 15 có nạn nhân, nhưng theo mã vị thế thì các vị thế đó đã rút trước hoặc đúng lúc giá sập.
 - 25% ví nhận ra tường rút và hệ số cảnh báo 4 là giả định, không phải số đo.
 - Thiệt hại ở hai lưới 30 kịch bản tính cả token nạn nhân đã rút từ trước theo giá sau sập. Thử lại trên 8 kịch bản bằng cách tính từng lô: cap05 63% → 60%, PWR 48,5% → 50%; cột Δ không bị ảnh hưởng.
-- LP bình thường không đổi hành vi khi có PWR; giá ngoài đứng yên; chưa trừ phí giao thức 33%.
+- LP bình thường không đổi hành vi khi có PWR; giá ngoài đứng yên.
+- Mô phỏng chia hết phí cho LP, còn PancakeSwap giữ lại một phần: đọc trên chuỗi ngày 25/12, 17 trong 18 bể bị tấn công có mức 33%, một bể 20%. Trừ 33% này ra thì mức cắt Δ của mọi biện pháp đổi không quá 1 điểm, vì phí trong tick tường chỉ bằng 6–8% Δ khi không phòng thủ.
+- Các mức cắt tính theo Lemma 4. Nếu LP rút dần khi lợi suất giảm thì mọi con số thấp hơn, thứ hạng không đổi (bảng "nạn nhân không theo Lemma 4").
 - 30 kịch bản chỉ dùng 8 vụ thật, nên khoảng tin cậy lấy mẫu lại theo vụ.
 - Đừng báo khoảng tin cậy theo seed ở bảng 8 vụ: phần lớn dòng vào là phát lại từ chuỗi nên các seed gần trùng nhau (độ lệch chuẩn trung vị 0,06%), trong khi đổi một giả định đo có thể làm một ô lệch 15–60 điểm.
 - Nạn nhân mô phỏng nạp sớm hơn thật ở vụ 8, 16, 21, 23. Thử cho vào đúng lúc ở vụ 8 và 16 (1 seed, trước bản sửa 24/12) thì mức cắt Δ đổi không quá 8 điểm, trừ warn40 ở vụ 16 (98% → 75%).
