@@ -12,6 +12,7 @@ Engine không có lệnh tăng thanh khoản nên mỗi vị thế là một lot
 from __future__ import annotations
 
 import math
+from itertools import islice
 from typing import Any
 
 import numpy as np
@@ -30,11 +31,23 @@ class PLD:
 
     @staticmethod
     def _lot(pool: Any) -> list:
-        return [st for st in pool._positions.values() if st.pos.liquidity > 0]
+        song = getattr(pool, "_song", None)
+        return list(song.values()) if song is not None else [st for st in pool._positions.values() if st.pos.liquidity > 0]
+
+    @staticmethod
+    def t_tao(pool: Any) -> int:
+        """Giờ mint sớm nhất của mọi vị thế từng có. Bể chỉ thêm vị thế nên nhớ lại và chỉ xét phần mới; ai sửa t_mint của vị thế cũ
+        (scenarios.run.dung_nen) phải xóa `pool._t_dau`."""
+        ds, c = pool._positions, getattr(pool, "_t_dau", None)
+        if c is None or c[0] < len(ds):
+            moi = len(ds) - (c[0] if c else 0)
+            t = min(st.t_mint for st in islice(reversed(ds.values()), moi))
+            c = pool._t_dau = (len(ds), min(t, c[1]) if c else t)
+        return c[1]
 
     @staticmethod
     def tuoi_be(pool: Any) -> int:
-        return pool.t - min(st.t_mint for st in pool._positions.values())
+        return pool.t - PLD.t_tao(pool)
 
     @staticmethod
     def _phu(st, tick: int) -> bool:
@@ -58,7 +71,7 @@ class PLD:
         lots = self._lot(pool)
         if self.tuoi_be(pool) >= self.H_D:
             return [st for st in lots if pool.t - st.t_mint >= self.H_D]
-        t_tao = min(st.t_mint for st in pool._positions.values())
+        t_tao = self.t_tao(pool)
         return [st for st in lots if st.t_mint < t_tao + self.gio_dau]
 
     def q(self, pool: Any, tick: int) -> float:

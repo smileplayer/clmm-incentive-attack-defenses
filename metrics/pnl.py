@@ -208,6 +208,15 @@ def _truoc_burn_tuong(df: pd.DataFrame, ph: dict) -> int | None:
     return int(b[0]) if len(b) else None
 
 
+def vi_the_con_lai(mb: pd.DataFrame) -> list[tuple[float, int, int, str, float]]:
+    """(mint − burn, tick dưới, tick trên, chủ, |L| lớn nhất của một sự kiện) của từng vị thế, theo thứ tự mã vị thế."""
+    L = mb["liquidity"].to_numpy(dtype=float)
+    dL = np.where((mb["kind"] == "mint").to_numpy(), 1.0, -1.0) * L
+    lo, hi, chu = (mb[c].tolist() for c in ("tick_lower", "tick_upper", "owner"))
+    return [(float(dL[k].sum()), int(lo[k[0]]), int(hi[k[0]]), str(chu[k[0]]), float(np.abs(L[k]).max()))
+            for _, k in sorted(mb.groupby("position_id").indices.items())]
+
+
 def ban_thang(df: pd.DataFrame, ph: dict, x_ban: float, bo_owner: set[str] | frozenset = frozenset(),
               alpha_cost: float | None = None, fee: float | None = None) -> dict:
     from engine import be_phat_lai
@@ -224,13 +233,9 @@ def ban_thang(df: pd.DataFrame, ph: dict, x_ban: float, bo_owner: set[str] | fro
     ev = df.sort_values(["t", "seq"]).reset_index(drop=True).iloc[:i]
     z = float(ev["sqrt_price_after"].iloc[-1])
     lo, hi, _ = khoang_tuong(ph)
-    mb = ev[ev["kind"].isin(["mint", "burn"])].copy()
-    mb["dL"] = np.where(mb["kind"] == "mint", 1.0, -1.0) * mb["liquidity"].astype(float)
     pool = be_phat_lai(meta, float(fee), z, tick_spacing=int((df.attrs.get("meta") or {}).get("tick_spacing", 1) or 1))
-    for pid, g in mb.groupby("position_id"):
-        L = float(g["dL"].sum())
-        a, b, u = int(g["tick_lower"].iloc[0]), int(g["tick_upper"].iloc[0]), str(g["owner"].iloc[0])
-        if L <= 1e-12 * max(1.0, float(g["liquidity"].abs().max())) or (a >= lo and b <= hi and not u.startswith("bg:")) or u in bo_owner:
+    for L, a, b, u, L_max in vi_the_con_lai(ev[ev["kind"].isin(["mint", "burn"])]):
+        if L <= 1e-12 * max(1.0, L_max) or (a >= lo and b <= hi and not u.startswith("bg:")) or u in bo_owner:
             continue
         pool.mint(u, a, b, L)
     lim = None

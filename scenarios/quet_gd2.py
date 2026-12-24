@@ -404,15 +404,16 @@ def von_gio_tuong(df, owner: str = "attacker:0") -> float:
     if not len(a):
         return 0.0
     t_cuoi = int(df.t.max())
+    vao, ra = {}, {}
+    for pid, loai, t, a0, a1, z in zip(*(a[c].tolist() for c in ("position_id", "kind", "t", "amount0", "amount1", "sqrt_price_after"))):
+        if loai == "mint":
+            vao.setdefault(pid, []).append((int(t), float(a0), float(a1), float(z)))
+        else:
+            ra[pid] = max(ra.get(pid, int(t)), int(t))
     tong = 0.0
-    for pid, g in a.groupby("position_id"):
-        mi = g[g.kind == "mint"]
-        if not len(mi):
-            continue
-        bu = g[g.kind == "burn"]
-        t_ra = int(bu.t.max()) if len(bu) else t_cuoi
-        for r in mi.itertuples(index=False):
-            tong += (float(r.amount1) + float(r.amount0) * float(r.sqrt_price_after) ** 2) * max(t_ra - int(r.t), 0)
+    for pid in sorted(vao):
+        for t, a0, a1, z in vao[pid]:
+            tong += (a1 + a0 * z ** 2) * max(ra.get(pid, t_cuoi) - t, 0)
     return tong
 
 

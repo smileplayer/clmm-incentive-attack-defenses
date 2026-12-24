@@ -80,7 +80,8 @@ class PWR:
     def _duyet(self, pool: Any) -> list[tuple[int, int, float, str]]:
         t = pool.t
         ds = []
-        for st in pool._positions.values():
+        song = getattr(pool, "_song", None) if not self.nen_tre_hep > 0 else None
+        for st in (pool._positions if song is None else song).values():
             p = st.pos
             if p.liquidity > 0 and t - st.t_mint < self.H and p.tick_upper - p.tick_lower < self.w_min:
                 ds.append((p.tick_lower, p.tick_upper, p.liquidity, p.owner))

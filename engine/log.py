@@ -9,6 +9,8 @@ COLUMNS = [
     "amount0", "amount1", "fee0", "fee1", "sqrt_price_after", "tick_after",
     "liquidity_active_after", "external_price",
 ]
+_COT = frozenset(COLUMNS)
+_MAU = dict.fromkeys(COLUMNS, math.nan) | dict(amount0=0.0, amount1=0.0, fee0=0.0, fee1=0.0)
 KINDS = {"mint", "burn", "collect", "swap", "subsidy", "step", "donate"}
 
 
@@ -24,11 +26,9 @@ class EventLog:
             raise ValueError(f"kind không hợp lệ: {kind}")
         if t != self._t:
             self._t, self._seq = t, 0
-        unknown = set(fields) - set(COLUMNS)
-        if unknown:
-            raise ValueError(f"cột lạ: {sorted(unknown)}")
-        row = dict.fromkeys(COLUMNS, math.nan)
-        row.update(amount0=0.0, amount1=0.0, fee0=0.0, fee1=0.0)
+        if not fields.keys() <= _COT:
+            raise ValueError(f"cột lạ: {sorted(fields.keys() - _COT)}")
+        row = _MAU.copy()
         row.update(fields)
         row.update(t=t, seq=self._seq, kind=kind, owner=owner, role=owner.split(":")[0])
         self._seq += 1

@@ -334,6 +334,7 @@ def dung_nen(pool: Pool, cfg: dict, z0: float) -> tuple[dict[int, list[tuple]], 
     for st in pool._positions.values():
         if st.pos.owner.startswith("bg:"):
             st.t_mint = vao_that.get(st.pos.id, pool.t - tuoi)
+    pool._t_dau = None
     return nap, rut
 
 

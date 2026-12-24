@@ -22,6 +22,7 @@ tạo nào theo hướng swap thì swap dừng tại chỗ, không đẩy giá t
 from __future__ import annotations
 
 import bisect
+import math
 from collections.abc import Callable
 from decimal import ROUND_HALF_EVEN, Decimal
 from functools import lru_cache
@@ -29,7 +30,7 @@ from functools import lru_cache
 from .log import EventLog
 from .pool import Position, SwapResult
 from .pool_q96 import (
-    MAX_SQRT_RATIO, MAX_TICK, MIN_SQRT_RATIO, MIN_TICK, Q96, amount0_delta, amount1_delta, compute_swap_step,
+    MAX_SQRT_RATIO, MAX_TICK, MIN_SQRT_RATIO, MIN_TICK, Q96, _next_from_amount0_up, amount0_delta, amount1_delta,
     get_sqrt_ratio_at_tick,
 )
 from .tick_math import sqrt_price_at_tick, tick_at_sqrt_price
@@ -37,6 +38,7 @@ from .tick_math import sqrt_price_at_tick, tick_at_sqrt_price
 Q128 = 1 << 128
 _W1 = 1 << 64
 _VO_HAN = 1 << 255
+_HAI_CHIA_LOG = 2 / math.log(1.0001)
 
 
 @lru_cache(maxsize=1 << 17)
@@ -44,12 +46,17 @@ def _z_tick(t: int) -> int:
     return get_sqrt_ratio_at_tick(t)
 
 
+@lru_cache(maxsize=1 << 17)
+def _s_tick(t: int) -> float:
+    return sqrt_price_at_tick(t)
+
+
 def _tick_tai(z: int) -> int:
-    """TickMath.getTickAtSqrtRatio (tick lớn nhất có ratio(tick) ≤ z), dùng bảng ratio đã nhớ."""
+    """TickMath.getTickAtSqrtRatio (tick lớn nhất có ratio(tick) ≤ z), dùng bảng ratio đã nhớ. Logarit chỉ để đoán gần đúng, hai
+    vòng lặp chỉnh về đúng định nghĩa."""
     if not MIN_SQRT_RATIO <= z < MAX_SQRT_RATIO:
         raise ValueError("sqrtPriceX96 ngoài miền")
-    t = tick_at_sqrt_price(z / Q96)
-    t = max(MIN_TICK, min(MAX_TICK, t))
+    t = max(MIN_TICK, min(MAX_TICK, math.floor(math.log(z / Q96) * _HAI_CHIA_LOG)))
     while t < MAX_TICK and _z_tick(t + 1) <= z:
         t += 1
     while _z_tick(t) > z:
@@ -75,9 +82,9 @@ def _z_tu_so_thuc(z: float) -> int:
 
 def _z_ra_so_thuc(z: int, tick: int) -> float:
     if z == _z_tick(tick):
-        return sqrt_price_at_tick(tick)
+        return _s_tick(tick)
     if tick < MAX_TICK and z == _z_tick(tick + 1):
-        return sqrt_price_at_tick(tick + 1)
+        return _s_tick(tick + 1)
     return z / Q96
 
 
@@ -160,6 +167,7 @@ class PoolInt:
         self._ticks: dict[int, _TickInt] = {}
         self._sorted_ticks: list[int] = []
         self._positions: dict[int, _PositionStateInt] = {}
+        self._song: dict[int, _PositionStateInt] = {}
         self._phien_vi_the = 0
         self._next_id = 1
         self.sau_mint: Callable[[int, str, int, int], None] | None = None
@@ -268,9 +276,9 @@ class PoolInt:
 
     def _active_sums_int(self, tick: int) -> tuple[int, int]:
         L = Lw = 0
-        for st in self._positions.values():
+        for st in self._song.values():
             p = st.pos
-            if st.L > 0 and p.tick_lower <= tick < p.tick_upper:
+            if p.tick_lower <= tick < p.tick_upper:
                 L += st.L
                 Lw += st.Lw
         return L, Lw
@@ -318,7 +326,7 @@ class PoolInt:
         self._update_tick(tick_lower, L, st.Lw, upper=False)
         self._update_tick(tick_upper, L, st.Lw, upper=True)
         st.in0_last, st.in1_last = self._fee_growth_inside(tick_lower, tick_upper)
-        self._positions[pid] = st
+        self._positions[pid] = self._song[pid] = st
         if self._in_range(pos):
             self.liquidity_int += L
             self.liquidity_weighted_int += st.Lw
@@ -360,6 +368,8 @@ class PoolInt:
             st.L -= L
             st.Lw = Lw_moi
             p.liquidity = st.L / self.SCALE
+            if st.L == 0:
+                self._song.pop(position_id, None)
             if self._in_range(p):
                 self.liquidity_int -= L
                 self.liquidity_weighted_int -= dLw
@@ -488,15 +498,38 @@ class PoolInt:
         doan: list[list] = []
         nhan, noi = tick, False
         fee = self.fee_pips
+        giu = 1_000_000 - fee
         while con > 0 and (z > lim if down else z < lim):
             if L == 0 and self.het_thanh_khoan == "dung" and self._next_initialized(down, tick) is None:
                 break
             t_ke, khoi_tao = self._tick_ke(tick, down)
-            t_ke = max(MIN_TICK, min(MAX_TICK, t_ke))
-            z_ke = _z_tick(t_ke)
-            dich = lim if (z_ke < lim if down else z_ke > lim) else z_ke
-            z_dau = z
-            z, a_in, a_out, phi = compute_swap_step(z, dich, L, con, fee)
+            if t_ke < MIN_TICK:
+                t_ke = MIN_TICK
+            elif t_ke > MAX_TICK:
+                t_ke = MAX_TICK
+            z_ke, z_dau = _z_tick(t_ke), z
+            rong = con * giu // 1_000_000
+            if down:
+                dich, n1 = (lim if z_ke < lim else z_ke), L << 96
+                a_in = -((-(n1 * (z - dich)) // z) // dich)
+                if rong >= a_in:
+                    z = dich
+                else:
+                    z = _next_from_amount0_up(z, L, rong, True)
+                    if z != dich:
+                        a_in = -((-(n1 * (z_dau - z)) // z_dau) // z)
+                a_out = L * (z_dau - z) >> 96
+            else:
+                dich = lim if z_ke > lim else z_ke
+                a_in = -(-(L * (dich - z)) >> 96)
+                if rong >= a_in:
+                    z = dich
+                else:
+                    z += (rong << 96) // L
+                    if z != dich:
+                        a_in = -(-(L * (z - z_dau)) >> 96)
+                a_out = (L << 96) * (z - z_dau) // z // z_dau
+            phi = con - a_in if z != dich else -(-(a_in * fee) // giu)
             buoc = a_in + phi
             con -= buoc
             tin += buoc
@@ -556,9 +589,11 @@ class PoolInt:
         for tick, v, _ in res.doan:
             self.phi_tick[tick] = self.phi_tick.get(tick, 0.0) + v * self.fee * (1.0001 ** tick if down else 1.0)
         if down:
-            self._log("swap", owner, amount0=res.amount_in, amount1=-res.amount_out, fee0=res.fee)
+            tien = dict(amount0=res.amount_in, amount1=-res.amount_out, fee0=res.fee)
         else:
-            self._log("swap", owner, amount0=-res.amount_out, amount1=res.amount_in, fee1=res.fee)
+            tien = dict(amount0=-res.amount_out, amount1=res.amount_in, fee1=res.fee)
+        self.log.append(self.t, "swap", owner, sqrt_price_after=res.sqrt_price_after, tick_after=self.tick,
+                        liquidity_active_after=self.liquidity_int / self.SCALE, **tien)
         return res, kq
 
     def swap_int(self, owner: str, zero_for_one: bool, amount_in: int | None = None,
@@ -591,14 +626,20 @@ class PoolInt:
         z0, tick0 = self.sqrt_price_x96, self.tick
         return self._ket_qua(zero_for_one, z0, tick0, self._swap_core_int(zero_for_one, a, lim, commit=False))
 
+    def hoi_gia_mua(self, amount_in: float) -> tuple[float, float]:
+        """(amount_in, sqrt_price_after) của quote_swap(False, amount_in), bỏ các trường khác. Farmer hỏi hàng chục lần mỗi giờ."""
+        a, _ = self._vao(amount_in, None)
+        tin, _, _, z, tick, _ = self._swap_core_int(False, a, None, commit=False)
+        return tin / self.SCALE, _z_ra_so_thuc(z, tick)
+
     def position_amounts(self, position_id: int) -> tuple[float, float]:
         st = self._state(position_id)
         a0, a1 = self._luong(st, st.L, False)
         return a0 / self.SCALE, a1 / self.SCALE
 
     def positions(self, owner: str | None = None) -> list[Position]:
-        return [Position(**vars(st.pos)) for st in self._positions.values()
-                if st.L > 0 and (owner is None or st.pos.owner == owner)]
+        return [Position(p.id, p.owner, p.tick_lower, p.tick_upper, p.liquidity)
+                for p in [st.pos for st in self._song.values()] if owner is None or p.owner == owner]
 
     def liquidity_at(self, tick: int) -> float:
         return sum(info.net for i, info in self._ticks.items() if i <= tick) / self.SCALE

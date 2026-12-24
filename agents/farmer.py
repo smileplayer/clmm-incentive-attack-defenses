@@ -60,8 +60,13 @@ class Farmer:
         return (self.thuong(self.v_thuong + ghi) - self.thuong(self.v_thuong)) - (vao - ban_lai)
 
     def dao_ham(self, pool: Any, p_e: float, v: float) -> float:
-        r = pool.quote_swap(zero_for_one=False, amount_in=v)
-        if r.amount_in < v * (1 - 1e-9):
+        hoi = getattr(pool, "hoi_gia_mua", None) if self.pwr is None else None
+        if hoi is not None:
+            vao, z = hoi(v)
+        else:
+            r = pool.quote_swap(zero_for_one=False, amount_in=v)
+            vao, z = r.amount_in, r.sqrt_price_after
+        if vao < v * (1 - 1e-9):
             return -1.0
         h = 1e-7 * max(v, 1.0)
         if self.pwr is None:
@@ -69,12 +74,13 @@ class Farmer:
         else:
             e = self.e_cua_so + self.pwr.du_dieu_kien(pool, r)
             thuong_bien = (self.thuong(e) - self.thuong(e - h)) / h * self.pwr.ty_le_bien(pool, r)
-        ban_lai = p_e * (1 - pool.fee) / r.sqrt_price_after ** 2
+        ban_lai = p_e * (1 - pool.fee) / z ** 2
         if self.hai_chieu:
             ban_lai *= 1 - pool.fee
         return thuong_bien - 1 + ban_lai
 
     def ke_hoach(self, pool: Any, p_e: float) -> tuple[float, float]:
+        """Chia đôi tối đa so_vong vòng. Khi a và b đã là hai số thực liền nhau thì các vòng sau không đổi gì nên dừng."""
         hi = self.v_tran if self.Q is None else max(0.0, min(self.v_tran, self.Q - self.v_cua_so))
         if hi <= 0:
             return 0.0, 0.0
@@ -86,6 +92,8 @@ class Farmer:
         else:
             for _ in range(self.so_vong):
                 m = (a + b) / 2
+                if m == a or m == b:
+                    break
                 if self.dao_ham(pool, p_e, m) > 0:
                     a = m
                 else:
