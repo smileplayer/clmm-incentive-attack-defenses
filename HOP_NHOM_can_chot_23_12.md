@@ -17,8 +17,9 @@ Mọi mục dưới đây đã có quyết định tạm sau hai vòng soát (m�
 | 11 | Hệ số cảnh báo 4 | In cạnh hệ số 1,5 ở bảng chính và trong tóm tắt | Cả nhóm |
 | 12 | Mệnh đề về cờ (`prop:visible`) | Ghi rõ điều kiện k ≥ 1 − 1/D và khoảng hở còn lại | Cả nhóm |
 | 13 | Số phần trăm phụ thuộc Lemma 4 (mới 25/12) | Thêm cột ε = 1 vào bảng thứ hai; kết luận viết theo thứ hạng | Cả nhóm |
+| 14 | Câu "PWR gần như không mất khối lượng ở bể thường" (mới 25/12) | Đổi thước đo, viết kèm điều kiện, chờ số E4 | **Hưng**, cả nhóm |
 
-**Cần trả lời sớm nhất:** mục 9 (Hoàng, trước khi chạy E3) và mục 5 (Hưng, trước HU4). Hưng đã lưu cả hai cách đo w ở HU3 nên không phải tải lại gì.
+**Cần trả lời sớm nhất:** mục 9 (Hoàng, trước khi chạy E3) và mục 5 (Hưng, trước HU4). Mục 14 chờ khóa `ynCtrlWeekTen` của Hưng ở E4. Hưng đã lưu cả hai cách đo w ở HU3 nên không phải tải lại gì.
 
 ## 1. Câu "PWR hơn cap05"
 
@@ -191,6 +192,33 @@ Mọi dòng 4 seed, dòng Lemma 4 chính là số ở mục 1.
 - Định lý 1 (ngưỡng ρ* mà dưới đó nạn nhân không nạp nữa) cũng dựa vào Lemma 4. Với đường cung thì không có ngưỡng nào, nạn nhân chỉ ít dần.
 
 **Chốt tạm:** giữ Lemma 4 làm bản chính vì đó là mô hình của Lu et al., thêm cột ε = 1 vào bảng thứ hai, và trong tóm tắt không trích số phần trăm nào mà không ghi "theo mô hình LP của Lu et al.".
+
+## 14. Khối lượng mất ở bể không bị tấn công
+
+Câu "PWR mất 0,4% khối lượng, cap05 mất 75%" có ở tóm tắt, RQ1, RQ2 và kết luận của bản TDSC. Nó có hai chỗ hỏng.
+
+**Thước đo lệch.** `volLossNo` đang đếm khối lượng của farmer (Đức chọn ngày 07/12). Nhưng farmer trong simulator mua cả khi chỉ có lời từ chênh giá, không cần thưởng: PWR giữ hết thưởng thì farmer vẫn mua 89% như cũ. cap05 và tắt thưởng hạ luôn trần mua nên bị tính mất cả phần này, dù arbitrageur làm thay và bể không mất gì. Thước đúng là phần khối lượng cả bể do thưởng tạo ra: (không phòng thủ − biện pháp) / (không phòng thủ − tắt thưởng).
+
+| Bể thường, 30 kịch bản, 4 seed | cap50 | cap05 | delay168 | warn40 | dyncap | PWR | PWR+D |
+|---|---|---|---|---|---|---|---|
+| Thước cũ (khối lượng farmer) | 10% | 75% | 6% | 0,6% | 4% | 0,6% | 0,7% |
+| Thước mới | 10% [6; 15] | 78% [74; 83] | 78% [75; 83] | 9% [7; 12] | 5% [3; 7] | 7% [5; 8] | 8% [6; 10] |
+
+**Giả định che mất chi phí của PWR.** Simulator coi mọi thanh khoản nền đã đứng 720 giờ, nên PWR gần như không giữ thưởng của ai. Cho một phần nền là vị thế trẻ và hẹp thì:
+
+| Phần nền trẻ và hẹp | 0 | 10% | 20% | 30% | 40% | 50% | 60% | 80% |
+|---|---|---|---|---|---|---|---|---|
+| PWR mất bao nhiêu khối lượng do thưởng tạo ra | 7% | 21% | 35% | 47% | 59% | 71% | 83% | 99% |
+
+Tới khoảng 55% thì PWR tốn ngang cap05. Ở 8 bể thật, 48 giờ trước khi dựng tường, phần trẻ và hẹp là 100% ở vụ 4, 16, 20, 21; 81% ở vụ 7; 51% ở vụ 8; và 0% ở vụ 22, 23 (tick gần như trống). Đây là bể đang có chiến dịch thưởng nên chưa chắc đại diện cho bể thường.
+
+**Chốt tạm:**
+
+- Đổi định nghĩa `volLossNo` sang thước mới. Các điều kiện về `volLossNo` trong `claims.yaml` vẫn đạt với PWR 7% và cap05 78%.
+- Không viết "PWR gần như không mất khối lượng". Viết kèm điều kiện: "7% nếu thanh khoản nền đều già; bằng X% ở mức trẻ-hẹp đo được trên bể đối chứng".
+- X lấy từ bảng trên theo khóa `ynCtrlWeekTen` của Hưng (E4). Nếu khóa này trên 50% thì PWR không còn rẻ hơn cap05 về khối lượng, và luận điểm này phải bỏ.
+
+Mức cắt Δ không bị ảnh hưởng: khi PWR giữ hết thưởng, tổng khối lượng cả bể đúng bằng khi tắt thưởng, tức arbitrageur bù đủ. Chạy lại: `python -m scenarios.quet_nen_tre`; số ở `ket_qua/gd2/nen_tre_be_thuong.txt`.
 
 ## Ghi vào phần hạn chế, không cần họp
 

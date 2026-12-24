@@ -128,6 +128,8 @@ Bảng đầy đủ: `ket_qua/gd2/doc_F_at_gx.txt` (chỉ sửa giờ xả), `ke
 
 **Độ nhạy: chốt nạn nhân lúc giá thủng (`victims_tb`).** Mới có bản 23/12, chưa chạy lại với số đo mới, nên không đưa vào bài. Ở bản đó thứ hạng giữ nguyên trừ dyncap, và PWR kém cap05 23 điểm [−45; −3]. Bảng: `ket_qua/gd2/doc_tn_that_tb.txt`.
 
+**Khối lượng mất ở bể không bị tấn công (mới, 25/12): đừng dùng số `volLossNo` cũ.** Số "PWR mất 0,4%, cap05 mất 75%" đếm cả phần farmer mua vì chênh giá, và coi mọi thanh khoản nền đã già. Theo thước đúng, PWR mất 7% [5; 8] khi nền đều già, 35% khi 20% nền là vị thế trẻ và hẹp, và ngang cap05 (78%) ở khoảng 55%. Giải thích và chốt tạm: mục 14 của file cần chốt.
+
 **Độ nhạy: đổi từng giả định về tác nhân (chạy lại 25/12 trên bản đề xuất).** Mỗi lưới 30 kịch bản, 4 seed; số trong bảng là mức cắt Δ khi kẻ tấn công tự chọn cỡ tường.
 
 | Biện pháp | Bản đề xuất | Giao dịch nền ×0,3 | Bot dày bằng tường | 10 nạn nhân cạnh tranh | Tường dựng sớm |
