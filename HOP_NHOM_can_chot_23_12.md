@@ -17,7 +17,9 @@ Mọi mục dưới đây đã có quyết định tạm sau hai vòng soát (m�
 | 11 | Hệ số cảnh báo 4 | In cạnh hệ số 1,5 ở bảng chính và trong tóm tắt | Cả nhóm |
 | 12 | Mệnh đề về cờ (`prop:visible`) | Ghi rõ điều kiện k ≥ 1 − 1/D và khoảng hở còn lại | Cả nhóm |
 | 13 | Số phần trăm phụ thuộc Lemma 4 (mới 25/12) | Thêm cột ε = 1 vào bảng thứ hai; kết luận viết theo thứ hạng | Cả nhóm |
-| 14 | Câu "PWR gần như không mất khối lượng ở bể thường" (mới 25/12) | Đổi thước đo, viết kèm điều kiện, chờ số E4 | **Hưng**, cả nhóm |
+| 14 | Câu "PWR gần như không mất khối lượng ở bể thường" (mới 25/12) | Bỏ câu này. Mô phỏng cho từ 7% tới 85% tùy giả định; chỉ E4 trả lời được | **Hưng**, cả nhóm |
+| 15 | Bảng 2 của bài đo ở cỡ tường nào (mới 25/12) | Kẻ tấn công tự chọn cỡ tường; bỏ câu "chỉ PWR đạt mức an toàn" | Cả nhóm |
+| 16 | Farmer và arbitrageur sát thật hơn (mới 25/12) | Giữ bảng chính, thêm bảng độ nhạy; bỏ câu "warn40 hơn bỏ thưởng" | Cả nhóm |
 
 **Cần trả lời sớm nhất:** mục 9 (Hoàng, trước khi chạy E3) và mục 5 (Hưng, trước HU4). Mục 14 chờ khóa `ynCtrlWeekTen` của Hưng ở E4. Hưng đã lưu cả hai cách đo w ở HU3 nên không phải tải lại gì.
 
@@ -33,6 +35,7 @@ Mức cắt Δ (phần lợi kẻ tấn công có thêm), nạn nhân chạy the
 Cảnh báo ở bảng này có hệ số 4 (LP coi chi phí vốn cao gấp 4 lần).
 
 - **PWR một mình không hơn việc bỏ hẳn thưởng.** Ở bảng của bài hai cách ngang nhau. So với cap05, PWR hơn 1,5 điểm về Δ [0,9; 2,0] ở bảng của bài và kém 12 điểm [−38; 2] ở lưới sát thật. Câu nên viết là "không hơn", chưa đủ để viết "kém".
+- **Khi farmer khứ hồi và arbitrageur chỉ giao dịch phần có lời sau phí, PWR kém việc bỏ thưởng 11 điểm [7; 17] và kém cap05 8 điểm [4; 13]** ở bảng của bài (mới 25/12, mục 16).
 - **Mức thưởng càng cao thì PWR càng yếu** (mới 25/12, lưới sát thật, 4 seed). Thưởng bằng 3, 5, 8 lần phí thì PWR cắt 53, 46, 36%, còn cap05 đứng yên ở 58%. Ở mức 8 PWR kém cap05 22 điểm [−48; −1], khoảng tin cậy chỉ vừa đủ không chứa 0.
 - **Câu "không hơn" đứng vững khi đổi từng giả định về tác nhân** (mới 25/12: giao dịch nền ×0,3, bot dày, nạn nhân cạnh tranh, tường dựng sớm). Riêng tường dựng sớm, PWR chỉ còn 30%, kém cap05 27 điểm [−53; −3], vì tường đứng đủ lâu thì được trả thưởng như LP bình thường. Bốn lưới còn lại (kể cả lưới gốc), bỏ vụ 22 thì PWR ngang cap05.
 - **PWR+D cũng không cắt nhiều hơn "tắt thưởng + cảnh báo".** Phần chênh là −0,1 điểm [−0,2; 0,0] ở bảng của bài và −3,4 điểm [−10,2; 0,0] ở lưới sát thật. Vậy lợi thế của PWR+D, nếu có, là vẫn trả thưởng cho khối lượng do thanh khoản già hoặc rộng khớp. Bài không được viết là PWR+D bảo vệ tốt hơn.
@@ -42,7 +45,8 @@ Cảnh báo ở bảng này có hệ số 4 (LP coi chi phí vốn cao gấp 4 l
 
 Lưới mới có nạn nhân nhiều ví, tường vào ra như thật, bot tạo lập thị trường và độ trễ xả. Giữ bảng 30 kịch bản làm bảng chính và đặt lưới này thành bảng thứ hai. Hai kết luận đúng ở cả hai bảng:
 
-- Với hệ số cảnh báo 4, mọi biện pháp có cảnh báo hơn rõ mức tắt thưởng. **Điều kiện (mới 25/12):** bể phải có đủ giao dịch không vì thưởng. Khi lượng này còn 0,3 lần, tắt thưởng đã cắt 84%, warn40 kém nó 8 điểm [−13; −4] và PWR+D chỉ hơn 8 điểm [−3; 15].
+- Với hệ số cảnh báo 4, ghép cảnh báo với việc giữ thưởng (PWR+D, hoặc "tắt thưởng + cảnh báo") cắt Δ nhiều hơn tắt thưởng 18–31 điểm, ở cả hai bảng và mọi giả định ở mục 16. Ngoại lệ là khi giao dịch không vì thưởng còn 0,3 lần: phần hơn của PWR+D chỉ còn 8 điểm [−3; 15].
+- **warn40 một mình thì không viết được là hơn tắt thưởng** (sửa 25/12). Phần hơn 15–21 điểm co còn 6–10 điểm ở mục 16, có chỗ khoảng tin cậy chứa 0. Nó cũng đổi dấu theo lượng giao dịch không vì thưởng: tắt thưởng cắt 43 / 63 / 81% khi trần thưởng Q là 12.000 / 24.000 / 48.000, còn warn40 đứng ở 75–77%. Ở 4 trên 8 bể thật, giao dịch không vì thưởng chiếm dưới 9% (cận trên), tức nghiêng về phía tắt thưởng hơn.
 - Biện pháp chỉ giảm thưởng (PWR, cap05, cap50, trần động) không hơn được mức tắt thưởng.
 
 Thay hẳn bảng chính thì E3 phải ghép đường tường thật với các kiểu né, việc này chưa làm được trước hạn.
@@ -189,36 +193,101 @@ Mọi dòng 4 seed, dòng Lemma 4 chính là số ở mục 1.
 
 - Thứ hạng không đổi, nên các kết luận ở mục 1 và 2 giữ nguyên. Cho farmer theo độ sâu bể cũng không đổi: mỗi mức cắt lệch không quá 2 điểm.
 - Con số tuyệt đối thì đổi nhiều: PWR+D từ 88% còn 66%. Hành vi LP thật ở vụ 7, 8, 16 cho ε khoảng 0,7–1,7 là nhiều nhất, tức gần hàng ε = 1 hơn hàng Lemma 4.
+- Bảng của bài cũng vậy (đủ 30 kịch bản, 4 seed, kẻ tấn công tự chọn cỡ tường). Với ε = 1, "tắt thưởng + cảnh báo" từ 90% còn 65%, PWR+D từ 90% còn 64%, warn40 từ 81% còn 51%, tắt thưởng từ 61% còn 32%, PWR từ 61% còn 31%, cap05 từ 60% còn 29%, cap50 từ 32% còn 11%. Thứ hạng giữ nguyên.
+- Ở bảng của bài với ε = 1, kẻ tấn công lời nhất khi gần như không dựng tường (cỡ nhỏ nhất, 1%). Câu "tường khuếch đại" vì thế cũng dựa vào Lemma 4.
 - Định lý 1 (ngưỡng ρ* mà dưới đó nạn nhân không nạp nữa) cũng dựa vào Lemma 4. Với đường cung thì không có ngưỡng nào, nạn nhân chỉ ít dần.
 
 **Chốt tạm:** giữ Lemma 4 làm bản chính vì đó là mô hình của Lu et al., thêm cột ε = 1 vào bảng thứ hai, và trong tóm tắt không trích số phần trăm nào mà không ghi "theo mô hình LP của Lu et al.".
 
 ## 14. Khối lượng mất ở bể không bị tấn công
 
-Câu "PWR mất 0,4% khối lượng, cap05 mất 75%" có ở tóm tắt, RQ1, RQ2 và kết luận của bản TDSC. Nó có hai chỗ hỏng.
+Câu "PWR mất 0,4% khối lượng, cap05 mất 75%" có ở tóm tắt, RQ1, RQ2 và kết luận của bản TDSC. Nó sai thước đo, và con số thay thế phụ thuộc mạnh vào ba giả định.
 
-**Thước đo lệch.** `volLossNo` đang đếm khối lượng của farmer (Đức chọn ngày 07/12). Nhưng farmer trong simulator mua cả khi chỉ có lời từ chênh giá, không cần thưởng: PWR giữ hết thưởng thì farmer vẫn mua 89% như cũ. cap05 và tắt thưởng hạ luôn trần mua nên bị tính mất cả phần này, dù arbitrageur làm thay và bể không mất gì. Thước đúng là phần khối lượng cả bể do thưởng tạo ra: (không phòng thủ − biện pháp) / (không phòng thủ − tắt thưởng).
+**Thước đo lệch.** `volLossNo` đếm khối lượng của farmer (Đức chọn ngày 07/12). Nhưng farmer trong simulator còn mua vì chênh giá, việc đó không cần thưởng, và arbitrageur làm thay khi farmer nghỉ. Thước mới là phần khối lượng cả bể do thưởng tạo ra bị mất: (không phòng thủ − biện pháp) / (không phòng thủ − tắt thưởng).
 
-| Bể thường, 30 kịch bản, 4 seed | cap50 | cap05 | delay168 | warn40 | dyncap | PWR | PWR+D |
+**Ba giả định đổi hẳn kết quả.** Mỗi ô là phần khối lượng do thưởng tạo ra bị mất, 30 kịch bản, 4 seed, nền đều già:
+
+| Bể thường | Thưởng tạo ra bao nhiêu khối lượng bể | PWR | PWR+D | cap05 | dyncap | warn40 |
+|---|---|---|---|---|---|---|
+| Giá trôi, farmer chịu trượt giá (bản đang dùng) | 1,6% | 7% [5; 8] | 8% | 78% | 5% | 9% |
+| Giá trôi, farmer khứ hồi | 71% | 9% [7; 12] | 8% | 95% | 12% | 0% |
+| **Giá yên**, farmer chịu trượt giá | 5% | **85% [81; 90]** | 83% | 81% | 31% | 40% |
+| Giá yên, farmer khứ hồi | 70% | 25% [22; 29] | 14% | 95% | 52% | 0% |
+
+- **Giá trôi hay yên.** Bản đang dùng cho giá trôi khoảng 20 tick mỗi giờ trước khi có tường, nên LP một tick chỉ nằm trong khoảng giá 0,6% số giờ. Ở 6 trên 8 bể thật, 48 giờ trước khi dựng tường, giá đứng nguyên một tick 83–98% số giờ. Khi giá yên, LP đó là thanh khoản trẻ và hẹp ngay tại tick đang giao dịch, nên PWR giữ gần hết thưởng của giao dịch bình thường.
+- **Farmer chịu trượt giá hay khứ hồi:** xem mục 16.
+- **Nền trẻ hay già.** Cho 30% nền là vị thế trẻ và hẹp thì PWR mất 47%, 36%, 92% và 47% ở bốn dòng trên. Ở 8 bể thật phần này là 100% ở vụ 4, 16, 20, 21; 81% ở vụ 7; 51% ở vụ 8; và 0% ở vụ 22, 23 (tick gần như trống).
+
+Đây là bể đang có chiến dịch thưởng nên chưa chắc đại diện cho bể thường. Số đáng tin phải đến từ bể đối chứng của Hưng.
+
+**Cảnh báo cũng có giá, trước giờ bảng chi phí không đo.** Khi giá yên, warn40 và PWR+D làm LP chạy theo phí rút 53% thanh khoản ở tick đang giao dịch; PWR và cap05 chỉ 3% (30 kịch bản, 1 seed).
+
+**Chốt tạm (ba agent phản biện độc lập đều đồng ý đổi thước):**
+
+- Bỏ câu "PWR gần như không tốn khối lượng" khỏi tóm tắt, mở đầu, RQ1, RQ2, kết luận, highlights và thư gửi. Không in riêng con số 7%; nếu in thì in cả bốn dòng.
+- Hai câu đúng ở cả bốn dòng: cap05 mất từ 78% trở lên; PWR+D không tốn hơn PWR quá 2 điểm.
+- "PWR rẻ hơn cap05" chỉ viết khi E4 cho thấy vậy. Tính từng bể đối chứng rồi mới lấy trung bình, không tra theo `ynCtrlWeekTen` trung bình.
+- Thêm vào bảng chi phí một cột thanh khoản mất của LP thường.
+- Khóa mới là `volIndNo`; khóa cũ `volLossNo` vẫn còn trong code tới khi nhóm chốt. `claims.yaml` đòi `volLossNoPwr < 0.1`, điều kiện này không giữ được.
+
+**Hưng:** nhờ bạn đo thêm ở bể đối chứng: tỉ lệ số giờ giá đứng nguyên một tick, và phần thanh khoản trẻ hơn 168 giờ, hẹp hơn 10 tick ở tick đang giao dịch.
+
+## 15. Bảng 2 đo ở cỡ tường nào
+
+Code sinh số cho bài đang lấy lưới có cỡ tường cố định theo kịch bản. Mọi con số nhóm bàn ở mục 1 lại là khi kẻ tấn công tự chọn cỡ tường. Hai cách cho hai bảng rất khác nhau:
+
+| Mức cắt Δ, nạn nhân chạy theo phí | cap50 | cap05 | delay168 | warn40 | dyncap | PWR | PWR+D |
 |---|---|---|---|---|---|---|---|
-| Thước cũ (khối lượng farmer) | 10% | 75% | 6% | 0,6% | 4% | 0,6% | 0,7% |
-| Thước mới | 10% [6; 15] | 78% [74; 83] | 78% [75; 83] | 9% [7; 12] | 5% [3; 7] | 7% [5; 8] | 8% [6; 10] |
+| Cỡ tường cố định | 92% | 100% | 44% | 100% | 99% | 100% | 100% |
+| Kẻ tấn công tự chọn | 31% | 58% | 28% | 82% | 47% | 60% | 90% |
 
-**Giả định che mất chi phí của PWR.** Simulator coi mọi thanh khoản nền đã đứng 720 giờ, nên PWR gần như không giữ thưởng của ai. Cho một phần nền là vị thế trẻ và hẹp thì:
+Ở cỡ cố định gần như biện pháp nào cũng đạt 100%, nên bảng không phân biệt được gì. Kẻ tấn công thật thì tránh được bằng cách dựng tường nhỏ hơn.
 
-| Phần nền trẻ và hẹp | 0 | 10% | 20% | 30% | 40% | 50% | 60% | 80% |
+**Chốt tạm:** Bảng 2 lấy mọi cột ở cỡ tường kẻ tấn công tự chọn (chọn trên 5 seed, đo trên 5 seed còn lại), và nói rõ vì sao số khác bài hội nghị. Code đã có: `python -m metrics.e2_tdsc --chon <file F> <file Fpwr> ...`. Hai bảng đầy đủ: `ket_qua/gd2/khoa_e2_hai_cach.txt`.
+
+Những câu trong bản TDSC phải sửa theo, chưa có ở các mục trên:
+
+- **"Chỉ PWR đạt đầu an toàn của đường biên" (mở đầu, RQ1, thảo luận).** Ở cỡ cố định thì cap05 cũng đạt ở 30/30 kịch bản và dyncap ở 29/30. Khi kẻ tấn công tự chọn cỡ thì không biện pháp giảm thưởng nào đạt, kể cả bỏ hẳn thưởng: khoảng một phần ba phí ở tick tường không đến từ thưởng.
+- **"Muốn an toàn phải cắt khối lượng mà chương trình muốn tạo ra".** Trần động mất 5–52% khối lượng do thưởng tạo ra tùy giả định ở mục 14 và cắt 47% Δ, còn PWR mất 7–85%.
+- **"Với nạn nhân nắm đủ thông tin, mọi biện pháp trừ trả trễ, phạt và phí theo độ rộng đều xóa Δ".** Khi tự chọn cỡ tường thì cap50 cắt 47%, dyncap và warn40 73%, cap05 95%. Chỉ PWR và bỏ thưởng đạt 100%.
+- **"Giá sập sâu hơn là tác dụng phụ riêng của cảnh báo và PWR".** Không phòng thủ sập 34%, cap50 39%, PWR 43%, cap05 và bỏ thưởng 44%, warn40 48%. Biện pháp nào cắt được nhiều cũng làm giá sập sâu hơn.
+- **"Muốn né phải chuẩn bị trước một tháng".** Con số này lấy từ k = 0,99. Ở thưởng 5 lần phí, tường chỉ cần chiếm 60% tick là đã kéo được farmer, và ở mức đó không cần dựng dần ngày nào. Liên quan mục 12.
+- **Đường biên chung một ρ\*** chỉ đạt R² 0,50. Dùng ρ* riêng từng kịch bản thì 0,94.
+
+Vì câu về chi phí ở mục 14 cũng phải bỏ, PWR đứng một mình không còn lợi thế nào so với bỏ hẳn thưởng (chênh −0,4 điểm [−0,8; 0,0]). Bài vẫn còn kết quả dùng được: không luật thưởng nào đã thử hơn được việc bỏ thưởng, chỉ biện pháp làm nạn nhân thấy chi phí cao hơn mới hơn. Khi đó tiêu đề, tóm tắt và highlights phải thôi giới thiệu PWR như lời giải.
+
+## 16. Farmer và arbitrageur sát thật hơn
+
+Hai chỗ simulator khác đời thật, tìm ra ở vòng soát 25/12:
+
+- **Farmer.** Bản đang dùng bán số token vừa mua theo giá ngoài, nên farmer chịu trượt giá của lượt mua. Ví cày thật bán lại trong ngày và tốn đúng hai lần phí. Đầu kia của giả định là farmer khứ hồi: bán lại ngay trong bể, không chịu trượt giá.
+- **Arbitrageur.** Bản đang dùng luôn kéo giá về đúng giá ngoài, kể cả khi phần lời nhỏ hơn phí. Thật ra họ dừng khi còn lệch một lần phí.
+
+Mức cắt Δ, kẻ tấn công tự chọn cỡ tường, 30 kịch bản, 4 seed:
+
+| | tắt thưởng + cảnh báo | PWR+D | warn40 | tắt thưởng | cap05 | PWR | cap50 | delay168 |
 |---|---|---|---|---|---|---|---|---|
-| PWR mất bao nhiêu khối lượng do thưởng tạo ra | 7% | 21% | 35% | 47% | 59% | 71% | 83% | 99% |
+| Bảng của bài, bản đang dùng | 90% | 90% | 81% | 61% | 60% | 61% | 32% | 29% |
+| Bảng của bài, farmer khứ hồi | 91% | 88% | 73% | 65% | 62% | 63% | 33% | 21% |
+| Bảng của bài, thêm arbitrageur theo phí | 96% | 91% | 82% | 73% | 70% | 62% | 33% | 25% |
+| Lưới sát thật, bản đang dùng | 91% | 88% | 76% | 60% | 58% | 46% | 31% | 16% |
+| Lưới sát thật, farmer khứ hồi | 93% | 89% | 74% | 64% | 62% | 50% | 31% | 6% |
+| Lưới sát thật, thêm arbitrageur theo phí | 91% | 89% | 70% | 64% | 58% | 53% | 28% | −1% |
 
-Tới khoảng 55% thì PWR tốn ngang cap05. Ở 8 bể thật, 48 giờ trước khi dựng tường, phần trẻ và hẹp là 100% ở vụ 4, 16, 20, 21; 81% ở vụ 7; 51% ở vụ 8; và 0% ở vụ 22, 23 (tick gần như trống). Đây là bể đang có chiến dịch thưởng nên chưa chắc đại diện cho bể thường.
+| Phần hơn tắt thưởng (điểm) | PWR+D | warn40 | PWR |
+|---|---|---|---|
+| Bảng của bài, bản đang dùng | 29 [24; 34] | 21 [17; 25] | 0 [−1; 1] |
+| Bảng của bài, farmer khứ hồi | 22 [17; 27] | 8 [2; 13] | −2 [−3; −1] |
+| Bảng của bài, thêm arbitrageur theo phí | 18 [10; 27] | 9 [0; 20] | −11 [−17; −7] |
+| Lưới sát thật, bản đang dùng | 28 [16; 35] | 15 [8; 21] | −15 [−40; 0] |
+| Lưới sát thật, farmer khứ hồi | 25 [14; 32] | 10 [4; 14] | −15 [−41; −1] |
+| Lưới sát thật, thêm arbitrageur theo phí | 25 [18; 29] | 6 [−3; 13] | −11 [−30; 1] |
 
-**Chốt tạm:**
+**Còn đứng ở mọi dòng:** giữ thưởng kèm cảnh báo hơn bỏ thưởng rõ rệt; không biện pháp chỉ giảm thưởng nào hơn bỏ thưởng; cap50 cắt khoảng 30%.
 
-- Đổi định nghĩa `volLossNo` sang thước mới. Các điều kiện về `volLossNo` trong `claims.yaml` vẫn đạt với PWR 7% và cap05 78%.
-- Không viết "PWR gần như không mất khối lượng". Viết kèm điều kiện: "7% nếu thanh khoản nền đều già; bằng X% ở mức trẻ-hẹp đo được trên bể đối chứng".
-- X lấy từ bảng trên theo khóa `ynCtrlWeekTen` của Hưng (E4). Nếu khóa này trên 50% thì PWR không còn rẻ hơn cap05 về khối lượng, và luận điểm này phải bỏ.
+**Không còn đứng:** "warn40 hơn bỏ thưởng", và mọi câu nói trả trễ 168 giờ có tác dụng đáng kể (ở lưới sát thật nó cắt từ −1% tới 16%).
 
-Mức cắt Δ không bị ảnh hưởng: khi PWR giữ hết thưởng, tổng khối lượng cả bể đúng bằng khi tắt thưởng, tức arbitrageur bù đủ. Chạy lại: `python -m scenarios.quet_nen_tre`; số ở `ket_qua/gd2/nen_tre_be_thuong.txt`.
+**Chốt tạm:** giữ bảng chính như cũ để E3 không phải chạy lại, đưa bảng trên vào phần độ nhạy, và chỉ viết những câu đúng ở mọi dòng. Bảng đầy đủ: `ket_qua/gd2/doc_dau_gia_dinh.txt`. Cờ trong code: `--farmer_khu_hoi`, `--arb_theo_phi`, mặc định tắt.
 
 ## Ghi vào phần hạn chế, không cần họp
 

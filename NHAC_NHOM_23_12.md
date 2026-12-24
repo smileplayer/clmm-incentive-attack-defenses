@@ -5,6 +5,10 @@
 > **Tối 24/12:** 12 mục của `HOP_NHOM_can_chot_23_12.md` đã chốt tạm. Mục 3 và 9 chờ Hoàng, mục 4 và 5 chờ Hưng xác nhận. Việc của từng người ở cuối file này đã viết lại theo các quyết định đó.
 >
 > **25/12:** thêm mục 13 vào file đó: số phần trăm phụ thuộc mô hình LP của Lu et al., thứ hạng thì không (bảng "nạn nhân không theo Lemma 4" bên dưới). Simulator chạy nhanh hơn 1,3–1,85 lần, kết quả không đổi; lấy code mới của nhánh `journal`.
+>
+> **25/12, sáng:** thêm mục 14 (khối lượng mất ở bể thường) và mục 15 (Bảng 2 đo ở cỡ tường nào). Mục 15 kéo theo sáu câu phải sửa trong bản TDSC, gồm câu "chỉ PWR đạt mức an toàn". Mục 16: farmer và arbitrageur sát thật hơn, kéo theo việc bỏ câu "warn40 hơn bỏ thưởng".
+>
+> **Hoàng:** cờ chạy E3 ở mục 9 giữ nguyên, không phải chạy lại gì. **Hưng:** mục 14 nhờ đo thêm hai số ở bể đối chứng (số giờ giá đứng nguyên một tick, phần thanh khoản trẻ và hẹp ở tick đang giao dịch).
 
 ## Cả nhóm: lưới tác nhân sát thật
 
@@ -128,7 +132,7 @@ Bảng đầy đủ: `ket_qua/gd2/doc_F_at_gx.txt` (chỉ sửa giờ xả), `ke
 
 **Độ nhạy: chốt nạn nhân lúc giá thủng (`victims_tb`).** Mới có bản 23/12, chưa chạy lại với số đo mới, nên không đưa vào bài. Ở bản đó thứ hạng giữ nguyên trừ dyncap, và PWR kém cap05 23 điểm [−45; −3]. Bảng: `ket_qua/gd2/doc_tn_that_tb.txt`.
 
-**Khối lượng mất ở bể không bị tấn công (mới, 25/12): đừng dùng số `volLossNo` cũ.** Số "PWR mất 0,4%, cap05 mất 75%" đếm cả phần farmer mua vì chênh giá, và coi mọi thanh khoản nền đã già. Theo thước đúng, PWR mất 7% [5; 8] khi nền đều già, 35% khi 20% nền là vị thế trẻ và hẹp, và ngang cap05 (78%) ở khoảng 55%. Giải thích và chốt tạm: mục 14 của file cần chốt.
+**Khối lượng mất ở bể không bị tấn công (mới, 25/12): đừng dùng số `volLossNo` cũ và cũng đừng dùng số 7%.** Theo thước đúng, PWR mất từ 7% tới 85% phần khối lượng do thưởng tạo ra, tùy giá trôi hay yên và cách farmer mua bán; cap05 mất 78–95%. Bảng đủ và chốt tạm: mục 14 của file cần chốt.
 
 **Độ nhạy: đổi từng giả định về tác nhân (chạy lại 25/12 trên bản đề xuất).** Mỗi lưới 30 kịch bản, 4 seed; số trong bảng là mức cắt Δ khi kẻ tấn công tự chọn cỡ tường.
 
