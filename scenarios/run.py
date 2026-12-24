@@ -293,6 +293,20 @@ def victim_cung(cfg: dict) -> tuple[float, float, float] | None:
     return float(x["eps"]), float(x["S0"]), float(x["q"])
 
 
+def farm_do_sau(cfg: dict) -> tuple[float, float] | None:
+    """Khóa `farm_do_sau` = {"beta", "L_ref"} (vắng mặt hoặc None = như cũ): trần mỗi lượt của farmer nhân min(1, L/L_ref)^beta, L là
+    thanh khoản đang hoạt động ngay trước lượt đó. Chưa hỗ trợ nạn nhân toàn tri, vì họ dùng khối lượng kỳ vọng cố định."""
+    x = cfg.get("farm_do_sau")
+    if x is None:
+        return None
+    if not isinstance(x, dict) or set(x) != {"beta", "L_ref"} or not all(isinstance(v, (int, float)) and math.isfinite(v) for v in x.values()) \
+            or x["beta"] < 0 or x["L_ref"] <= 0:
+        raise ValueError(f"farm_do_sau phải gồm đúng beta ≥ 0 và L_ref > 0: {x!r}")
+    if cfg.get("victim_mix") is not None or cfg.get("victim_type") != "adaptive":
+        raise ValueError("farm_do_sau chỉ dùng với nạn nhân thích nghi (adaptive)")
+    return float(x["beta"]), float(x["L_ref"])
+
+
 def farmer_hai_chieu(cfg: dict) -> bool:
     """Khóa `farmer_hai_chieu` (vắng mặt hoặc False = như cũ, log trùng từng bit). True: farmer tính cả phí của lượt bán lại số
     token vừa mua, vì ví cày thật mua rồi bán trong cùng bể. Chưa hỗ trợ kẻ tấn công cày thưởng: sổ lãi lỗ của họ
@@ -564,6 +578,13 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
     Q_buoc: list[float] = []
     doc_log = 0
     L_ref_nen = [None]
+    theo_sau, la_farmer = farm_do_sau(cfg), set(map(id, farmers))
+
+    def farm(a, t: int) -> None:
+        if theo_sau is not None and id(a) in la_farmer:
+            a.v_tran = v_buoc * min(1.0, pool.liquidity / theo_sau[1]) ** theo_sau[0]
+        a.act(t, pool, tt)
+
     phi_tuong: list[float | None] = [None, None]
     for t in range(T):
         pool.t = t
@@ -616,13 +637,13 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
             if kl_nen is not None:
                 kl_nen.act(t, pool, tt)
             for a in san_tro_cap:
-                a.act(t, pool, tt)
+                farm(a, t)
             if not att.dang_xa(t):
                 arb.act(t, pool, tt)
         if kl_nen is not None:
             kl_nen.act(t, pool, tt)
         for a in san_tro_cap:
-            a.act(t, pool, tt)
+            farm(a, t)
         if san is not None:
             san.ban0 += (x0 := -sum(r["amount0"] for r in pool.log.rows[dau_farm:]
                                      if r["kind"] == "swap" and r["amount0"] < 0))
