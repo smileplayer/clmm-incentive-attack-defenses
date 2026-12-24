@@ -7,7 +7,7 @@ import pytest
 
 from scenarios.batch import cau_hinh_bien_the
 from scenarios.quet_gd2 import BIEN_PHAP_TDSC
-from scenarios.quet_tn_that import cfg_kieu, kich_ban
+from scenarios.quet_tn_that import KIEU, cfg_kieu, kich_ban
 from scenarios.run import run_frame
 
 GOC, BT = "that_v2_2chieu_gx", "f001_sau045_that"
@@ -32,3 +32,13 @@ def farm(kieu, bp):
 def test_tra_tre_chi_dung_farm_khi_thuong_thap():
     ti_le = {k: farm(GOC + k, "delay168") / farm(GOC + k, "khong") for k in ("_s3", "_s8")}
     assert ti_le["_s3"] < 0.01 and ti_le["_s8"] > 0.9
+
+
+@pytest.mark.parametrize("ten", ["that_giu_som", "that_bot1", "that_canh_tranh", "that_nen03"])
+def test_bon_luoi_do_nhay_theo_ban_de_xuat(ten):
+    """Bốn lưới độ nhạy cũ chạy phí một lượt; bản mới đổi đúng những khóa mà bản đề xuất đổi so với that_v2."""
+    doi = {k: v for k, v in KIEU[GOC].items() if KIEU["that_v2"].get(k) != v}
+    assert set(doi) == {"farmer_hai_chieu", "sigma", "gia_ngoai_luc_xa"}
+    assert KIEU[f"{ten}_v2_2chieu_gx"] == {**KIEU[f"{ten}_v2"], **doi}
+    a, b = cfg_kieu(VU["L27_08"], GOC, BT), cfg_kieu(VU["L27_08"], f"{ten}_v2_2chieu_gx", BT)
+    assert a != b and all(b[k] == v for k, v in doi.items() if k in b)
