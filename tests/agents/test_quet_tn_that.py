@@ -44,7 +44,7 @@ def test_hang_so():
     assert set(m.KIEU) == set(KIEU) | set(KIEU_LICH) | KIEU_LO | KIEU_V2
     assert tuple(m.KIEU_MAC_DINH) == ("that", "that_giu_som", "that_bot1", "that_canh_tranh", "that_nen03", "that_tb")
     assert tuple(m.BP) == ("khong", "cap50", "cap05", "delay168", "warn15", "warn40", "dyncap", "pwr", "pwrd",
-                           "pwrd_cho1", "pwrd_cho1_15", "tat_thuong")
+                           "pwrd_cho1", "pwrd_cho1_15", "tat_thuong", "tat_w40", "tat_w15", "pwrd15")
     assert m.BANG["tat_thuong"] == {"name": "cap", "ty_le": 0.0}
     assert m.BANG["warn15"] == quet_gd2.BIEN_PHAP["warn15"]
     assert m.BANG["pwrd_cho1_15"] == dict(quet_gd2.BIEN_PHAP_TDSC["pwrd"], cho=1, he_so=1.5)

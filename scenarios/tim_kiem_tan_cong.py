@@ -16,8 +16,8 @@ import numpy as np
 from agents import evasion
 from scenarios.batch import BIEN_THE, FILE_TO_HOP, cau_hinh, cau_hinh_bien_the
 from scenarios.ghi_csv import cat_dong_cut, doc_dong_du
-from scenarios.quet_gd2 import (BIEN_PHAP, BIEN_PHAP_PHAT, BIEN_PHAP_TDSC, COT_ARB_TRUOC, COT_C_V_GOP, LOAI_VICTIM,
-                                doc_co_tuong, dong_ket_qua, kiem_noi_tiep, loi_nhuan_dia_chi, ti_so_kich_ban)
+from scenarios.quet_gd2 import (BIEN_PHAP, BIEN_PHAP_PHAT, BIEN_PHAP_TDSC, CO_THEM, COT_ARB_TRUOC, COT_C_V_GOP, LOAI_VICTIM,
+                                doc_co_tuong, dong_ket_qua, kiem_co_them, kiem_noi_tiep, loi_nhuan_dia_chi, ti_so_kich_ban)
 from scenarios.run import run_frame
 
 THU_MUC = Path("ket_qua/gd2/tim_kiem")
@@ -89,6 +89,7 @@ def cau_hinh_luot(vu: dict, bp: str, victim: str, theta: dict) -> dict:
         cfg[COT_C_V_GOP] = vu["_he_so_c_V"]
     if vu.get("_arb_truoc"):
         cfg[COT_ARB_TRUOC] = True
+    cfg.update({co: True for co in vu.get("_them_co", ())})
     if moi:
         cfg = evasion.cau_hinh_ne_ghep(cfg, **ne_ghep(theta))
     return cfg
@@ -240,17 +241,17 @@ def cac_kieu(khong_gian: str) -> tuple[str, ...]:
 
 def lam_viec(vu: dict, bp: str, victim: str, n_thu: int, seed_hl, seed_kiem, theta_co: dict | None,
              kiem_xong: set, c_V_gop: bool = False, arb_truoc: bool = False, khong_gian: str = "cu",
-             bien_the: str | None = None, tru_chi_phi: bool = False) -> dict:
+             bien_the: str | None = None, tru_chi_phi: bool = False, them_co: tuple[str, ...] = ()) -> dict:
     warnings.filterwarnings("ignore")
     t0 = time.time()
     moi = khong_gian != "cu"
     bang = BANG_TK_MOI if moi else BANG_TK
     ten = TEN_KG[khong_gian]
-    cfg_them = {**({"bg_tuoi_dau": 720} if moi else {}), **({COT_ARB_TRUOC: True} if arb_truoc else {})}
-    cot_them = {COT_ARB_TRUOC: 1} if arb_truoc else {}
+    cfg_them = {**({"bg_tuoi_dau": 720} if moi else {}), **({COT_ARB_TRUOC: True} if arb_truoc else {}), **{co: True for co in them_co}}
+    cot_them = {**({COT_ARB_TRUOC: 1} if arb_truoc else {}), **{co: 1 for co in them_co}}
     bt_them = {"bien_the": bien_the} if bien_the else {}
     vu = dict(vu, **({"_arb_truoc": True} if arb_truoc else {}), **({"_bien_the": bien_the} if bien_the else {}),
-              **({"_tru_chi_phi": True} if tru_chi_phi else {}))
+              **({"_tru_chi_phi": True} if tru_chi_phi else {}), **({"_them_co": them_co} if them_co else {}))
     if c_V_gop:
         h = 1.0 if victim == "omniscient" else ti_so_kich_ban(vu, cfg_them=cfg_them, **bt_them)
         vu = dict(vu, _he_so_c_V=h)
@@ -310,10 +311,10 @@ def _goi(args):
 
 
 def duoi_file(khong_gian: str, bien_the: str | None, tru_chi_phi: bool, c_V_gop: bool, arb_truoc: bool,
-              tu_chon: bool = False) -> str:
+              tu_chon: bool = False, them_co: tuple[str, ...] = ()) -> str:
     return (("" if khong_gian == "cu" else f"_{khong_gian}") + (f"_{bien_the}" if bien_the else "")
             + ("_rong" if tru_chi_phi else "") + ("_tuchon" if tu_chon else "") + ("_cVgop" if c_V_gop else "")
-            + ("_at" if arb_truoc else ""))
+            + ("_at" if arb_truoc else "") + "".join(d for co, d in CO_THEM.items() if co in them_co))
 
 
 def kiem_ten(khong_gian: str, bien_the: str | None, bp_chon=None, victim_chon=None) -> None:
@@ -337,7 +338,8 @@ def kiem_ten(khong_gian: str, bien_the: str | None, bp_chon=None, victim_chon=No
 def chay(n_thu: int = 200, thu_muc: Path = THU_MUC, hau_to: str = "", vu_chon=None, bp_chon=None,
          victim_chon=None, seed_hl=SEED_HL, seed_kiem=SEED_KIEM, tien_trinh: int = 1, ds_vu: list | None = None,
          c_V_gop: bool = False, arb_truoc: bool = False, khong_gian: str = "cu", bien_the: str | None = None,
-         tru_chi_phi: bool = False, co_tuong: dict[tuple[str, str], float] | None = None) -> None:
+         tru_chi_phi: bool = False, co_tuong: dict[tuple[str, str], float] | None = None,
+         them_co: tuple[str, ...] = ()) -> None:
     """co_tuong: (kịch bản, nạn nhân) → cỡ tường m của θ gốc (quet_gd2.doc_co_tuong); không có thì m = 1."""
     warnings.filterwarnings("ignore")
     kiem_ten(khong_gian, bien_the, bp_chon, victim_chon)
@@ -347,6 +349,7 @@ def chay(n_thu: int = 200, thu_muc: Path = THU_MUC, hau_to: str = "", vu_chon=No
     p_ts, p_kiem = thu_muc / f"tham_so{hau_to}.csv", thu_muc / f"kiem{hau_to}.csv"
     for p in (p_ts, p_kiem):
         kiem_noi_tiep(p, _doc_cot(p), c_V_gop, arb_truoc)
+        kiem_co_them(p, _doc_cot(p), them_co)
     hl = " ".join(map(str, seed_hl))
     cu = {x[0] for x in _doc_khoa(p_ts, ["seed_hl"])} - {hl}
     if cu:
@@ -382,7 +385,7 @@ def chay(n_thu: int = 200, thu_muc: Path = THU_MUC, hau_to: str = "", vu_chon=No
                     xong = {x for x in kiem_xong if x[:3] == (vu["id"], bp, vt)}
                     vu_vt = vu if co_tuong is None else dict(vu, _m_goc=co_tuong[vu["id"], vt])
                     viec.append((vu_vt, bp, vt, n_thu, list(seed_hl), list(seed_kiem), th, xong, c_V_gop, arb_truoc,
-                                 khong_gian, bien_the, tru_chi_phi))
+                                 khong_gian, bien_the, tru_chi_phi, them_co))
     print(f"[tim_kiem] {len(viec)} việc (vụ × biện pháp × nạn nhân) còn thiếu, n_thu = {n_thu}, "
           f"{tien_trinh} tiến trình → {p_ts}, {p_kiem}")
     g_ts, g_kiem = _GhiCSV(p_ts), _GhiCSV(p_kiem)
@@ -420,21 +423,31 @@ def _pct(a: np.ndarray, b: np.ndarray) -> float:
 
 def _cung_nhom(p: Path, khong_gian: str, bien_the: str | None, tru_chi_phi: bool, tu_chon: bool = False) -> bool:
     """Tên file thuộc đúng không gian, nền và mục tiêu đang tóm tắt."""
-    loi = p.stem.removesuffix("_at").removesuffix("_cVgop")
+    loi = _tach_co(p.stem)[0].removesuffix("_at").removesuffix("_cVgop")
     nen = "|".join(sorted(map(re.escape, BIEN_THE), key=len, reverse=True))
     duoi = re.search(rf"(?:_(?:ngan|dai))?(?:_(?:{nen}))?(?:_rong)?(?:_tuchon)?$", loi).group(0)
     return duoi == duoi_file(khong_gian, bien_the, tru_chi_phi, False, False, tu_chon)
 
 
+def _tach_co(ten: str) -> tuple[str, tuple[str, ...]]:
+    """Tách đuôi của CO_THEM khỏi tên file: (tên còn lại, các cờ đã bật)."""
+    co = []
+    for c, d in reversed(CO_THEM.items()):
+        if ten.endswith(d):
+            ten, co = ten.removesuffix(d), [c, *co]
+    return ten, tuple(co)
+
+
 def tom_tat(thu_muc: Path = THU_MUC, nhanh: bool = False, c_V_gop: bool = False, arb_truoc: bool = False,
-            khong_gian: str = "cu", bien_the: str | None = None, tru_chi_phi: bool = False, tu_chon: bool = False):
+            khong_gian: str = "cu", bien_the: str | None = None, tru_chi_phi: bool = False, tu_chon: bool = False,
+            them_co: tuple[str, ...] = ()):
     import pandas as pd
 
     ten_theta = TEN_KG[khong_gian]
 
     def doc(ten):
         ds = [p for p in sorted(thu_muc.glob(f"{ten}*.csv")) if ("_nhanh" in p.name) == nhanh
-              and ("_cVgop" in p.name) == c_V_gop and p.stem.endswith("_at") == arb_truoc
+              and ("_cVgop" in p.name) == c_V_gop and _tach_co(p.stem)[0].endswith("_at") == arb_truoc and _tach_co(p.stem)[1] == tuple(them_co)
               and _cung_nhom(p, khong_gian, bien_the, tru_chi_phi, tu_chon)]
         return pd.concat([pd.read_csv(p) for p in ds], ignore_index=True)
     kiem, ts = doc("kiem"), doc("tham_so")
@@ -490,6 +503,8 @@ def main(argv=None) -> None:
                     help="nhân c_V của nạn nhân thích nghi với tỉ số khối lượng gộp / khối lượng farmer của kịch bản; file ra thêm đuôi _cVgop")
     ap.add_argument("--arb_truoc", action="store_true",
                     help="cfg arb_truoc_nn: giá bể ra khỏi tick của giá ngoài thì arbitrageur kéo về trước khi nạn nhân nạp; file ra thêm đuôi _at")
+    ap.add_argument("--farmer_hai_chieu", action="store_true", help="farmer trả phí cả lượt mua lẫn lượt bán lại; file ra thêm đuôi _2chieu")
+    ap.add_argument("--gia_ngoai_luc_xa", action="store_true", help="arbitrageur kéo giá bể về giá ngoài ngay trước lệnh xả; file ra thêm đuôi _gx")
     ap.add_argument("--khong_gian", choices=KHONG_GIAN, default="cu",
                     help="ngan thêm tuoi, w; dai thêm bac_thang, buoc, rua, dem; file ra thêm đuôi _ngan/_dai")
     ap.add_argument("--bien_the", default=None,
@@ -512,17 +527,18 @@ def main(argv=None) -> None:
         ap.error(str(e))
     if a.co_tuong and a.khong_gian == "cu":
         ap.error("--co_tuong chỉ dùng với --khong_gian ngan hoặc dai")
-    a.hau_to += duoi_file(a.khong_gian, a.bien_the, a.tru_chi_phi, a.c_V_gop, a.arb_truoc, bool(a.co_tuong))
+    them_co = tuple(co for co in CO_THEM if getattr(a, co))
+    a.hau_to += duoi_file(a.khong_gian, a.bien_the, a.tru_chi_phi, a.c_V_gop, a.arb_truoc, bool(a.co_tuong), them_co)
     them = {**({"khong_gian": a.khong_gian} if a.khong_gian != "cu" else {}),
             **({"bien_the": a.bien_the} if a.bien_the else {}),
-            **({"tru_chi_phi": True} if a.tru_chi_phi else {})}
+            **({"tru_chi_phi": True} if a.tru_chi_phi else {}), **({"them_co": them_co} if them_co else {})}
     hl = SEED_HL[:a.seed_hl or (3 if a.nhanh else 10)]
     kiem = SEED_KIEM[:a.seed_kiem or (3 if a.nhanh else 10)]
     if a.tom_tat:
         tom_tat(tm, a.nhanh, a.c_V_gop, a.arb_truoc, **them, **({"tu_chon": True} if a.co_tuong else {}))
         return
     if a.co_tuong:
-        them["co_tuong"] = doc_co_tuong(a.co_tuong, a.bien_the, a.c_V_gop, a.arb_truoc)
+        them["co_tuong"] = doc_co_tuong(a.co_tuong, a.bien_the, a.c_V_gop, a.arb_truoc, *([them_co] if them_co else []))
     if a.nhanh:
         ds = json.loads(FILE_TO_HOP.read_text(encoding="utf-8"))[:2]
         chay(a.n_thu if a.n_thu != 200 else 20, tm, "_nhanh" + a.hau_to, [v["id"] for v in ds],

@@ -62,9 +62,9 @@ VU_THAT = ((2, 120, 0.1239, 0), (4, 265, 0.6442, 0), (6, 47, 0.8777, 11), (7, 30
            (14, 5, 0.932, 1), (15, 19, 0.8251, 57), (16, 107, 0.188, 1), (20, 113, 0.9102, 4), (21, 93, 0.7072, 0),
            (22, 326, 0.2685, 1), (23, 101, 0.1522, 0), (26, 78, 0.0155, 1))
 BP = ("khong", "cap50", "cap05", "delay168", "warn15", "warn40", "dyncap", "pwr", "pwrd", "pwrd_cho1", "pwrd_cho1_15",
-      "tat_thuong")
+      "tat_thuong", "tat_w40", "tat_w15", "pwrd15")
 BANG = {**BIEN_PHAP_TDSC, "warn15": quet_gd2.BIEN_PHAP["warn15"], "pwrd_cho1": dict(BIEN_PHAP_TDSC["pwrd"], cho=1),
-        "pwrd_cho1_15": dict(BIEN_PHAP_TDSC["pwrd"], cho=1, he_so=1.5), "tat_thuong": {"name": "cap", "ty_le": 0.0}}
+        "pwrd_cho1_15": dict(BIEN_PHAP_TDSC["pwrd"], cho=1, he_so=1.5), **quet_gd2.MOC_GOI_TEN}
 M = (0.01, 0.1, 0.25, 0.5, 1.0)
 KHOA = ["scenario_id", "kieu_tn", "m_LA", "bp", "victim_type", "seed"]
 COT_NN = ("n_nn_vao", "n_nn_mint", "nn_t_vao", "nn_L_tran")

@@ -71,6 +71,19 @@ def test_farmer_dao_ham_nhan_ty_le_bien():
 
 
 
+def test_tran_ap_len_khoi_luong_giao_dich_khong_phai_phan_duoc_ghi():
+    """Trần Q của chương trình đếm khối lượng giao dịch: nửa tick là lot trẻ-hẹp thì farmer giao dịch tối đa Q và được ghi Q/2,
+    kể cả khi không có nhịp mỗi giờ chặn trước."""
+    Q = 10.0
+    pool, _ = be(0.5)
+    fa = Farmer("farmer:0", thuong_tuyen_tinh(0.01, Q), Q=Q, window=24, pwr=PWR())
+    cho = type("ThiTruong", (), {"external_price": staticmethod(lambda t: pool.sqrt_price ** 2)})()
+    for t in range(216, 226):
+        pool.t = t
+        fa.act(t, pool, cho)
+    assert fa.v_cua_so == pytest.approx(Q, rel=1e-6) and fa.e_cua_so == pytest.approx(Q / 2, rel=1e-6)
+
+
 def test_tro_cap_bang_sigma_nhan_e_co_tran():
     cfg = cau_hinh_bien_the({"id": "PWR_E", "k": 0.64, "sigma": 0.04, "L_A": 300000}, "f001")
     df = run_frame(dict(cfg, defense={"name": "pwr", "H": 168, "w_min": 10}, victim_type="adaptive"), seed=0)

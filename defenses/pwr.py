@@ -1,8 +1,8 @@
 """PWR (Provenance-Weighted Rewards), Algorithm 1 của bài TDSC, Sec. 4.2.
 
 Thưởng của một swap s: r(s) = σ·v(s)·(1 − δ·π(s)), với π(s) là phần khối lượng do lot trẻ-hẹp khớp.
-Lot trẻ-hẹp tại thời điểm t: t − t_j < H và w_j < w_min. Trần của chương trình áp lên phần được ghi
-(khối lượng đủ điều kiện e = v − δ·y), như trước.
+Lot trẻ-hẹp tại thời điểm t: t − t_j < H và w_j < w_min. Trần Q của chương trình đếm khối lượng giao dịch v
+(`agents.farmer`), nên phần được ghi e = v − δ·y không quá Q và farmer không giao dịch thêm để bù phần bị trừ (Theorem 3(c)).
 
 Ánh xạ lot ↔ engine: engine không có thao tác "tăng thanh khoản" vào vị thế cũ; mỗi lần mint tạo một vị thế
 mới, nên mỗi vị thế là đúng một lot (ℓ = thanh khoản còn lại, w = tick_upper − tick_lower, t_j = t_mint).

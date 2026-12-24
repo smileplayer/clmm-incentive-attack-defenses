@@ -20,7 +20,8 @@ class Farmer:
 
     def __init__(self, owner: str, thuong: Thuong, Q: float | None = None, window: int = 24,
                  v_tran: float | None = None, so_vong: int = 100, pwr: Any = None, hai_chieu: bool = False):
-        """hai_chieu: tính cả phí của lượt bán lại số token vừa mua trong cùng bể (ví cày thật mua rồi bán); mặc định chỉ tính lượt mua."""
+        """hai_chieu: tính cả phí của lượt bán lại số token vừa mua trong cùng bể (ví cày thật mua rồi bán); mặc định chỉ tính lượt mua.
+        Q: trần của chương trình, đếm khối lượng giao dịch trong cửa sổ kể cả phần PWR không ghi."""
         if Q is None and v_tran is None:
             raise ValueError("cần Q hoặc v_tran để chặn miền tìm kiếm")
         self.owner = owner
@@ -74,7 +75,7 @@ class Farmer:
         return thuong_bien - 1 + ban_lai
 
     def ke_hoach(self, pool: Any, p_e: float) -> tuple[float, float]:
-        hi = self.v_tran if self.Q is None else max(0.0, min(self.v_tran, self.Q - self.v_thuong))
+        hi = self.v_tran if self.Q is None else max(0.0, min(self.v_tran, self.Q - self.v_cua_so))
         if hi <= 0:
             return 0.0, 0.0
         a, b = 1e-9 * hi, hi

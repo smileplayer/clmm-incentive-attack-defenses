@@ -5,9 +5,10 @@ from collections import deque
 
 
 def c_V_hieu_luc(c_V: float, defense: dict | None) -> float:
+    """Chi phí vốn nạn nhân cảm nhận: `warn` nhân he_so; biện pháp khác kèm cảnh báo luôn bật thì nhân `canh_bao` (mặc định 1)."""
     if defense and defense.get("name") == "warn":
         return float(defense["he_so"]) * c_V
-    return c_V
+    return float((defense or {}).get("canh_bao", 1.0)) * c_V
 
 
 class TranDong:

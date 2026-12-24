@@ -507,5 +507,14 @@ VANG_KHOA = sorted(json.loads(VANG.read_text(encoding="utf-8")))
 
 @pytest.mark.parametrize("khoa", VANG_KHOA)
 def test_dong_ket_qua_trung_bit_voi_repo_goc(khoa):
+    """Các ca PWR cho lệch tương đối 1e-10: từ 24/12 trần Q đếm khối lượng giao dịch thay vì phần được ghi, nên nhịp cuối cửa sổ
+    làm tròn khác ở chữ số cuối. Ca không có PWR vẫn phải trùng từng bit."""
     vang = json.loads(VANG.read_text(encoding="utf-8"))[khoa]
-    assert _chuan(_chay_vang(khoa)) == vang
+    moi = _chuan(_chay_vang(khoa))
+    if "_pwr" not in khoa:
+        assert moi == vang
+        return
+    assert moi.keys() == vang.keys()
+    lech = {c: (moi[c], x) for c, x in vang.items() if moi[c] != x and not (
+        isinstance(x, float) and isinstance(moi[c], float) and math.isclose(moi[c], x, rel_tol=1e-10, abs_tol=1e-12))}
+    assert not lech

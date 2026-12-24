@@ -45,6 +45,8 @@ BIEN_PHAP_TDSC = {
     "pwrd1d": {"name": "pwrd", "H": 168, "w_min": 10, "delta": 1.0, "han_co": 24},
 }
 TAT_THUONG = {"tat_thuong": {"name": "cap", "ty_le": 0.0}}
+MOC_GOI_TEN = {**TAT_THUONG, "tat_w40": {**TAT_THUONG["tat_thuong"], "canh_bao": 4.0}, "tat_w15": {**TAT_THUONG["tat_thuong"], "canh_bao": 1.5},
+               "pwrd15": dict(BIEN_PHAP_TDSC["pwrd"], he_so=1.5)}
 HE_SO_PWRD = (1.5, 2.0, 10.0)
 H_DAI = (336, 504)
 BIEN_PHAP_TDSC_H = {f"{b}{H}": dict(BIEN_PHAP_TDSC[b], H=H) for b in ("pwr", "pwrd") for H in H_DAI}
@@ -835,8 +837,8 @@ def chay(seeds: int, out: Path, nhanh: bool = False, farm: bool = False, k_nho: 
     lech = sorted({(v[0]["id"], v[2]) for v in viec if m_cu.get((v[0]["id"], v[2]), v[0].get("_m_LA")) != v[0].get("_m_LA")})
     if lech:
         raise ValueError(f"{out} đo với m_LA khác cỡ tường đang chọn ở {lech[:6]}, không nối tiếp được. Dùng --out file khác.")
-    if "tat_thuong" in (bp or ()) and che_do in ("tdsc", "F", "F_pwr"):
-        viec += [(*v[:1], "tat_thuong", *v[2:5], TAT_THUONG, *v[6:]) for v in viec if v[1] == "khong"]
+    if che_do in ("tdsc", "F", "F_pwr"):
+        viec += [(*v[:1], b, *v[2:5], MOC_GOI_TEN, *v[6:]) for b in MOC_GOI_TEN if b in (bp or ()) for v in viec if v[1] == "khong"]
     la = sorted(set(bp or ()) - {v[1] for v in viec})
     if la:
         raise ValueError(f"biện pháp không có trong chế độ {che_do}: {la}")
