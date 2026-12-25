@@ -37,6 +37,12 @@ def test_lo_hep_khac_va_phan_gia():
     assert x["k"] == pytest.approx(.75) and x["k_moi_lo_hep"] == pytest.approx(.95) and x["k_cung_chu"] == pytest.approx(.87) and x["phan_gia"] == pytest.approx(.05)
 
 
+def test_vi_dung_tuong_chi_tinh_toi_luc_dung_xong():
+    """Ví C chỉ nạp lô một tick sau lúc dựng xong nên chưa phải ví dựng tường (vụ 8: ví 0xa71d nạp lô một tick đầu tiên ở giờ 161, tường xong ở giờ 123)."""
+    m = _doc()
+    assert m.vi_dung_tuong([("b", 0, 50, 1.), ("c", 30, 50, 1.)], {"a"}, 20) == {"a", "b"}
+
+
 def test_so_da_do():
     """Điều kiện k ≥ 0,99 của mệnh đề về cờ với D = 100: hai vụ nếu chỉ tính lô một tick, ba vụ nếu cộng lô rộng hơn của cùng ví, sáu vụ nếu mọi lô hẹp đều của người dựng tường."""
     x = pd.read_csv(D / "ti_trong_tuong.csv").set_index("vu")
@@ -44,4 +50,5 @@ def test_so_da_do():
     assert sorted(x.index[x.k >= .99]) == [4, 20] and sorted(x.index[x.k < .45]) == [7, 8, 23]
     assert (x.k_khong_nan_nhan >= x.k - 1e-9).all()
     assert sorted(x.index[x.k_cung_chu >= .99]) == [4, 20, 22]
+    assert sorted(x.index[x.k_cung_chu.between(.9, .99)]) == [16, 21] and x.k_cung_chu[8] < .4
     assert sorted(x.index[x.k_moi_lo_hep >= .99]) == [4, 7, 8, 16, 20, 22] and (x.k_moi_lo_hep >= x.k_cung_chu).all() and x.phan_gia.max() < 1e-4

@@ -141,7 +141,7 @@ Bảng 30 kịch bản của bài có ba mức thưởng: 2, 4, 8 lần phí ở
 - In bản một lượt làm độ nhạy.
 - **Trả trễ in thành khoảng, không xếp hạng.** Nó chỉ có tác dụng qua mức chiết khấu 0,995 mỗi giờ, một số giả định. Bỏ chiết khấu thì cả 30 kịch bản trùng hệt không phòng thủ (cắt 0%); chiết khấu 0,999 cho 9%, 0,995 cho 29% (1 seed, tường 0,25 cỡ gốc).
 - Mức 5 lần phí là ước lượng giữa khoảng 3–8. Đã chạy cả hai đầu (25/12): chỉ trả trễ và PWR đổi. Trả trễ 168 giờ cắt 60 / 16 / 0% ở mức 3 / 5 / 8, nên trong bài phải ghi kèm mức thưởng. PWR+D (90 / 88 / 87%), cảnh báo, cap05 và tắt thưởng đổi không quá 3 điểm.
-- Với hai lượt phí, ngưỡng để farmer tham gia là 2f thay vì f. Ví dụ trong phần phân tích phải tính lại: thưởng 5 lần phí cho k_min = 1 − 2/5 = 0,6.
+- Với hai lượt phí, ngưỡng để farmer tham gia là 2f thay vì f. Ví dụ trong phần phân tích phải tính lại: thưởng 5 lần phí cho k_min = 1 − 2/5 = 0,6. Các chỗ phải sửa theo trong bản nháp gồm cả phần chứng minh, phụ lục, và mọi câu gọi tường ở bể có tường cũ là "dưới k_min".
 
 **Hoàng:** E3 chạy trên nền này. Mọi script của E3 (`quet_gd2 --ne`, `tim_kiem_tan_cong`, `quet_rho`) nay đều nhận hai cờ `--farmer_hai_chieu --gia_ngoai_luc_xa`; bản trước tối 24/12 thì hộp đen và quét ρ chưa nhận. Lệnh cụ thể ở `NHAC_NHOM_23_12.md`.
 
@@ -180,10 +180,10 @@ Mệnh đề bảo đảm cờ bật khi D ≤ 1/(1 − k), với k là tỉ tr�
 | Vụ | 4 | 7 | 8 | 16 | 20 | 21 | 22 | 23 |
 |---|---|---|---|---|---|---|---|---|
 | Giờ từ lần nạp đầu tới lúc dựng xong | 17 | 8 | 123 | 4 | 81 | 91 | 15 | 93 |
-| Các ví dựng tường chiếm bao nhiêu tick | 99,9% | 14% | 84% | 97% | 99,7% | 93% | 99,9% | 28% |
+| Các ví dựng tường chiếm bao nhiêu tick | 99,7% | 14% | 38% | 97% | 99,7% | 93% | 99,4% | 28% |
 | Chỉ tính vị thế đúng một tick của tường | 99,7% | 14% | 38% | 97% | 99,7% | 93% | 95% | 28% |
 
-- Trước khi dựng thì tick gần như trống, nhưng dựng mất 4–123 giờ và thanh khoản khác vào trong lúc đó, chủ yếu là vị thế rộng 2 tick. Ở vụ 7 toàn bộ phần đó là của một ví (0xa71d…) không có trong danh sách kẻ tấn công của Lu et al.; ví này cũng có mặt ở vụ 8. Nếu mọi vị thế hẹp như vậy đều là của người dựng tường thì sáu vụ đạt.
+- Trước khi dựng thì tick gần như trống, nhưng dựng mất 4–123 giờ và thanh khoản khác vào trong lúc đó, chủ yếu là vị thế rộng 2 tick. Ở vụ 7 toàn bộ phần đó là của một ví (0xa71d…) không có trong danh sách kẻ tấn công của Lu et al.; ví này cũng có mặt ở vụ 8, giữ vị thế rộng 2 tick bằng 1,1 lần tường và chỉ nạp vị thế một tick sau khi tường đã xong. Nếu mọi vị thế hẹp như vậy, trừ phần còn kẹt lúc giá sập, đều là của người dựng tường thì sáu vụ đạt.
 - Ba bản trước của mục này đều sai, đừng dùng lại: "nền dày 0,5–7 lần tường" đo nhầm tick; "bốn trên tám vụ đạt" đo trước khi tường dựng xong; "hai trên tám" bỏ sót vị thế rộng hơn một tick của chính các ví dựng tường.
 - Không đạt điều kiện nghĩa là nhánh so với tick lân cận không chắc chắn bật. Nhánh cỡ vẫn bật ở cả 8 vụ: lúc dựng xong, thanh khoản đã đứng trên 168 giờ chiếm dưới 0,001% tick, nên tỉ số trẻ trên già vượt xa ngưỡng 3. Đổi lại, nhánh này báo nhầm nhiều (mục 4).
 
@@ -425,7 +425,7 @@ Khối lượng cả đợt lấy từ số liệu từng giờ của 8 bể: tr
 
 ![Mức cắt Δ khi kẻ tấn công tự mua khối lượng](ket_qua/gd2/hinh_tu_quay.png)
 
-**Vì sao có ba dòng "tới 1 lần".** Quay 24 giờ cuối rẻ hơn nhiều, nhưng chỉ có tác dụng nếu LP kịp vào. Mô phỏng cho LP vào đủ ngay. Ở vụ thật, 46% vốn của nạn nhân vào trong 24 giờ đầu từ khi có tường và 62% trong 72 giờ đầu (14 và 11 vụ có tường đủ dài). Các vụ khác nhau nhiều: khoảng tin cậy là [23; 68] và [37; 84], và riêng 7 vụ của lưới có số liệu thì là 26% và 57%, tức chậm hơn và tắt thưởng cắt được nhiều hơn một chút. Dòng giữa áp hai tỉ lệ này vào phần LP nạp thêm; đây là phép ước, không phải chạy lại mô phỏng. Hai dòng còn lại là hai đầu.
+**Vì sao có ba dòng "tới 1 lần".** Quay 24 giờ cuối rẻ hơn nhiều, nhưng chỉ có tác dụng nếu LP kịp vào. Mô phỏng cho LP vào đủ ngay. Ở vụ thật, 46% vốn của nạn nhân vào trong 24 giờ đầu từ khi có tường và 62% trong 72 giờ đầu (14 và 11 vụ có tường đủ dài). Các vụ khác nhau nhiều: khoảng tin cậy là [23; 68] và [37; 84], và riêng 7 vụ của lưới có số liệu thì là 26% và 57%, tức chậm hơn và tắt thưởng cắt được nhiều hơn: 31% và 25% thay vì 25% và 21%. Đi hết khoảng tin cậy của tốc độ thì tắt thưởng cắt 17–32% với Lemma 4 và 15–26% với ε = 1; thứ hạng các biện pháp không đổi. Tỉ lệ này chỉ đếm vị thế rộng tới 10 tick còn kẹt lúc giá sập. Dòng giữa áp hai tỉ lệ này vào phần LP nạp thêm; đây là phép ước, không phải chạy lại mô phỏng. Hai dòng còn lại là hai đầu.
 
 **So với kẻ tấn công cũng được tự quay khi không phòng thủ**, tới 1 lần, cả ba dòng và cả hai mô hình LP: hai biện pháp có cảnh báo cắt 61–90%, tắt thưởng 21–43%, PWR 15–29%.
 
