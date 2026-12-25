@@ -20,7 +20,7 @@ from metrics.gd2 import thiet_hai_ca_tick
 
 D = Path(__file__).resolve().parent
 BP = ["tat_w40", "pwrd", "warn40", "tat_thuong", "cap05", "pwr", "dyncap", "cap50", "delay168"]
-CAP = (("pwrd", "tat_thuong"), ("warn40", "tat_thuong"), ("pwr", "tat_thuong"), ("pwr", "cap05"))
+CAP = (("tat_w40", "tat_thuong"), ("pwrd", "tat_thuong"), ("warn40", "tat_thuong"), ("pwr", "tat_thuong"), ("pwr", "cap05"))
 DUOI = "_f001_sau045_that_s5_{}cVgop_at_2chieu_gx{}.csv"
 TN = "_v2_2chieu_gx_f001_sau045_that_cVgop_at.csv"
 
