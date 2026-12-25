@@ -69,6 +69,7 @@ KIEU.update({f"{ten}_{dau}": {**KIEU[ten], "nen_theo_vu": dau} for dau in ("nent
 KIEU.update({f"{ten}_tq{b}": {**KIEU[ten], "att_tu_quay": float(b)} for b in (1, 4) for ten in ("that_v2_2chieu_gx", "that_v2_2chieu_gx_e1")})
 KIEU.update({f"{ten}_tq{b:g}_{h}g": {**KIEU[ten], "att_tu_quay": float(b), "tu_quay_gio_cuoi": h} for b, h in ((0.25, 24), (1, 24), (4, 24), (0.25, 72))
              for ten in ("that_v2_2chieu_gx", "that_v2_2chieu_gx_e1")})
+KIEU.update({f"{ten}_gia400": {**KIEU[ten], "tuong_that": "som", "giu_it_nhat": 400} for ten in ("that_v2_2chieu_gx", "that_v2_2chieu_gx_e1")})
 HE_SO_NEN = 1.5
 KIEU_MAC_DINH = ("that", "that_giu_som", "that_bot1", "that_canh_tranh", "that_nen03", "that_tb")
 VU_THAT = ((2, 120, 0.1239, 0), (4, 265, 0.6442, 0), (6, 47, 0.8777, 11), (7, 304, 0.303, 2), (8, 318, 0.0216, 45),
@@ -198,7 +199,7 @@ def cfg_kieu(vu: dict, kieu: str, bien_the: str) -> dict:
     được."""
     them = {"khong_ke_tan_cong": False, "bg_tuoi_dau": 720, "pwr_bong": True, "arb_truoc_nn": True, **KIEU[kieu]}
     ten, lich = them.pop("lp_bot", None), them.pop("lich_that", False)
-    duong, moc = them.pop("tuong_that", None), them.pop("moc_nn", "")
+    duong, moc, giu_it_nhat = them.pop("tuong_that", None), them.pop("moc_nn", ""), them.pop("giu_it_nhat", 0)
     nen_truoc, eps = them.pop("nen_truoc", False), them.pop("cung_eps", None)
     farm_beta, nen_theo_vu = them.pop("farm_beta", None), them.pop("nen_theo_vu", None)
     doi_k, nhan_nen = them.pop("k_that", False) or duong is not None, them.pop("nhan_nen", None)
@@ -222,7 +223,7 @@ def cfg_kieu(vu: dict, kieu: str, bien_the: str) -> dict:
         them.update(lich_duong(vu["id"], goc["t_m"], moc))
     elif duong == "som":
         x = vu_con_tuong(vu["id"], moc)
-        them.update(_lich_som(x["giu"], x["tre"], goc["t_m"]))
+        them.update(_lich_som(max(x["giu"], giu_it_nhat), x["tre"], goc["t_m"]))
     r, w = BOT[ten] if ten is not None else (0.0, None)
     if ten is not None:
         them["lp_bot"] = {"L": r * goc["L_A"], "w": w}

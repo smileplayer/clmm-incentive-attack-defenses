@@ -5,7 +5,7 @@ Kẻ tấn công chọn cùng lúc cỡ tường, mức quay (bội của trần
 Bảng chính của mục 18 là lưới sát thật với phí nhân theo khối lượng thật: khối lượng cày một ngày chia cho L tường ở 8 vụ thật lớn hơn n·Q / L_A của
 kịch bản 4-433 lần, nhân thêm phí quay / phí do thưởng (1,1-1,8 lần, file tu_quay_he_so.csv). Δ không đổi theo tỉ lệ này (lượng nạp chỉ theo khối lượng / chi
 phí vốn), phí tự quay thì tỉ lệ thuận. Hai đầu của giả định LP phản ứng
-nhanh hay chậm: chỉ được quay cả đợt giữ tường, hoặc được chọn cả những giờ cuối. Bảng cuối cho phí ở quy mô khối lượng của mô phỏng (hệ số 1).
+nhanh hay chậm: chỉ được quay cả đợt giữ tường, hoặc được chọn cả những giờ cuối. Bảng "LP vào nhanh như vụ thật" là ước lượng giữa hai đầu. Bảng cuối cho phí ở quy mô khối lượng của mô phỏng (hệ số 1).
 
 Dùng: python ket_qua/gd2/doc_tu_quay.py   (thư mục journal_sim), đọc file gọn tu_quay_gon.csv. CSV thô của lưới (không đưa lên git) chạy lại
 bằng quet_gd2 --F và --F_pwr với cờ --tu_quay1, --tu_quay4, --tu_quay10, và quet_tn_that với kiểu ..._tq*; có đủ file thô thì thêm --gom để dựng lại file gọn.
@@ -100,6 +100,20 @@ def doi_chi_phi(d: pd.DataFrame, he_so) -> pd.DataFrame:
     return d.assign(lt=d["lt"] + d.chi * (1 - k), chi=d.chi * k)
 
 
+TOC_DO = {24: 0.46, 72: 0.62}
+
+
+def theo_toc_do(d: pd.DataFrame) -> pd.DataFrame:
+    """Δ khi LP vào nhanh như ở vụ thật: quay h giờ cuối chỉ kéo được TOC_DO[h] lượng nạp thêm so với mô phỏng, nơi LP nạp đủ ngay; quay cả đợt thì
+    đủ. TOC_DO là phần vốn của nạn nhân hẹp mint lần đầu trong 24 và 72 giờ đầu kể từ khi có tường, trung bình 14 và 11 vụ có tường dài hơn mốc đó."""
+    k = ["scenario_id", "bp", "m_LA", "seed"]
+    goc = d[d.quay == 0].drop_duplicates(k).set_index(k)["lt"].reindex(pd.MultiIndex.from_frame(d[k])).to_numpy()
+    if np.isnan(goc).any():
+        raise ValueError("có lượt quay không kèm lượt không quay cùng kịch bản, biện pháp, cỡ tường, seed")
+    f = d.gio.map({0: 1.0, **TOC_DO}).to_numpy()
+    return d.assign(lt=np.where(d.quay == 0, d["lt"], goc + f * (d["lt"] + d.chi - goc) - d.chi))
+
+
 def chinh(duoi: str) -> pd.DataFrame:
     ra = []
     for b in (0, 1, 4, 10):
@@ -161,6 +175,8 @@ if __name__ == "__main__":
         bang(d[d.gio == 0], CA_DOT, BP)
         print(f"\n== {ten}, phí theo khối lượng thật: % cắt Δ, được chọn cả giờ quay ==")
         bang(d[d.bp.isin(["khong", *BP5])], CHON_GIO, BP5)
+        print(f"\n== {ten}, phí theo khối lượng thật: % cắt Δ, được chọn cả giờ quay, LP vào nhanh như vụ thật (24 giờ {TOC_DO[24]:.0%}, 72 giờ {TOC_DO[72]:.0%}) ==")
+        bang(theo_toc_do(d[d.bp.isin(["khong", *BP5])]), CHON_GIO, BP5)
         for b in ("tat_thuong", "tat_w40"):
             print(f"\n{b}, từng vụ, % cắt so với hiện nay:")
             print(theo_vu(d, b).to_string())

@@ -241,3 +241,14 @@ def test_he_so_chi_phi_luu_san():
     t = list(m.LUOI)[2]
     x = h[h.luoi == t]
     assert m.he_so_chi_phi(t) == pytest.approx(dict(zip(x.scenario_id, x.quy_mo * x.phi_tren_thuong)))
+
+
+def test_lp_vao_theo_toc_do_that():
+    """Quay 24 giờ cuối chỉ kéo được 46% lượng nạp thêm, 72 giờ 62%, cả đợt đủ; phí thì trả đủ. 100 không quay, quay đủ được 160 trước phí 10."""
+    m = _doc("doc_tu_quay")
+    k = lambda q, g, lt, chi: dict(scenario_id="A", vu_goc="1", bp="khong", quay=q, gio=g, m_LA=1.0, seed=0, lt=lt, chi=chi)
+    d = pd.DataFrame([k(0, 0, 100.0, 0.0), k(1, 24, 150.0, 10.0), k(1, 72, 150.0, 10.0), k(1, 0, 150.0, 10.0)])
+    assert m.TOC_DO == {24: 0.46, 72: 0.62}
+    assert m.theo_toc_do(d)["lt"].tolist() == pytest.approx([100, 100 + .46 * 60 - 10, 100 + .62 * 60 - 10, 150])
+    with pytest.raises(ValueError, match="không quay"):
+        m.theo_toc_do(d[d.quay > 0])
