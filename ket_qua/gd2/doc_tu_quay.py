@@ -7,6 +7,7 @@ Dùng: python ket_qua/gd2/doc_tu_quay.py   (thư mục journal_sim), đọc file
 bằng quet_gd2 --F và --F_pwr với cờ --tu_quay1, --tu_quay4, --tu_quay10, và quet_tn_that với kiểu ..._tq1, ..._tq4; có đủ file thô thì thêm --gom để dựng lại file gọn.
 """
 import importlib.util
+import json
 from pathlib import Path
 
 import numpy as np
@@ -65,6 +66,25 @@ def in_bang(d: pd.DataFrame, cac_muc: list[float]) -> None:
     print(pd.DataFrame(h).to_string())
     print()
     print(pd.DataFrame(them).to_string())
+
+
+def quy_mo(moc: str = "_v2") -> dict[str, float]:
+    """Khối lượng cày một ngày / L tường ở vụ thật của từng kịch bản, chia cho n·Q / L_A của kịch bản. Lượng nạn nhân nạp chỉ theo tỉ số khối lượng
+    trên chi phí vốn nên không đổi theo số này, còn phí tự quay thì tỉ lệ thuận với nó."""
+    from scenarios.batch import cau_hinh_bien_the
+    from scenarios.quet_tn_that import kich_ban, vu_con_tuong
+    o = json.loads((D.parent / "that/phan_ung_lp/nen_luc_rut_v2.json").read_text(encoding="utf-8"))
+    ra = {}
+    for v in kich_ban():
+        c = cau_hinh_bien_the(v, "f001_sau045_that")
+        ra[v["id"]] = o[vu_con_tuong(v["id"], moc)["vu_id"]]["farm_24h"] / (c["n_farmers"] * c["Q"] / c["L_A"])
+    return ra
+
+
+def doi_chi_phi(d: pd.DataFrame, he_so) -> pd.DataFrame:
+    """Δ khi phí tự quay nhân với he_so: một số, hoặc dict theo kịch bản."""
+    k = d.scenario_id.map(he_so) if isinstance(he_so, dict) else he_so
+    return d.assign(lt=d["lt"] + d.chi * (1 - k), chi=d.chi * k)
 
 
 def chinh(duoi: str) -> pd.DataFrame:

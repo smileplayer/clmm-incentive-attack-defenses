@@ -356,6 +356,19 @@ def att_tu_quay(cfg: dict) -> float:
     return float(b)
 
 
+def tu_quay_tu_gio(cfg: dict) -> float:
+    """Khóa `tu_quay_gio_cuoi` (giờ, số nguyên dương; vắng mặt = quay từ lúc dựng tường): chỉ quay trong chừng ấy giờ cuối trước giờ rút đã
+    định `t_0`. Trả về giờ bắt đầu quay. Cần `att_tu_quay` > 0."""
+    h = cfg.get("tu_quay_gio_cuoi")
+    if h is None:
+        return -math.inf
+    if isinstance(h, bool) or not isinstance(h, int) or h <= 0:
+        raise ValueError(f"tu_quay_gio_cuoi phải là số nguyên dương: {h!r}")
+    if not att_tu_quay(cfg) or cfg.get("t_0") is None:
+        raise ValueError("tu_quay_gio_cuoi cần att_tu_quay > 0 và t_0")
+    return cfg["t_0"] - h
+
+
 def ra_khoi_tick(pool: Pool, gia_ngoai: float) -> bool:
     return tick_chua_gia(pool) != tick_at_sqrt_price(math.sqrt(gia_ngoai))
 
@@ -495,6 +508,7 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
         L_A_eff = cfg["L_A"] * l_tren_von(w_A, z0, t0, vi_tri_A) / l_tren_von(1, z0, t0, vi_tri_A)
     kl_nen = KhoiLuongNen(V_nen / W / n_con, L_min=L_A_eff / 5) if V_nen > 0 else None
     quay = TuQuay(att_tu_quay(cfg) * cfg["n_farmers"] * cfg["Q"] / W / n_con) if att_tu_quay(cfg) else None
+    t_quay = tu_quay_tu_gio(cfg)
     rui_ro = cfg.get("victim_rui_ro")
     if rui_ro is not None and cfg.get("w_victim") == "tu_chon" and c_von is not None:
         lam = float(rui_ro["lam"])
@@ -674,7 +688,7 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
         for _ in range(n_con - 1):
             if kl_nen is not None:
                 kl_nen.act(t, pool, tt)
-            if quay is not None and att.tick_lower is not None and att.t_rut is None:
+            if quay is not None and t >= t_quay and att.tick_lower is not None and att.t_rut is None:
                 quay.act(pool, att.tick_lower)
             for a in san_tro_cap:
                 farm(a, t)
@@ -682,7 +696,7 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
                 arb.act(t, pool, tt)
         if kl_nen is not None:
             kl_nen.act(t, pool, tt)
-        if quay is not None and att.tick_lower is not None and att.t_rut is None:
+        if quay is not None and t >= t_quay and att.tick_lower is not None and att.t_rut is None:
             quay.act(pool, att.tick_lower)
         for a in san_tro_cap:
             farm(a, t)

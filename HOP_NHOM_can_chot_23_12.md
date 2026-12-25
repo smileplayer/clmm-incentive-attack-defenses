@@ -393,6 +393,8 @@ Theo Lemma 4, cảnh báo thêm khoảng 0,65–1,25 lần tỉ lệ này. Với
 
 ## 18. Kẻ tấn công tự mua khối lượng
 
+> **Đang sửa, chưa trích số ở mục này.** Vòng soát 5 thấy khối lượng mỗi ngày so với cỡ tường ở mô phỏng nhỏ hơn 8 vụ thật 7,5–118 lần, nên chi phí tự quay ở các bảng dưới bị tính quá rẻ. Tính theo khối lượng thật thì bỏ thưởng còn cắt khoảng 24–38%, không phải −7%. Bảng mới đang chạy.
+
 Mọi bảng ở trên ngầm cho rằng kẻ tấn công chỉ dùng khối lượng do ví cày tạo ra. Bỏ giả định đó thì kết luận về các biện pháp giảm thưởng đổi hẳn.
 
 **Cách đánh.** Trong lúc tường đứng, kẻ tấn công tự mua rồi bán lại ngay trong tick tường. Giá về chỗ cũ, họ chỉ mất hai lần phí, và không xin thưởng nên không luật thưởng nào chặn được. LP chạy theo phí thấy phí cao và nạp vào như thường. Cờ trong code: `--tu_quay1`, `--tu_quay4`, `--tu_quay10`, quay bằng 1, 4 hoặc 10 lần khối lượng tối đa mà thưởng tạo ra.
@@ -417,6 +419,8 @@ Mọi bảng ở trên ngầm cho rằng kẻ tấn công chỉ dùng khối lư
 | | 4 lần | 21% | 19% | 13% | −53% | −53% | −59% |
 
 Số âm nghĩa là kẻ tấn công lời hơn cả lúc chưa có phòng thủ, vì họ tạo được nhiều khối lượng hơn mức thưởng tạo ra.
+
+![Mức cắt Δ theo mức tự quay tối đa](ket_qua/gd2/hinh_tu_quay.png)
 
 **So với kẻ tấn công cũng được tự quay khi không phòng thủ:**
 

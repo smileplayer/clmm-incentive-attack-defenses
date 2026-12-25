@@ -172,3 +172,46 @@ def test_chon_dong_thoi_co_tuong_va_muc_quay():
     assert t4["lt"].to_dict() == {"khong": 21, "pwr": 16} and set(t4.quay) == {4} and set(t4.m_LA) == {0.5}
     c = m.muc_cat(m.chon(d, 4, [0], [1]), m.chon(d, 0, [0], [1]), "lt", ["pwr"])
     assert c.loc["pwr", "so với tấn công thường"].startswith(f"{100 * (1 - 16 / 11):.0f} ") and c.loc["pwr", "so với tấn công cùng quyền"].startswith(f"{100 * (1 - 16 / 21):.0f} ")
+
+
+def test_chi_quay_nhung_gio_cuoi(tat, quay):
+    d = run_frame({**tat, "att_tu_quay": 1.0, "tu_quay_gio_cuoi": 24}, 0)
+    m, s = d.attrs["meta"], d[(d.owner == CHU) & (d.kind == "swap")]
+    assert m["t_0"] - 24 <= s.t.min() <= m["t_0"] - 22 and s.t.max() <= m["t_rut"]
+    assert 0 < m["chi_tu_quay"] < 0.6 * quay.attrs["meta"]["chi_tu_quay"]
+    pd.testing.assert_frame_equal(run_frame({**tat, "att_tu_quay": 1.0, "tu_quay_gio_cuoi": 10_000}, 0), quay)
+
+
+@pytest.mark.parametrize("sai", [0, -5, 1.5, True, "24"])
+def test_gio_cuoi_phai_la_so_nguyen_duong(tat, sai):
+    with pytest.raises(ValueError, match="tu_quay_gio_cuoi"):
+        run_frame({**tat, "att_tu_quay": 1.0, "tu_quay_gio_cuoi": sai}, 0)
+
+
+def test_gio_cuoi_can_bat_tu_quay(tat):
+    with pytest.raises(ValueError, match="tu_quay_gio_cuoi"):
+        run_frame({**tat, "tu_quay_gio_cuoi": 24}, 0)
+
+
+@pytest.mark.parametrize("duoi", ["", "_e1"])
+@pytest.mark.parametrize("b, h", [(0.25, 24), (1, 24), (4, 24), (0.25, 72)])
+def test_kieu_gio_cuoi(duoi, b, h):
+    from scenarios import quet_tn_that as tn
+    goc, moi = (tn.cfg_kieu(VU, k, "f001_sau045_that") for k in (f"that_v2_2chieu_gx{duoi}", f"that_v2_2chieu_gx{duoi}_tq{b:g}_{h}g"))
+    assert (moi.pop("att_tu_quay"), moi.pop("tu_quay_gio_cuoi")) == (b, h) and moi == goc
+    assert q.ti_so_kich_ban(VU, BT, {**THEM, "att_tu_quay": 1.0, "tu_quay_gio_cuoi": h}) == q.ti_so_kich_ban(VU, BT, THEM)
+
+
+def test_quy_mo_khoi_luong_theo_vu():
+    """Chi phí quay nhân với (khối lượng cày một ngày đo ở vụ thật / L tường) chia (n·Q / L_A của kịch bản)."""
+    from scenarios import quet_tn_that as tn
+    m, d = _doc("doc_tu_quay"), pd.DataFrame([dict(scenario_id=VU["id"], bp="khong", quay=1.0, m_LA=1.0, seed=0, lt=100.0, chi=2.0)])
+    lam = m.quy_mo("_v2")[VU["id"]]
+    x = tn.vu_con_tuong(VU["id"], "_v2")
+    import json
+    from pathlib import Path
+    V = json.loads((Path(tn.__file__).parents[1] / "ket_qua/that/phan_ung_lp/nen_luc_rut_v2.json").read_text(encoding="utf-8"))[x["vu_id"]]["farm_24h"]
+    c = cau_hinh_bien_the(VU, "f001_sau045_that")
+    assert lam == pytest.approx(V / (c["n_farmers"] * c["Q"] / c["L_A"]), rel=1e-12) and lam > 4
+    assert m.doi_chi_phi(d, {VU["id"]: lam})["lt"].tolist() == pytest.approx([100 + 2 - 2 * lam])
+    assert m.doi_chi_phi(d, {VU["id"]: lam}).chi.tolist() == pytest.approx([2 * lam])
