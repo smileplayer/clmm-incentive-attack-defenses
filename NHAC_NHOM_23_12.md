@@ -8,6 +8,8 @@
 >
 > **25/12, sáng:** thêm mục 14 (khối lượng mất ở bể thường) và mục 15 (Bảng 2 đo ở cỡ tường nào). Mục 15 kéo theo sáu câu phải sửa trong bản TDSC, gồm câu "chỉ PWR đạt mức an toàn". Mục 16: farmer và arbitrageur sát thật hơn, kéo theo việc bỏ câu "warn40 hơn bỏ thưởng". **Mục 17 là mục cần bàn nhất:** PWR+D chỉ hơn việc bỏ thưởng khi giao dịch không vì thưởng chiếm trên khoảng 10% phí trong tick tường. Ngoài đời tỉ lệ này trung bình 2–45% tùy cách nhận ví cày, nên bài phải viết kết luận theo tỉ lệ đó, kèm một hình.
 >
+> **25/12, trưa: mục 18 là mục cần bàn trước tiên.** Nếu kẻ tấn công tự mua bán vòng trong tick tường, bằng đúng khối lượng mà thưởng tạo ra, thì bỏ thưởng, trần 5% và PWR không còn cắt được gì (từ −22% tới −2% so với hiện nay). Biện pháp có cảnh báo còn cắt 35–77%. Ở bảng của bài, chi phí quay chỉ bằng 4–7% Δ. Ngoài đời chưa thấy ai làm, vì thưởng đang cho họ khối lượng miễn phí. Mục 14, 15, 17 cũng thêm điều kiện: PWR mất nhiều khối lượng hơn khi LP rút dần, "10%" ở mục 17 tùy thời gian giữ tường, và con số 100% với nạn nhân biết trước là do cách cài.
+>
 > **Hoàng:** cờ chạy E3 ở mục 9 giữ nguyên, không phải chạy lại gì. **Hưng:** mục 14 nhờ đo thêm hai số ở bể đối chứng (số giờ giá đứng nguyên một tick, phần thanh khoản trẻ và hẹp ở tick đang giao dịch).
 
 ## Cả nhóm: lưới tác nhân sát thật
@@ -120,7 +122,7 @@ Bảng đầy đủ: `ket_qua/gd2/doc_tn_that_v2_2chieu_gx.txt`, `ket_qua/that/d
 - **PWR+D hơn tắt hẳn thưởng 30 điểm [24; 36]**, và hơn warn40 8 điểm [5; 10]. warn40 hơn tắt hẳn thưởng 22 điểm [18; 26]. Ba kết luận này đúng ở cả hai lưới theo bản đề xuất: chỉ các biện pháp cảnh báo nạn nhân vượt được mức bỏ thưởng.
 - delay168 cắt 55 / 34 / 0% khi thưởng bằng 1,25 / 2,5 / 5 lần chi phí của farmer. Đừng trích riêng số gộp 28%.
 - **Lưới cỡ tường trong bài dừng ở 0,05, hơi thuận cho PWR+D.** Với PWR+D, kẻ tấn công chọn đúng cỡ nhỏ nhất đó ở cả 30 kịch bản. Thêm 0,01 và 0,025 thì họ chuyển xuống các cỡ này ở 21–24 kịch bản và PWR+D giảm từ 91% còn 90%; các biện pháp khác đổi không quá 1 điểm. Bản 10 seed đã có hai cỡ này.
-- Nạn nhân toàn tri: PWR, PWR+D và tắt thưởng đều cắt 100%, cap05 95% (98% nếu lưới dừng ở 0,05).
+- Nạn nhân toàn tri: PWR, PWR+D và tắt thưởng đều cắt 100%, cap05 95% (98% nếu lưới dừng ở 0,05). Con số 100% là do mô hình cho họ bỏ qua giao dịch nền, xem mục 17 của file cần chốt.
 
 **E1 và bảng cỡ tường cố định trên bản đề xuất (tối 24/12).** Đủ 30 kịch bản, 10 seed, đúng bộ cờ ở mục 9:
 

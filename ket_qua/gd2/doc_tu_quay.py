@@ -3,7 +3,8 @@ Kẻ tấn công chọn cùng lúc cỡ tường và mức quay trên seed 0-1, 
 "so với tấn công thường": mẫu số là Δ không phòng thủ khi không ai tự quay, tức thiệt hại hiện nay. "so với tấn công cùng quyền": mẫu số là Δ
 không phòng thủ khi kẻ tấn công cũng được quay tới mức đó. Mô phỏng không cho ai phát hiện khối lượng tự quay.
 
-Dùng: python ket_qua/gd2/doc_tu_quay.py   (thư mục journal_sim)
+Dùng: python ket_qua/gd2/doc_tu_quay.py   (thư mục journal_sim), đọc file gọn tu_quay_gon.csv. CSV thô của lưới (128 MB, không đưa lên git) chạy lại
+bằng quet_gd2 --F và --F_pwr với cờ --tu_quay1, --tu_quay4, --tu_quay10, và quet_tn_that với kiểu ..._tq1, ..._tq4; có đủ file thô thì thêm --gom để dựng lại file gọn.
 """
 import importlib.util
 from pathlib import Path
@@ -15,6 +16,8 @@ D = Path(__file__).resolve().parent
 _sp = importlib.util.spec_from_file_location("doc_dau_gia_dinh", D / "doc_dau_gia_dinh.py")
 G = importlib.util.module_from_spec(_sp)
 _sp.loader.exec_module(G)
+GON = D / "tu_quay_gon.csv"
+COT_GON = ["scenario_id", "vu_goc", "bp", "quay", "m_LA", "seed", "lt", "loss", "chi"]
 BP = ["tat_w40", "pwrd", "warn40", "tat_thuong", "cap05", "pwr"]
 CAP = (("tat_w40", "tat_thuong"), ("pwrd", "tat_thuong"), ("warn40", "tat_thuong"), ("pwr", "tat_thuong"))
 
@@ -85,9 +88,21 @@ def that(duoi: str) -> pd.DataFrame:
     return d[d.bp.isin(["khong", *BP])]
 
 
+LUOI = {"Bảng chính, LP theo Lemma 4": lambda: chinh(""), "Bảng chính, LP rút dần (ε = 1)": lambda: chinh("e1"),
+        "Lưới sát thật, LP theo Lemma 4": lambda: that(""), "Lưới sát thật, LP rút dần (ε = 1)": lambda: that("_e1")}
+
+
+def gom() -> None:
+    pd.concat([ham()[COT_GON].assign(luoi=ten) for ten, ham in LUOI.items()]).to_csv(GON, index=False, float_format="%.6g")
+
+
 if __name__ == "__main__":
+    import sys
     pd.set_option("display.width", 320)
-    for ten, d, muc in (("Bảng chính, LP theo Lemma 4", lambda: chinh(""), [0, 1, 4, 10]), ("Bảng chính, LP rút dần (ε = 1)", lambda: chinh("e1"), [0, 1, 4, 10]),
-                        ("Lưới sát thật, LP theo Lemma 4", lambda: that(""), [0, 1, 4]), ("Lưới sát thật, LP rút dần (ε = 1)", lambda: that("_e1"), [0, 1, 4])):
+    if "--gom" in sys.argv:
+        gom()
+    x = pd.read_csv(GON, dtype={"vu_goc": str})
+    for ten in LUOI:
+        d = x[x.luoi == ten]
         print(f"\n== {ten}: % cắt Δ theo mức tự quay tối đa ==")
-        in_bang(d(), muc)
+        in_bang(d, sorted(d.quay.unique()))
