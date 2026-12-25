@@ -7,6 +7,8 @@ kịch bản 4-433 lần, nhân thêm phí quay / phí do thưởng (1,1-1,8 l�
 phí vốn), phí tự quay thì tỉ lệ thuận. Hai đầu của giả định LP phản ứng
 nhanh hay chậm: chỉ được quay cả đợt giữ tường, hoặc được chọn cả những giờ cuối. Bảng "LP vào nhanh như vụ thật" là ước lượng giữa hai đầu. Bảng cuối cho phí ở quy mô khối lượng của mô phỏng (hệ số 1).
 
+Quay cả đợt thì dùng khối lượng trung bình đo suốt đợt giữ tường (khoi_luong_ca_dot.csv). Phí quay đã trừ phần chảy về chính tường của kẻ tấn công.
+
 Dùng: python ket_qua/gd2/doc_tu_quay.py   (thư mục journal_sim), đọc file gọn tu_quay_gon.csv. CSV thô của lưới (không đưa lên git) chạy lại
 bằng quet_gd2 --F và --F_pwr với cờ --tu_quay1, --tu_quay4, --tu_quay10, và quet_tn_that với kiểu ..._tq*; có đủ file thô thì thêm --gom để dựng lại file gọn.
 """
@@ -22,7 +24,7 @@ _sp = importlib.util.spec_from_file_location("doc_dau_gia_dinh", D / "doc_dau_gi
 G = importlib.util.module_from_spec(_sp)
 _sp.loader.exec_module(G)
 GON, HE_SO = D / "tu_quay_gon.csv", D / "tu_quay_he_so.csv"
-COT_GON = ["scenario_id", "vu_goc", "bp", "quay", "gio", "m_LA", "seed", "lt", "loss", "chi"]
+COT_GON = ["scenario_id", "vu_goc", "bp", "quay", "gio", "m_LA", "seed", "lt", "loss", "chi", "phan_tuong"]
 BP = ["tat_w40", "pwrd", "warn40", "tat_thuong", "cap05", "pwr"]
 CAP = (("tat_w40", "tat_thuong"), ("pwrd", "tat_thuong"), ("warn40", "tat_thuong"), ("pwr", "tat_thuong"))
 
@@ -100,6 +102,18 @@ def doi_chi_phi(d: pd.DataFrame, he_so) -> pd.DataFrame:
     return d.assign(lt=d["lt"] + d.chi * (1 - k), chi=d.chi * k)
 
 
+def ca_dot() -> dict[str, float]:
+    k = pd.read_csv(D.parent / "that/phan_ung_lp/khoi_luong_ca_dot.csv")
+    return dict(zip(k.vu.astype(str), k.ca_dot_chia_ngay_cuoi))
+
+
+def phi_that(d: pd.DataFrame, he_so: dict, ti_le_ca_dot: dict, ve_tuong: float = 0.67) -> pd.DataFrame:
+    """Phí tự quay ở quy mô thật: nhân he_so theo kịch bản (khối lượng ngày cuối), quay cả đợt thì nhân thêm tỉ số khối lượng cả đợt / ngày cuối của
+    vụ, rồi trừ phần chảy về chính tường: LP hưởng 67% phí (PancakeSwap giữ 33% ở bể 0,01%), tường hưởng theo tỉ trọng thanh khoản lúc cuối."""
+    k = d.scenario_id.map(he_so) * np.where(d.gio == 0, d.vu_goc.map(ti_le_ca_dot), 1.0) * (1 - ve_tuong * d.phan_tuong)
+    return d.assign(lt=d["lt"] + d.chi * (1 - k), chi=d.chi * k)
+
+
 TOC_DO = {24: 0.46, 72: 0.62}
 
 
@@ -131,7 +145,7 @@ def that(duoi: str) -> pd.DataFrame:
     for b, h in ((1, 0), (4, 0), (0.25, 24), (1, 24), (4, 24), (0.25, 72)):
         d = G.doc_that(f"{g}{duoi}_tq{b:g}" + (f"_{h}g" if h else ""), [("tomtat_tn_tuquay_gio" if h else "tomtat_tn_tuquay") + G.TN])
         ra.append(d.assign(quay=float(b), gio=h, chi=d.chi_tu_quay))
-    d = pd.concat(ra, ignore_index=True)
+    d = pd.concat(ra, ignore_index=True).assign(phan_tuong=lambda x: 1 / (1 + x.LV_chia_LA.clip(lower=0).fillna(0)))
     return d[d.bp.isin(["khong", *BP])]
 
 
@@ -148,7 +162,7 @@ def gom() -> None:
         r = phi_tren_thuong(G.doc_that(f"that_v2_2chieu_gx{duoi}", [f"tomtat_tn_{f}{G.TN}"]), G.doc_that(f"that_v2_2chieu_gx{duoi}_tq1", ["tomtat_tn_tuquay" + G.TN]))
         ra.append(pd.DataFrame({"luoi": ten, "scenario_id": r.index, "quy_mo": r.index.map(lam), "phi_tren_thuong": r.to_numpy()}))
     pd.concat(ra).to_csv(HE_SO, index=False, float_format="%.6g")
-    pd.concat([ham()[COT_GON].assign(luoi=ten) for ten, ham in LUOI.items()]).to_csv(GON, index=False, float_format="%.6g")
+    pd.concat([ham().reindex(columns=COT_GON).assign(luoi=ten) for ten, ham in LUOI.items()]).to_csv(GON, index=False, float_format="%.6g")
 
 
 def theo_vu(d: pd.DataFrame, bp: str) -> pd.DataFrame:
@@ -170,13 +184,17 @@ if __name__ == "__main__":
     for ten in list(LUOI)[2:]:
         s = pd.Series(he_so_chi_phi(ten))
         print(f"\nPhí quay thật / phí quay trong mô phỏng, 30 kịch bản: nhỏ nhất {s.min():.1f}, trung vị {s.median():.0f}, lớn nhất {s.max():.0f}")
-        d = doi_chi_phi(x[x.luoi == ten], s.to_dict())
+        goc = x[x.luoi == ten]
+        d = phi_that(goc, s.to_dict(), ca_dot())
         print(f"\n== {ten}, phí theo khối lượng thật: % cắt Δ, quay cả đợt ==")
         bang(d[d.gio == 0], CA_DOT, BP)
         print(f"\n== {ten}, phí theo khối lượng thật: % cắt Δ, được chọn cả giờ quay ==")
         bang(d[d.bp.isin(["khong", *BP5])], CHON_GIO, BP5)
         print(f"\n== {ten}, phí theo khối lượng thật: % cắt Δ, được chọn cả giờ quay, LP vào nhanh như vụ thật (24 giờ {TOC_DO[24]:.0%}, 72 giờ {TOC_DO[72]:.0%}) ==")
         bang(theo_toc_do(d[d.bp.isin(["khong", *BP5])]), CHON_GIO, BP5)
+        print(f"\n== {ten}, phí theo khối lượng thật, không trừ phần phí về tường: % cắt Δ, tới 1 ==")
+        g = phi_that(goc[goc.bp.isin(["khong", *BP5])], s.to_dict(), ca_dot(), ve_tuong=0.0)
+        bang(g, {"không quay": CA_DOT["không quay"], "quay cả đợt": CA_DOT["quay cả đợt, tới 1"], "tự chọn giờ": CHON_GIO["tự chọn giờ, tới 1"]}, BP5)
         for b in ("tat_thuong", "tat_w40"):
             print(f"\n{b}, từng vụ, % cắt so với hiện nay:")
             print(theo_vu(d, b).to_string())

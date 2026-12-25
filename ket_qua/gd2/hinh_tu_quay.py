@@ -18,7 +18,7 @@ MUC = {"không tự quay": (doc.CA_DOT["không quay"], "#a9cbf5", "o"), "quay c�
 
 
 def muc_cat(x: pd.DataFrame, luoi: str) -> pd.DataFrame:
-    d = doc.doi_chi_phi(x[x.luoi == luoi], doc.he_so_chi_phi(luoi))
+    d = doc.phi_that(x[x.luoi == luoi], doc.he_so_chi_phi(luoi), doc.ca_dot())
     tong = lambda t: t.groupby("bp")["lt"].sum()
     goc = tong(doc.chon(d, 0, [0, 1], [2, 3])).khong
     return pd.DataFrame({m: 100 * (1 - tong(doc.chon(d[loc(d)], np.inf, [0, 1], [2, 3]))[list(HANG)] / goc) for m, (loc, *_) in MUC.items()})

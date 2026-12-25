@@ -1,0 +1,50 @@
+
+== Lưới sát thật, LP theo Lemma 4, chọn cỡ tường theo Δ, như các bảng khác: % cắt so với không phòng thủ ==
+             Δ  nạn nhân mất  phí tường  tổng     m
+bp                                                 
+tat_w40     91            90         74    85  0.06
+pwrd        88            86         63    79  0.10
+pwrd15      64            60         68    66  0.24
+warn40      76            74         41    64  0.19
+tat_thuong  60            58         73    65  0.32
+cap05       58            56         68    61  0.32
+cap50       31            29         38    34  0.47
+pwr         46            41         67    53  0.39
+
+== Lưới sát thật, LP theo Lemma 4, chọn cỡ tường theo tổng lợi: % cắt so với không phòng thủ ==
+             Δ  nạn nhân mất  phí tường  tổng     m
+bp                                                 
+tat_w40     95            94         47    73  0.85
+pwrd        91            90         42    68  0.85
+pwrd15      69            65         51    61  0.66
+warn40      83            81        -41    25  0.93
+tat_thuong  63            60         57    60  0.61
+cap05       61            59         54    58  0.65
+cap50       34            31         25    30  0.74
+pwr         47            42         56    51  0.67
+phí tường / Δ ở cỡ tường gốc, từng vụ: {4: 2.28, 7: 60.47, 8: 0.21, 16: 0.05, 20: 5.24, 21: 1.71, 22: 0.54, 23: 1.13}
+
+== Lưới sát thật, LP rút dần (ε = 1), chọn cỡ tường theo Δ, như các bảng khác: % cắt so với không phòng thủ ==
+             Δ  nạn nhân mất  phí tường  tổng     m
+bp                                                 
+tat_w40     72            70        -33    70  0.03
+pwrd        66            64         -6    65  0.02
+pwrd15      42            39         26    42  0.03
+warn40      52            51        -73    49  0.02
+tat_thuong  40            38         31    40  0.03
+cap05       38            36         30    38  0.04
+cap50       18            18         -3    18  0.05
+pwr         29            25         28    29  0.03
+
+== Lưới sát thật, LP rút dần (ε = 1), chọn cỡ tường theo tổng lợi: % cắt so với không phòng thủ ==
+             Δ  nạn nhân mất  phí tường  tổng     m
+bp                                                 
+tat_w40     76            75         52    65  0.60
+pwrd        69            68         51    61  0.56
+pwrd15      41            40         59    49  0.44
+warn40      60            59        -27    21  0.86
+tat_thuong  37            36         66    50  0.40
+cap05       36            34         64    48  0.41
+cap50       18            18         33    25  0.58
+pwr         26            24         61    42  0.44
+phí tường / Δ ở cỡ tường gốc, từng vụ: {4: 2.34, 7: 62.52, 8: 0.18, 16: 0.06, 20: 6.31, 21: 1.66, 22: 0.56, 23: 1.08}

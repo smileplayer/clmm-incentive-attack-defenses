@@ -252,3 +252,24 @@ def test_lp_vao_theo_toc_do_that():
     assert m.theo_toc_do(d)["lt"].tolist() == pytest.approx([100, 100 + .46 * 60 - 10, 100 + .62 * 60 - 10, 150])
     with pytest.raises(ValueError, match="không quay"):
         m.theo_toc_do(d[d.quay > 0])
+
+
+def test_khoi_luong_ca_dot_so_voi_ngay_cuoi():
+    from pathlib import Path
+    D = Path(__file__).parents[2] / "ket_qua/that/phan_ung_lp"
+    d, k = pd.read_csv(D / "khoi_luong_gio.csv"), pd.read_csv(D / "khoi_luong_ca_dot.csv").set_index("vu").ca_dot_chia_ngay_cuoi
+    assert sorted(k.index) == [4, 7, 8, 16, 20, 21, 22, 23]
+    x = d[(d.vu == 22) & (d.tick == d.tl)]
+    cuoi = x[x.periodStartUnix >= x.t_rut - 24 * 3600].volumeUSD.sum()
+    assert k[22] == pytest.approx(x.volumeUSD.sum() / x.giu.iloc[0] * 24 / cuoi, abs=1e-3) and 1.9 < k[22] < 2.0
+
+
+def test_phi_rong_tru_phan_ve_tuong():
+    """Nhân theo khối lượng thật, quay cả đợt nhân thêm tỉ số cả đợt / ngày cuối, rồi trừ 67% của phần phí chảy về chính tường."""
+    m = _doc("doc_tu_quay")
+    k = lambda g, s: dict(scenario_id="A", vu_goc="16", gio=g, phan_tuong=s, lt=100.0, chi=10.0)
+    d = pd.DataFrame([k(0, 0.5), k(24, 0.5), k(24, 0.0)])
+    x = m.phi_that(d, {"A": 4.0}, {"16": 0.75})
+    assert x.chi.tolist() == pytest.approx([10 * 4 * .75 * (1 - .67 * .5), 10 * 4 * (1 - .67 * .5), 40])
+    assert x["lt"].tolist() == pytest.approx((110 - x.chi).tolist())
+    assert m.phi_that(d, {"A": 4.0}, {"16": 0.75}, ve_tuong=0.0).chi.tolist() == pytest.approx([30, 40, 40])
