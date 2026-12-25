@@ -122,7 +122,7 @@ def in_kieu(x: pd.DataFrame, chon: list, do: list) -> None:
 def main(tep: str) -> None:
     d = pd.read_csv(tep).copy()
     excess = d["dc_excess_chay" if "dc_excess_chay" in d else "dc_excess"]
-    d = d.assign(lt=excess + d.dc_farm_pnl, loss=d["loss_sau_xa" if "loss_sau_xa" in d else "victim_loss_full"].fillna(0.0))
+    d = d.assign(lt=excess + d.dc_farm_pnl - (d.chi_tu_quay.fillna(0.0) if "chi_tu_quay" in d else 0.0), loss=d["loss_sau_xa" if "loss_sau_xa" in d else "victim_loss_full"].fillna(0.0))
     kich_ban, seed = d.scenario_id.nunique(), sorted(int(s) for s in d.seed.unique())
     print(f"{len(d)} dòng, {kich_ban} kịch bản, seed {seed}")
     chon, do = (seed[:len(seed) // 2], seed[len(seed) // 2:]) if len(seed) > 1 else (seed, seed)

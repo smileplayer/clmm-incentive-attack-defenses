@@ -22,6 +22,7 @@ from agents.do_rong import (
 )
 from agents.wall_an_theo import TIEN_TO as TIEN_TO_THEO, tao_ds as tao_wall_an_theo
 from agents.khoi_luong_nen import KhoiLuongNen
+from agents.tu_quay import TuQuay
 from agents.victim import VictimThichNghi, VictimToanTri, l_v_sao, mau_u_vao, rut_phan_ung
 from defenses.thuong import LichTraThuong, Q_hieu_luc, ten_bien_phap
 from defenses.phat_rut_som import cua_so_phat
@@ -343,6 +344,18 @@ def arb_theo_phi(cfg: dict) -> bool:
     return b
 
 
+def att_tu_quay(cfg: dict) -> float:
+    """Khóa `att_tu_quay` (vắng mặt hoặc 0 = như cũ, log trùng từng bit). Số b > 0: từ lúc dựng tường tới lúc rút, kẻ tấn công tự mua bán trong
+    tick tường b·n_farmers·Q mỗi cửa sổ thưởng; b = 1 bằng khối lượng tối đa mà thưởng tạo ra. Nạn nhân nắm đủ thông tin không tính khối lượng
+    này vào V. Chưa hỗ trợ `san_ngoai`."""
+    b = cfg.get("att_tu_quay", 0.0)
+    if isinstance(b, bool) or not isinstance(b, (int, float)) or not math.isfinite(b) or b < 0:
+        raise ValueError(f"att_tu_quay phải là số hữu hạn ≥ 0: {b!r}")
+    if b and cfg.get("san_ngoai") is not None:
+        raise ValueError("att_tu_quay chưa hỗ trợ sàn ngoài (san_ngoai)")
+    return float(b)
+
+
 def ra_khoi_tick(pool: Pool, gia_ngoai: float) -> bool:
     return tick_chua_gia(pool) != tick_at_sqrt_price(math.sqrt(gia_ngoai))
 
@@ -481,6 +494,7 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
         t0 = tick_at_sqrt_price(z0)
         L_A_eff = cfg["L_A"] * l_tren_von(w_A, z0, t0, vi_tri_A) / l_tren_von(1, z0, t0, vi_tri_A)
     kl_nen = KhoiLuongNen(V_nen / W / n_con, L_min=L_A_eff / 5) if V_nen > 0 else None
+    quay = TuQuay(att_tu_quay(cfg) * cfg["n_farmers"] * cfg["Q"] / W / n_con) if att_tu_quay(cfg) else None
     rui_ro = cfg.get("victim_rui_ro")
     if rui_ro is not None and cfg.get("w_victim") == "tu_chon" and c_von is not None:
         lam = float(rui_ro["lam"])
@@ -660,12 +674,16 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
         for _ in range(n_con - 1):
             if kl_nen is not None:
                 kl_nen.act(t, pool, tt)
+            if quay is not None and att.tick_lower is not None and att.t_rut is None:
+                quay.act(pool, att.tick_lower)
             for a in san_tro_cap:
                 farm(a, t)
             if not att.dang_xa(t):
                 arb.act(t, pool, tt)
         if kl_nen is not None:
             kl_nen.act(t, pool, tt)
+        if quay is not None and att.tick_lower is not None and att.t_rut is None:
+            quay.act(pool, att.tick_lower)
         for a in san_tro_cap:
             farm(a, t)
         if san is not None:
@@ -764,7 +782,7 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
     P_cuoi = pool.sqrt_price ** 2
     chua_chot = {} if T % W == 0 else {
         a.owner: (thuong_att if a.owner == att.owner else thuong)(a.v_thuong) for a in san_tro_cap if a.v_thuong > 0}
-    pool.log.meta = dict(cfg, c_A=att.c_A, seed=seed, V_ky_vong=V_ky_vong, victim_t_vao=list(gio_vao), victim_L_tran=L_tran, Q_eff=Q_eff, subsidy_pending=lich_tra.con_treo(P_cuoi),
+    pool.log.meta = dict(cfg, chi_tu_quay=0.0 if quay is None else quay.chi_phi, vol_tu_quay=0.0 if quay is None else quay.khoi_luong, c_A=att.c_A, seed=seed, V_ky_vong=V_ky_vong, victim_t_vao=list(gio_vao), victim_L_tran=L_tran, Q_eff=Q_eff, subsidy_pending=lich_tra.con_treo(P_cuoi),
                          subsidy_pending_attacker=lich_tra.con_treo(P_cuoi, att.owner),
                          subsidy_chua_chot=sum(chua_chot.values()), subsidy_chua_chot_attacker=chua_chot.get(att.owner, 0.0),
                          subsidy_clawed=lich_tra.da_thu_hoi, attacker_farm_accounts=m_att, t_rut=att.t_rut,

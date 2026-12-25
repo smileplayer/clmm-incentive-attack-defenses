@@ -66,6 +66,7 @@ KIEU.update({f"that_v2_2chieu_gx_{ten}": {**KIEU["that_v2_2chieu_gx"], "cung_eps
 KIEU.update({goc: {**KIEU[goc.replace("_ds", "")], "farm_beta": 0.45} for goc in ("that_v2_2chieu_gx_ds", "that_v2_2chieu_gx_ds_e1", "that_v2_2chieu_gx_ds_e2")})
 KIEU.update({f"{ten}_{dau}": {**KIEU[ten], "nen_theo_vu": dau} for dau in ("nentren", "nenduoi")
              for ten in ("that_v2_2chieu_gx", "that_v2_2chieu_gx_kh", "that_v2_2chieu_gx_kh_ap", "that_v2_2chieu_gx_e1")})
+KIEU.update({f"{ten}_tq{b}": {**KIEU[ten], "att_tu_quay": float(b)} for b in (1, 4) for ten in ("that_v2_2chieu_gx", "that_v2_2chieu_gx_e1")})
 HE_SO_NEN = 1.5
 KIEU_MAC_DINH = ("that", "that_giu_som", "that_bot1", "that_canh_tranh", "that_nen03", "that_tb")
 VU_THAT = ((2, 120, 0.1239, 0), (4, 265, 0.6442, 0), (6, 47, 0.8777, 11), (7, 304, 0.303, 2), (8, 318, 0.0216, 45),

@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from metrics.gd2 import thiet_hai_ca_tick
+from metrics.gd2 import chi_tu_quay, thiet_hai_ca_tick
 
 D = Path(__file__).resolve().parent
 BP = ["tat_w40", "pwrd", "warn40", "tat_thuong", "cap05", "pwr", "dyncap", "cap50", "delay168"]
@@ -47,7 +47,7 @@ def doc_chinh(duoi: str) -> pd.DataFrame:
 def doc_that(kieu: str, ten: list[str]) -> pd.DataFrame:
     d = pd.concat([pd.read_csv(D / t, low_memory=False) for t in ten], ignore_index=True)
     d = d[(d.kieu_tn == kieu) & (d.victim_type == "adaptive") & d.seed.isin(range(4))].drop_duplicates(TNT_K, keep="first")
-    return d.assign(lt=d.dc_excess_chay + d.dc_farm_pnl, loss=thiet_hai_ca_tick(d))
+    return d.assign(lt=d.dc_excess_chay + d.dc_farm_pnl - chi_tu_quay(d), loss=thiet_hai_ca_tick(d))
 
 
 TNT_K = ["scenario_id", "kieu_tn", "m_LA", "bp", "victim_type", "seed"]

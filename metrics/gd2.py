@@ -44,12 +44,17 @@ TOL_LV = 1e-3
 TOL_LOSS = 1.0
 
 
+def chi_tu_quay(d: pd.DataFrame):
+    """Phí kẻ tấn công trả cho khối lượng tự quay, phải trừ khỏi Δ. Lưới không bật cờ này thì 0."""
+    return d["chi_tu_quay"].fillna(0.0) if "chi_tu_quay" in d else 0.0
+
+
 def them_cot(df: pd.DataFrame) -> pd.DataFrame:
     d = df.copy()
     farm = d["attacker_farm_pnl"] if "attacker_farm_pnl" in d else 0.0
     treo = d["attacker_farm_pending"] if "attacker_farm_pending" in d else 0.0
     if "dc_excess" in d:
-        d["loi_tang_them"] = d["dc_excess"] + d["dc_farm_pnl"]
+        d["loi_tang_them"] = d["dc_excess"] + d["dc_farm_pnl"] - chi_tu_quay(d)
         d["loi_tang_them_treo"] = d["loi_tang_them"] + d["dc_farm_treo"].fillna(0.0)
     if "attacker_profit_excess" in d:
         d["loi_tan_cong"] = d["attacker_profit_excess"] + farm

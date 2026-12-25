@@ -15,7 +15,7 @@ K = ["scenario_id", "m_LA", "bp", "victim_type", "seed"]
 def doc(tep: list[str]) -> pd.DataFrame:
     d = pd.concat([pd.read_csv(f) for f in tep], ignore_index=True)
     d = d[d.m_LA <= 1].drop_duplicates(K, keep="first")
-    return d.assign(lt=d.dc_excess + d.dc_farm_pnl, loss=d.victim_loss_full.fillna(0.0))
+    return d.assign(lt=d.dc_excess + d.dc_farm_pnl - (d.chi_tu_quay.fillna(0.0) if "chi_tu_quay" in d else 0.0), loss=d.victim_loss_full.fillna(0.0))
 
 
 def chon_co(x: pd.DataFrame, chon: list[int], do: list[int]) -> pd.DataFrame:

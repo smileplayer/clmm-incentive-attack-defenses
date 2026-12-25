@@ -9,6 +9,7 @@ import time
 import warnings
 from pathlib import Path
 
+from agents.tu_quay import CHU as CHU_TU_QUAY
 from scenarios.batch import FILE_TO_HOP, MUC, cau_hinh, cau_hinh_bien_the, to_hop_rq1
 from scenarios.ghi_csv import cat_dong_cut, doc_dong_du
 from scenarios.hieu_chinh import LV_chia_LA, do_sap
@@ -147,7 +148,7 @@ TDSC_CHE_DO = ("tdsc", "tdsc_wid", "tdsc_cu", "tdsc_heso", "tdsc_nn", "tdsc_H")
 COT_C_V_GOP = "he_so_c_V_thich_nghi"
 COT_ARB_TRUOC = "arb_truoc_nn"
 CO_THEM = {"farmer_hai_chieu": "_2chieu", "gia_ngoai_luc_xa": "_gx", "victim_chi_nap": "_cn", "victim_cung_e1": "_e1",
-           "farmer_khu_hoi": "_kh", "arb_theo_phi": "_ap"}
+           "farmer_khu_hoi": "_kh", "arb_theo_phi": "_ap", "tu_quay1": "_tq1", "tu_quay4": "_tq4", "tu_quay10": "_tq10"}
 
 
 def file_phan(out: Path, i: int) -> Path:
@@ -198,7 +199,7 @@ def kiem_co_them(out, cot: list | None, them_co=()) -> None:
 
 def doc_co_tuong(f, bien_the: str, c_V_gop: bool = False, arb_truoc: bool = False, them_co=()) -> dict[tuple[str, str], float]:
     """Cỡ tường m_LA kẻ tấn công tự chọn cho mỗi (kịch bản, nạn nhân), từ CSV lưới --F_pwr đo cùng cờ: m có Δ trung bình
-    (dc_excess + dc_farm_pnl) lớn nhất trên seed 0–4 khi không phòng thủ, hòa thì lấy m nhỏ hơn. Cặp chưa đủ seed 0–4 ở
+    (dc_excess + dc_farm_pnl − chi_tu_quay) lớn nhất trên seed 0–4 khi không phòng thủ, hòa thì lấy m nhỏ hơn. Cặp chưa đủ seed 0–4 ở
     mọi m của file thì bỏ, để `danh_sach_viec` báo thiếu."""
     with Path(f).open(encoding="utf-8", newline="") as fh:
         rd = csv.DictReader(fh)
@@ -211,6 +212,7 @@ def doc_co_tuong(f, bien_the: str, c_V_gop: bool = False, arb_truoc: bool = Fals
         raise ValueError(f"{f}: cột {COT_ARB_TRUOC} không khớp arb_truoc = {arb_truoc} đang chạy")
     kiem_co_them(f, cot, them_co)
     d = {(r["scenario_id"], r["victim_type"], float(r["m_LA"]), int(r["seed"])): float(r["dc_excess"] or NAN) + float(r["dc_farm_pnl"] or NAN)
+         - float(r.get("chi_tu_quay") or 0.0)
          for r in dong if r["bp"] == "khong"}
     muc, chon = sorted({k[2] for k in d}), {}
     for cap in dict.fromkeys(k[:2] for k in d):
@@ -328,7 +330,7 @@ def phat_lai_ban_thang(df, owner: str = "attacker:0", c_A: float | None = None) 
         if r.kind == "swap":
             xuong = r.amount0 > 0
             v = float(r.amount0 if xuong else r.amount1)
-            if v <= 0:
+            if v <= 0 or r.owner == CHU_TU_QUAY:
                 continue
             la_farm = (not xuong) and (str(r.owner).startswith("farmer:") or r.owner == owner)
             if la_farm and "pe_farmer" in meta and not math.isnan(P_cf_truoc):
@@ -457,7 +459,10 @@ def dong_ket_qua(vu: dict, bp: str, victim: str, seed: int, farm_share: float | 
         raise ValueError("chỉ đặt một trong hai khóa _ne và _ne_ghep")
     ba_gia = cfg_them.pop("_ba_gia", False)
     cung_e1 = cfg_them.pop("victim_cung_e1", False)
-    cfg.update(cfg_them)
+    tu_quay = [b for b in (1, 4, 10) if cfg_them.pop(f"tu_quay{b}", False)]
+    if len(tu_quay) > 1:
+        raise ValueError(f"chỉ bật một mức tự quay: {tu_quay}")
+    cfg.update(cfg_them, **({"att_tu_quay": float(tu_quay[0])} if tu_quay else {}))
     if cung_e1:
         s = 1 / math.sqrt(cfg["k"]) - 1
         cfg["victim_cung"] = {"eps": 1.0, "S0": s * L_A_goc, "q": 1 + s}
@@ -500,7 +505,8 @@ def dong_ket_qua(vu: dict, bp: str, victim: str, seed: int, farm_share: float | 
                                     "chuan_bi": NAN if m["attacker_chuan_bi"] is None else m["attacker_chuan_bi"]}),
          "pwr_giu_tuong": NAN if m.get("pwr_giu_lai") is None else m["pwr_giu_lai"]["tuong"],
          "pwr_giu_tong": NAN if m.get("pwr_giu_lai") is None else m["pwr_giu_lai"]["tong"],
-         "vol_tong": sw.amount1.abs().sum()}
+         "vol_tong": sw.amount1.abs().sum(),
+         **({"chi_tu_quay": m["chi_tu_quay"], "vol_tu_quay": m["vol_tu_quay"]} if cfg.get("att_tu_quay") else {})}
     if cfg.get("victim_vao_that"):
         mv = df[(df.role == "victim") & (df.kind == "mint")]
         r.update(n_nn_vao=int(mv.owner.nunique()), n_nn_mint=int(len(mv)),
@@ -550,11 +556,12 @@ def dong_ket_qua(vu: dict, bp: str, victim: str, seed: int, farm_share: float | 
 
 
 def ti_so_kich_ban(vu: dict, bien_the: str = "goc", cfg_them: dict | None = None) -> float:
-    """Tỉ số V_gộp/V_farmer của kịch bản, đo ở lượt có kẻ tấn công, không biện pháp, kẻ tấn công không farm."""
+    """Tỉ số V_gộp/V_farmer của kịch bản, đo ở lượt có kẻ tấn công, không biện pháp, kẻ tấn công không farm và không tự quay
+    khối lượng: chi phí vốn của LP không phụ thuộc cách kẻ tấn công đánh."""
     from scenarios.hieu_chinh_V import ti_so_V_gop
     cfg = cau_hinh(vu) if bien_the == "goc" else cau_hinh_bien_the(vu, bien_the)
     cfg["L_A"] = cfg["L_A"] * float(vu.get("_m_LA", 1.0))
-    cfg.update({k: v for k, v in (cfg_them or {}).items() if not k.startswith("_")}, khong_ke_tan_cong=False)
+    cfg.update({k: v for k, v in (cfg_them or {}).items() if not k.startswith("_") and "tu_quay" not in k}, khong_ke_tan_cong=False)
     return ti_so_V_gop(cfg)
 
 
@@ -939,6 +946,8 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--farmer_hai_chieu", action="store_true", help="farmer trả phí cả lượt mua lẫn lượt bán lại (chưa dùng được khi kẻ tấn công cày thưởng); file ra thêm đuôi _2chieu")
     ap.add_argument("--gia_ngoai_luc_xa", action="store_true", help="arbitrageur kéo giá bể về giá ngoài ngay trước lệnh xả; file ra thêm đuôi _gx")
     ap.add_argument("--farmer_khu_hoi", action="store_true", help="farmer bán lại ngay trong bể số token vừa mua (cần --farmer_hai_chieu); file ra thêm đuôi _kh")
+    for b in (1, 4, 10):
+        ap.add_argument(f"--tu_quay{b}", action="store_true", help=f"kẻ tấn công tự quay {b} lần khối lượng do thưởng tạo ra, trả phí hai lượt; file ra thêm đuôi _tq{b}")
     ap.add_argument("--arb_theo_phi", action="store_true", help="arbitrageur chỉ giao dịch phần có lời sau phí; file ra thêm đuôi _ap")
     ap.add_argument("--victim_chi_nap", action="store_true", help="nạn nhân chỉ nạp thêm, không rút bớt cho tới khi tường rút; file ra thêm đuôi _cn")
     ap.add_argument("--victim_cung_e1", action="store_true", help="nạn nhân theo đường cung co giãn 1 thay cho Lemma 4; file ra thêm đuôi _e1")
