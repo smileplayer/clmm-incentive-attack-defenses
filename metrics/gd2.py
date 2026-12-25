@@ -349,6 +349,16 @@ def kiem_don_dieu(df: pd.DataFrame, cot: str = "loi_tang_them", B: int = B_MAC_D
     return pd.DataFrame(gop), pd.DataFrame(vu)
 
 
+def thiet_hai_ca_tick(df: pd.DataFrame) -> pd.Series:
+    """Thiệt hại nạn nhân quy về cả tick: thanh khoản còn kẹt lúc rút tường nhân với phần mất khi tick đổi trọn từ token1 sang token0 ở giá sau
+    sập; cột `L_A` đã nhân cỡ tường `m_LA`; lượt sập dưới 10% tính 0. `victim_loss_full` so với giữ token đã nạp nên nạn nhân nạp toàn token0 thì gần như không mất gì; giá đứng
+    ở mép dưới tick lúc nạp hay ở giữa tick là do biện pháp đổi chỗ dừng của farmer, không phải do biện pháp bảo vệ được ai."""
+    z = math.sqrt(1.0001)
+    L = (df["LV_chia_LA"].fillna(0.0) * df["L_A"]).clip(lower=0.0)
+    s = 1 + df["do_sap"].fillna(0.0)
+    return (L * ((z - 1) - s.clip(0, 1) * (1 - 1 / z))).where(s <= 0.9, 0.0)
+
+
 def chon_LA(df: pd.DataFrame, muc_tieu: str = "loi_tang_them") -> pd.DataFrame:
     d = them_cot(df) if muc_tieu not in df else df.copy()
     tv = d.groupby(["scenario_id", "bp", "victim_type", "m_LA"])[muc_tieu].median().reset_index()

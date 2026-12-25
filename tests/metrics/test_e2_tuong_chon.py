@@ -40,4 +40,6 @@ def test_khoa_theo_tuong_tu_chon_khop_so_da_bao():
     assert k["cutAdaptPwr"] == pytest.approx(0.60, abs=0.01) and k["cutAdaptCfive"] == pytest.approx(0.58, abs=0.01)
     assert k["cutAdaptWrn"] == pytest.approx(0.82, abs=0.01) and k["cutAdaptPwrd"] == pytest.approx(0.90, abs=0.01)
     assert k["volLossNoCfive"] == pytest.approx(0.75, abs=0.01) and k["volIndNoPwr"] == pytest.approx(0.066, abs=0.01)
+    assert k["lossTickPwr"] == pytest.approx(0.55, abs=0.02) and k["lossTickPwrd"] == pytest.approx(0.88, abs=0.02)
+    assert k["lossTickPwr"] < k["lossCutPwr"] and "lossTickPen" not in k
     assert "cutAdaptPen" not in k and "volLossNoPen" not in k

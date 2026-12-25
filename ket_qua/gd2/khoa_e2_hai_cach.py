@@ -15,7 +15,7 @@ from metrics.gd2 import them_cot
 D = "ket_qua/gd2/tomtat_{}_f001_sau045_that_s5_{}cVgop_at_2chieu_gx.csv"
 VAO, CHON = D.format("tdsc", ""), [D.format("F", "v5_"), D.format("Fpwr", "")]
 HANG = {"cap50": "Cfifty", "cap05": "Cfive", "delay168": "Dly", "warn40": "Wrn", "dyncap": "Dyn", "pwr": "Pwr", "pwrd": "Pwrd"}
-COT = ("cutOmni", "cutAdapt", "ciLo", "ciHi", "lossCut", "rewSaved", "volLossAtt", "volLossNo", "volIndNo", "crash", "obsRet")
+COT = ("cutOmni", "cutAdapt", "ciLo", "ciHi", "lossCut", "lossTick", "rewSaved", "volLossAtt", "volLossNo", "volIndNo", "crash", "obsRet")
 
 if __name__ == "__main__":
     hai = {"cỡ tường cố định": khoa_e2(them_cot(pd.read_csv(VAO, low_memory=False))), "kẻ tấn công tự chọn cỡ tường": khoa_e2_chon(CHON, VAO)}

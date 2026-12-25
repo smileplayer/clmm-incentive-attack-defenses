@@ -5,7 +5,7 @@
 - Khoảng 95%: bootstrap cụm hai tầng (lấy lại kịch bản, rồi lấy lại seed trong từng kịch bản), B = 2000, seed 2026.
 - Ánh xạ cột (khớp bản hội nghị, kiểm trên lượt thử 30 kịch bản × seed 0):
   cut* / ciLo*, ciHi*: `loi_tang_them` (Δ); lossCut*: `victim_loss_full`, chỉ các cặp mà cả hai lượt đều sập ≥ 10%
-  (lượt không sập để trống, như bản hội nghị); rewSaved*: `subsidy_total`; volLossAtt* / volLossNo*: `vol_farmer` (khối
+  (lượt không sập để trống, như bản hội nghị); lossTick*: `thiet_hai_ca_tick`, dùng thay lossCut* khi tường nhỏ hơn cỡ đầy đủ; rewSaved*: `subsidy_total`; volLossAtt* / volLossNo*: `vol_farmer` (khối
   lượng do thưởng tạo ra; Đức chốt 07/12, khác cột Volume = vol_tong của bản hội nghị vì ở bể không kẻ tấn công dòng nền
   lấn át vol_tong), so bể bị tấn công / cùng bể không kẻ tấn công; các khoá này trên nạn nhân fee-chasing
   (`adaptive`) như bảng bản hội nghị; volIndNo*: `mat_do_thuong`, chỉ có khi bảng có mốc `tat_thuong` (25/12, đề xuất
@@ -30,6 +30,8 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+
+from metrics.gd2 import thiet_hai_ca_tick
 
 B_E2, SEED_E2 = 2000, 2026
 BP_GOC = "khong"
@@ -109,6 +111,8 @@ def khoa_e2(df: pd.DataFrame, B: int = B_E2, seed: int = SEED_E2, pwrd: str = "p
         k[f"cutAdapt{ten}"], k[f"ciLo{ten}"], k[f"ciHi{ten}"] = giam_ghep_cap(df, "loi_tang_them", bp, FEE_CHASING,
                                                                             B=B, seed=seed)
         k[f"lossCut{ten}"] = giam_ghep_cap(df, "victim_loss_full", bp, FEE_CHASING, B=0, bo_nan=True)[0]
+        if {"LV_chia_LA", "L_A", "do_sap"} <= set(df.columns):
+            k[f"lossTick{ten}"] = giam_ghep_cap(df.assign(loss_ca_tick=thiet_hai_ca_tick(df)), "loss_ca_tick", bp, FEE_CHASING, B=0)[0]
         k[f"rewSaved{ten}"] = giam_ghep_cap(df, "subsidy_total", bp, FEE_CHASING, B=0)[0]
         k[f"volLossAtt{ten}"] = giam_ghep_cap(df, "vol_farmer", bp, FEE_CHASING, B=0)[0]
         if co_khong_att:

@@ -64,6 +64,9 @@ KIEU.update({f"{ten}_ap": {**KIEU[ten], "arb_theo_phi": True} for ten in ("that_
 KIEU["that_v2_2chieu_gx_cn"] = {**KIEU["that_v2_2chieu_gx"], "victim_chi_nap": True}
 KIEU.update({f"that_v2_2chieu_gx_{ten}": {**KIEU["that_v2_2chieu_gx"], "cung_eps": e} for ten, e in (("e05", 0.5), ("e1", 1.0), ("e2", 2.0))})
 KIEU.update({goc: {**KIEU[goc.replace("_ds", "")], "farm_beta": 0.45} for goc in ("that_v2_2chieu_gx_ds", "that_v2_2chieu_gx_ds_e1", "that_v2_2chieu_gx_ds_e2")})
+KIEU.update({f"{ten}_{dau}": {**KIEU[ten], "nen_theo_vu": dau} for dau in ("nentren", "nenduoi")
+             for ten in ("that_v2_2chieu_gx", "that_v2_2chieu_gx_kh", "that_v2_2chieu_gx_kh_ap")})
+HE_SO_NEN = 1.5
 KIEU_MAC_DINH = ("that", "that_giu_som", "that_bot1", "that_canh_tranh", "that_nen03", "that_tb")
 VU_THAT = ((2, 120, 0.1239, 0), (4, 265, 0.6442, 0), (6, 47, 0.8777, 11), (7, 304, 0.303, 2), (8, 318, 0.0216, 45),
            (14, 5, 0.932, 1), (15, 19, 0.8251, 57), (16, 107, 0.188, 1), (20, 113, 0.9102, 4), (21, 93, 0.7072, 0),
@@ -170,6 +173,20 @@ def c_V_voi_bot(cfg: dict, r: float, n: int = 1) -> float:
     return cfg["c_V"] * (1 + r + s * (n - 1) / n) / (cfg["k"] * (1 + r + s) ** 2)
 
 
+def co_nen_theo_vu(vu_id: str, goc: dict, dau: str, moc: str) -> float:
+    """Cỡ lệnh nền để phần phí không vì thưởng trong tick tường bằng số đo 24 giờ trước lúc rút của vụ thật. nentren: mọi giao dịch không phải
+    ví farm (cận trên, vì gồm cả bot chênh lệch giá); nenduoi: chỉ ví giao dịch một chiều. HE_SO_NEN: trên lưới gốc, tỉ số phí nền trên phí
+    farm đo được gấp 1,5 lần tỉ số tính từ tham số, vì farmer không mua hết Q và giá ngoài trôi cũng sinh giao dịch."""
+    o = _do_nen_luc_rut()[vu_con_tuong(vu_id, moc)["vu_id"]]
+    r = o[{"nentren": "khac_24h", "nenduoi": "mot_chieu_24h"}[dau]] / (o["khac_24h"] + o["farm_24h"])
+    return r / (1 - r) / HE_SO_NEN * goc["n_farmers"] * goc["Q"] / (12 * goc["bg_rate"] * math.exp(0.125))
+
+
+@lru_cache(maxsize=1)
+def _do_nen_luc_rut() -> dict:
+    return json.loads((Path(__file__).resolve().parents[1] / "ket_qua/that/phan_ung_lp/nen_luc_rut_v2.json").read_text(encoding="utf-8"))
+
+
 def cfg_kieu(vu: dict, kieu: str, bien_the: str) -> dict:
     """cfg thêm của một kiểu. L của bot theo L_A gốc, không theo cỡ tường kẻ tấn công chọn.
 
@@ -180,11 +197,13 @@ def cfg_kieu(vu: dict, kieu: str, bien_the: str) -> dict:
     ten, lich = them.pop("lp_bot", None), them.pop("lich_that", False)
     duong, moc = them.pop("tuong_that", None), them.pop("moc_nn", "")
     nen_truoc, eps = them.pop("nen_truoc", False), them.pop("cung_eps", None)
-    farm_beta = them.pop("farm_beta", None)
+    farm_beta, nen_theo_vu = them.pop("farm_beta", None), them.pop("nen_theo_vu", None)
     doi_k, nhan_nen = them.pop("k_that", False) or duong is not None, them.pop("nhan_nen", None)
     goc = cau_hinh(vu) if bien_the == "goc" else cau_hinh_bien_the(vu, bien_the)
     if nhan_nen is not None:
         them["bg_size"] = nhan_nen * goc["bg_size"]
+    if nen_theo_vu is not None:
+        them["bg_size"] = co_nen_theo_vu(vu["id"], goc, nen_theo_vu, moc)
     if doi_k:
         x = None if duong is None else vu_con_tuong(vu["id"], moc)
         k = k_that(vu["id"]) if x is None else _k_tu_s(x["s"], x["tre"])
