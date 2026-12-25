@@ -382,7 +382,7 @@ Theo Lemma 4, cảnh báo thêm khoảng 0,65–1,25 lần tỉ lệ này. Với
 | trên 33% | +36 | +29 | +34 | +26 |
 
 - Chỗ PWR+D kém bỏ thưởng đều là tường giữ quá 168 giờ, vì lúc đó tường đã đủ già để PWR trả thưởng trở lại. Cũng ở nhóm này PWR kém cap05 từ 11 tới 41 điểm; giữ không quá 168 giờ thì PWR ngang hoặc hơn.
-- Con số 10% là nội suy: nhóm 10–33% chỉ có 14 trên 90 điểm đo. Nó cũng dùng hệ số cảnh báo 4. Với hệ số 1,5 thì PWR+D kém bỏ thưởng 13–18 điểm khi tỉ lệ quanh 20%, từ −8 tới +9 điểm quanh 35%, và hơn 10–16 điểm quanh 54%.
+- Con số 10% là nội suy: nhóm 10–33% chỉ có 14 trên 90 điểm đo. Nó cũng dùng hệ số cảnh báo 4. Với hệ số 1,5 thì phải tách theo giờ giữ tường. Tường giữ tới 168 giờ: PWR+D hơn bỏ thưởng 8–19 điểm ở mọi nhóm tỉ lệ. Tường giữ lâu hơn: kém 19–24 điểm khi tỉ lệ dưới 30%, từ −9 tới 0 điểm ở 30–40%, từ −1 tới +10 điểm khi trên 40%; mỗi nhóm chỉ 4–6 kịch bản nên chưa phân biệt được với 0.
 - Câu "nạn nhân nắm đủ thông tin thì bỏ thưởng cắt 100%" là do cách cài: mô hình cho họ chỉ đếm khối lượng của farmer, bỏ qua giao dịch nền. Cho họ đếm cả nền thì bỏ thưởng còn cắt 79% khi nền chiếm 20% và 63% khi nền chiếm 35%, thêm cảnh báo thì 98% và 92% (8 kịch bản, 1 seed). Không viết 100% như một kết quả.
 
 **Các câu phải bỏ:** "PWR+D hơn bỏ thưởng" nếu không ghi điều kiện, và "chỉ biện pháp có cảnh báo mới vượt được bỏ thưởng".
@@ -393,62 +393,57 @@ Theo Lemma 4, cảnh báo thêm khoảng 0,65–1,25 lần tỉ lệ này. Với
 
 ## 18. Kẻ tấn công tự mua khối lượng
 
-> **Đang sửa, chưa trích số ở mục này.** Vòng soát 5 thấy khối lượng mỗi ngày so với cỡ tường ở mô phỏng nhỏ hơn 8 vụ thật 7,5–118 lần, nên chi phí tự quay ở các bảng dưới bị tính quá rẻ. Tính theo khối lượng thật thì bỏ thưởng còn cắt khoảng 24–38%, không phải −7%. Bảng mới đang chạy.
+Mọi bảng ở trên ngầm cho rằng kẻ tấn công chỉ dùng khối lượng do ví cày tạo ra. Bỏ giả định đó thì các biện pháp giảm thưởng mất phần lớn tác dụng.
 
-Mọi bảng ở trên ngầm cho rằng kẻ tấn công chỉ dùng khối lượng do ví cày tạo ra. Bỏ giả định đó thì kết luận về các biện pháp giảm thưởng đổi hẳn.
+*(Sửa 25/12: bản đầu của mục này tính chi phí tự quay quá rẻ và ghi "−22% tới −2%". Đừng dùng các số đó.)*
 
-**Cách đánh.** Trong lúc tường đứng, kẻ tấn công tự mua rồi bán lại ngay trong tick tường. Giá về chỗ cũ, họ chỉ mất hai lần phí, và không xin thưởng nên không luật thưởng nào chặn được. LP chạy theo phí thấy phí cao và nạp vào như thường. Cờ trong code: `--tu_quay1`, `--tu_quay4`, `--tu_quay10`, quay bằng 1, 4 hoặc 10 lần khối lượng tối đa mà thưởng tạo ra.
+**Cách đánh.** Trong lúc tường đứng, kẻ tấn công tự mua rồi bán lại ngay trong tick tường. Giá về chỗ cũ, họ chỉ mất hai lần phí, và không xin thưởng nên không luật thưởng nào chặn được. LP chạy theo phí thấy phí cao và nạp vào như thường.
 
-**Mức cắt Δ so với cuộc tấn công thường khi không phòng thủ.** Kẻ tấn công chọn cùng lúc cỡ tường và mức quay, chi phí quay đã trừ vào Δ. 30 kịch bản, 4 seed, 87.360 lượt:
+**Chi phí tính theo vụ thật.** Khối lượng mỗi ngày so với cỡ tường ở 8 vụ thật lớn hơn trong mô phỏng từ 6 tới 576 lần, tùy kịch bản. Lượng LP nạp vào không đổi theo tỉ lệ này: thử nhân cả khối lượng và chi phí vốn với 20 thì Δ là 2.304 và 2.303. Chi phí quay thì tăng đúng theo tỉ lệ, nên bảng dưới đã nhân lại chi phí quay theo khối lượng thật của từng vụ.
 
-| | Quay tối đa | tắt thưởng + cảnh báo | PWR+D | warn40 | tắt thưởng | cap05 | PWR |
-|---|---|---|---|---|---|---|---|
-| Bảng của bài, Lemma 4 | 0 | 90% | 90% | 81% | 61% | 60% | 61% |
-| | 1 lần | 77% | 76% | 64% | **−2%** | −4% | −3% |
-| | 4 lần | 40% | 39% | 26% | −127% | −128% | −130% |
-| | 10 lần | −17% | −18% | −30% | −177% | −178% | −178% |
-| Bảng của bài, ε = 1 | 0 | 65% | 64% | 51% | 32% | 29% | 31% |
-| | 1 lần | 46% | 45% | 35% | **−5%** | −7% | −7% |
-| | 4 lần | 22% | 20% | 13% | −54% | −54% | −56% |
-| | 10 lần | 4% | 2% | −4% | −94% | −94% | −96% |
-| Lưới sát thật, Lemma 4 | 0 | 91% | 88% | 76% | 60% | 58% | 46% |
-| | 1 lần | 75% | 71% | 59% | **−7%** | −8% | −22% |
-| | 4 lần | 32% | 27% | 16% | −101% | −102% | −112% |
-| Lưới sát thật, ε = 1 | 0 | 72% | 66% | 52% | 40% | 38% | 29% |
-| | 1 lần | 51% | 48% | 39% | **−3%** | −4% | −12% |
-| | 4 lần | 21% | 19% | 13% | −53% | −53% | −59% |
+**Mức cắt Δ so với hiện nay** (hiện nay là không phòng thủ và không ai tự quay). Lưới sát thật, 30 kịch bản, 4 seed. Kẻ tấn công chọn cỡ tường, mức quay và số giờ quay có lợi nhất:
 
-Số âm nghĩa là kẻ tấn công lời hơn cả lúc chưa có phòng thủ, vì họ tạo được nhiều khối lượng hơn mức thưởng tạo ra.
+| | Kẻ tấn công được làm gì | tắt thưởng + cảnh báo | PWR+D | tắt thưởng | PWR |
+|---|---|---|---|---|---|
+| Lemma 4 | không tự quay | 91% | 88% | 60% | 46% |
+| | quay cả đợt giữ tường, tới 1 lần | 91% | 88% | 43% | 26% |
+| | tự chọn số giờ cuối, tới 1 lần | 80% | 77% | **5%** | −4% |
+| | tự chọn số giờ cuối, tới 4 lần | 45% | 42% | −75% | −82% |
+| ε = 1 | không tự quay | 72% | 66% | 40% | 29% |
+| | quay cả đợt giữ tường, tới 1 lần | 70% | 64% | 31% | 19% |
+| | tự chọn số giờ cuối, tới 1 lần | 57% | 54% | **6%** | 0% |
+| | tự chọn số giờ cuối, tới 4 lần | 35% | 33% | −34% | −38% |
 
-![Mức cắt Δ theo mức tự quay tối đa](ket_qua/gd2/hinh_tu_quay.png)
+"1 lần" là bằng trần khối lượng mà thưởng trả, sinh phí gấp khoảng 1,25 lần phí mà ví cày thật sự tạo ra. "Số giờ cuối" là 24 giờ, 72 giờ hoặc cả đợt. Số âm nghĩa là kẻ tấn công lời hơn hiện nay.
 
-**So với kẻ tấn công cũng được tự quay khi không phòng thủ:**
+![Mức cắt Δ khi kẻ tấn công tự mua khối lượng](ket_qua/gd2/hinh_tu_quay.png)
 
-| Quay tối đa | tắt thưởng + cảnh báo | PWR+D | warn40 | tắt thưởng | cap05 | PWR |
-|---|---|---|---|---|---|---|
-| 1 lần, bốn bảng | 58–85% | 57–85% | 49–77% | 18–35% | 16–34% | 11–34% |
-| 4 lần, bốn bảng | 52–76% | 51–76% | 47–71% | 7–10% | 7–9% | 3–9% |
-| 10 lần, hai bảng của bài | 53–59% | 52–59% | 49–55% | 4–5% | 3–5% | 4% |
+**Hai dòng giữa là hai đầu của một điều chưa biết.** Chỉ quay 24 giờ cuối rẻ hơn nhiều, nhưng nó chỉ có tác dụng nếu LP kịp nạp đủ trong 24 giờ. Mô phỏng cho LP làm được việc đó. Ở vụ thật, LP vào rải suốt đợt giữ tường, một nửa vào trước mốc 39% thời gian. Sự thật nhiều khả năng nằm giữa hai dòng, nên chỉ viết những gì đúng ở cả hai.
 
-**Chi phí nhỏ.** Ở bảng của bài, quay 1 lần tốn trung bình 50–82 token1, trong khi Δ khoảng 1.200. Ở 8 vụ thật, tự mua đúng bằng khối lượng đang có thì mỗi ngày tốn (đã trừ phần phí chảy về chính tường):
+**So với kẻ tấn công cũng được tự quay khi không phòng thủ**, tới 1 lần, cả hai đầu và cả hai mô hình LP: hai biện pháp có cảnh báo cắt 61–92%, tắt thưởng cắt 21–49%, PWR 15–34%.
+
+**Chi phí ở từng vụ thật**, nếu tự mua đúng bằng khối lượng ví cày của ngày cuối, so với phần nạn nhân có thể mất:
 
 | Vụ | 4 | 7 | 8 | 16 | 20 | 21 | 22 | 23 |
 |---|---|---|---|---|---|---|---|---|
-| Chi phí mỗi ngày, % phần nạn nhân có thể mất | 0,8% | 32% | 1,4% | 0,8% | 1,2% | 1,0% | 0,4% | 12% |
+| Quay một ngày | 5% | 38% | 1% | 1% | 32% | 9% | 1% | 17% |
+| Quay cả đợt | 65% | 534% | 17% | 3% | 168% | 34% | 23% | 71% |
 
-**Ngoài đời chưa thấy ai làm.** Ví kẻ tấn công trong danh sách của Lu et al. chỉ chiếm 0–0,5% khối lượng ở tick tường trong 24 giờ cuối. Điều này dễ hiểu vì ví cày đang tạo khối lượng miễn phí cho họ. Lu et al. cũng không thấy vụ nào ở 5 pool không có thưởng. Vậy đây là phản ứng có thể xảy ra sau khi sàn bỏ thưởng, chưa phải điều đã quan sát được.
+Ở vụ 7 và 23, trong mô phỏng tự quay không đáng tiền ở mọi trường hợp đã thử: tắt thưởng vẫn cắt nguyên như khi không ai quay.
 
-**Chỉ đổi mục 17 ở một điểm:** khi kẻ tấn công được tự quay thì tỉ lệ giao dịch không vì thưởng không còn quyết định nữa. Thử ở tỉ lệ 6% (8 kịch bản, 1 seed): bỏ thưởng cắt 95% nếu không ai quay, còn −1% nếu quay 1 lần; PWR+D từ 100% còn 79%.
+**Ngoài đời chưa thấy ai làm.** Ví kẻ tấn công trong danh sách của Lu et al. chiếm nhiều nhất 0,5% khối lượng ở tick tường trong 24 giờ cuối (vụ 16 không có ví nào trong danh sách nên không kết luận được). Điều này dễ hiểu vì ví cày đang tạo khối lượng miễn phí cho họ. Đây là phản ứng có thể xảy ra sau khi sàn bỏ thưởng, chưa phải điều đã quan sát được.
 
 **Các câu viết được:**
 
-- Giảm hoặc bỏ thưởng chỉ có tác dụng khi kẻ tấn công không tự trả tiền tạo khối lượng. Tự mua đúng bằng khối lượng mà thưởng tạo ra là đủ đưa Δ về mức ban đầu. Đúng ở cả bốn bảng.
-- Với cùng quyền tự quay, chỉ biện pháp có cảnh báo còn cắt được khoảng một nửa trở lên.
-- Cảnh báo cũng không phải lời giải trọn vẹn: quay 4 lần thì còn cắt 13–40% so với hiện nay, quay 10 lần thì gần như hết.
+- Khi kẻ tấn công chịu tự trả tiền tạo khối lượng bằng mức thưởng, tắt thưởng chỉ còn cắt 5–43% Δ thay vì 40–60%, còn PWR từ −4% tới 26%.
+- Hai biện pháp có cảnh báo hệ số 4 vẫn cắt 54–91% trong cùng điều kiện, và hơn tắt thưởng ở cả hai đầu, cả hai mô hình LP.
+- Cảnh báo không phải lời giải trọn vẹn: nếu kẻ tấn công quay tới 4 lần và chọn được giờ thì còn cắt 33–45%.
 
-**Giới hạn phải ghi:** mô phỏng không cho ai phát hiện khối lượng tự quay, nạn nhân không bị giới hạn vốn, và hệ số cảnh báo 4 vẫn là giả định. Một luật nhận ra vài ví mua bán vòng trong tick tường sẽ làm cách đánh này khó hơn; mình chưa mô phỏng.
+**Các câu không được viết:** "tự mua bằng khối lượng thưởng là đủ đưa Δ về mức ban đầu" (chỉ đúng khi LP nạp kịp trong 24 giờ), và "chi phí tự quay chỉ 4–7% Δ" (số đó ở quy mô khối lượng của mô phỏng).
 
-**Chốt tạm:** giữ bảng chính với kẻ tấn công không tự quay (đúng với những gì quan sát được), thêm một đoạn "kẻ tấn công thích nghi" có bảng đầu tiên ở trên, và mọi câu về bỏ thưởng, trần, PWR trong tóm tắt phải kèm điều kiện này. Bảng đầy đủ kèm khoảng tin cậy: `ket_qua/gd2/doc_tu_quay.txt`.
+**Giới hạn phải ghi:** mô phỏng không cho ai phát hiện khối lượng tự quay, nạn nhân không bị giới hạn vốn, hệ số cảnh báo 4 vẫn là giả định. Bảng chính của bài không gắn với vụ thật nào nên không tính được chi phí thật; bảng của nó ở cuối `doc_tu_quay.txt` chỉ dùng như trường hợp khối lượng rất rẻ.
+
+**Chốt tạm:** giữ bảng chính với kẻ tấn công không tự quay (đúng với những gì quan sát được), thêm một đoạn "kẻ tấn công thích nghi" có bảng ở trên, và mọi câu về bỏ thưởng, trần, PWR trong tóm tắt phải kèm điều kiện này. Bảng đầy đủ kèm khoảng tin cậy và từng vụ: `ket_qua/gd2/doc_tu_quay.txt`.
 
 ## Ghi vào phần hạn chế, không cần họp
 

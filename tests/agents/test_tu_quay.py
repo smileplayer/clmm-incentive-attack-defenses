@@ -215,3 +215,29 @@ def test_quy_mo_khoi_luong_theo_vu():
     assert lam == pytest.approx(V / (c["n_farmers"] * c["Q"] / c["L_A"]), rel=1e-12) and lam > 4
     assert m.doi_chi_phi(d, {VU["id"]: lam})["lt"].tolist() == pytest.approx([100 + 2 - 2 * lam])
     assert m.doi_chi_phi(d, {VU["id"]: lam}).chi.tolist() == pytest.approx([2 * lam])
+
+
+def test_chon_ca_so_gio_quay():
+    d = pd.DataFrame([dict(scenario_id="A", vu_goc="A", bp="khong", quay=k, gio=g, m_LA=1.0, seed=s, lt=x, loss=0.0)
+                      for k, g, a, z in ((0, 0, 10, 11), (1, 0, 12, 13), (1, 24, 14, 15), (0.25, 24, 13, 99)) for s, x in ((0, a), (1, z))])
+    t = _doc("doc_tu_quay").chon(d, 4, [0], [1])
+    assert t[["quay", "gio", "lt"]].to_numpy().tolist() == [[1, 24, 15]]
+
+
+def test_phi_quay_tren_phi_do_thuong():
+    """Quay ở mức 1 (trần thưởng) sinh phí gấp mấy lần phí do thưởng, ở cỡ tường gốc: farmer chịu trượt giá nên cày ít hơn trần."""
+    k = lambda bp, m, p: dict(scenario_id="A", bp=bp, m_LA=m, seed=0, phi_tuong=p)
+    goc = pd.DataFrame([k("khong", 1, 10.0), k("tat_thuong", 1, 2.0), k("khong", .5, 99.0), k("tat_thuong", .5, 1.0)])
+    quay = pd.DataFrame([k("tat_thuong", 1, 12.0), k("tat_thuong", .5, 50.0)])
+    assert _doc("doc_tu_quay").phi_tren_thuong(goc, quay).to_dict() == {"A": pytest.approx(1.25)}
+
+
+def test_he_so_chi_phi_luu_san():
+    """File hệ số = khối lượng thật / trần thưởng × phí quay / phí do thưởng, đủ 30 kịch bản cho cả hai mô hình LP."""
+    m = _doc("doc_tu_quay")
+    h, lam = pd.read_csv(m.HE_SO), m.quy_mo()
+    assert h.groupby("luoi").size().to_dict() == {t: 30 for t in list(m.LUOI)[2:]}
+    assert (h.phi_tren_thuong.between(1, 2)).all() and h.quy_mo.tolist() == pytest.approx([lam[i] for i in h.scenario_id], rel=1e-4)
+    t = list(m.LUOI)[2]
+    x = h[h.luoi == t]
+    assert m.he_so_chi_phi(t) == pytest.approx(dict(zip(x.scenario_id, x.quy_mo * x.phi_tren_thuong)))
