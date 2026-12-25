@@ -111,7 +111,7 @@ Chốt tạm: w = (tick trên − tick dưới) / tick spacing, ngưỡng mặc 
 
 ## 7. Câu "tường hút nạn nhân"
 
-Tường bằng 1% cỡ gốc vẫn giữ 28% Δ ở bảng của bài và 51% ở lưới sát thật (so với cỡ tường lợi nhất). Khi nhiều nạn nhân cạnh tranh hoặc bể đã có bot dày bằng tường, con số này là 95–100%. Vậy phần thưởng mới là thứ kéo nạn nhân vào, còn tường làm mạnh thêm.
+Tường bằng 1% cỡ gốc vẫn giữ 28% Δ ở bảng của bài và 51% ở lưới sát thật so với cỡ tường lợi nhất; so với chính cỡ gốc thì là 72% và 58%. Khi nhiều nạn nhân cạnh tranh hoặc bể đã có bot dày bằng tường, con số này là 95–100%. Vậy phần thưởng mới là thứ kéo nạn nhân vào, còn tường làm mạnh thêm.
 
 Câu mới nói theo thứ tự đó: thưởng kéo farmer, phí của farmer kéo LP, tường khuếch đại khi bể còn mỏng và ít LP cạnh tranh.
 
@@ -175,12 +175,12 @@ Vậy câu "PWR+D hơn mức bỏ thưởng" phải kèm điều kiện: LP coi 
 Mệnh đề bảo đảm cờ bật khi D ≤ 1/(1 − k), với k là tỉ trọng của tường trong tick. Với D = 100, điều kiện này cần k ≥ 0,99.
 
 - **Trong mô phỏng thì đạt:** tường từ 0,25 cỡ gốc trở lên chiếm trên 99% tick ở cả 30 kịch bản.
-- **Ở vụ thật thì phần lớn không đạt.** Trước khi dựng tường, tick ở vụ 4, 7, 8, 16, 20, 21 đã dày bằng 0,5–7 lần tường, tức tường chỉ chiếm khoảng 12–67%. Chỉ vụ 22 và 23 có nền gần 0.
+- **Ở vụ thật thì bốn trên tám vụ đạt** (sửa sau vòng soát 8). Một giờ trước khi dựng tường, tick tường trống hẳn ở bảy vụ, vụ 23 có sẵn 4% cỡ tường. Trong giờ cuối đó có thêm thanh khoản vào ở vụ 7 (1,8 lần tường), vụ 8 (0,8 lần) và vụ 22 (4%). Phần ở vụ 7 và 8 là lô hẹp 3 tick của hai ví LP không nằm trong danh sách kẻ tấn công của Lu et al. Vậy vụ 4, 16, 20, 21 đạt; vụ 22 và 23 hụt ít (tường chiếm khoảng 96%); vụ 7 và 8 không đạt nếu hai ví đó không phải của kẻ tấn công. Bản trước ghi "nền dày 0,5–7 lần tường" là đo ở tick giá đang đứng, cách tick tường 785–5.811 tick, nên không dùng được cho mệnh đề này.
 
 Chốt tạm:
 
 - Ghi điều kiện k ≥ 1 − 1/D ngay trong phần (b)–(d), và sửa câu trong tóm tắt và mở đầu cho khớp.
-- Nói rõ khoảng hở. Nhánh tuổi cần tường gấp 3 lần phần già, tức k ≥ 0,75. Với thưởng 5 lần phí, tường có k từ 0,6 tới 0,75 vẫn kéo được farmer; khi đó chỉ còn nhánh tồn kho có thể báo, và nhánh này bị né bằng cách để token ở ví khác.
+- Nói rõ khoảng hở. Nhánh tuổi cần tường gấp 3 lần phần già, tức k ≥ 0,75. Với thưởng 5 lần phí, tường có k từ 0,6 tới 0,75 không bao giờ chạm ngưỡng 3. Khi nó đã già hoặc đủ rộng để được trả thưởng thì chỉ còn nhánh tồn kho có thể báo, và nhánh này bị né bằng cách để token ở ví khác.
 - **Không hạ D** để lấp khoảng hở. Hạ sau khi đã thấy số là chỉnh cho khớp, và cờ vốn đã bật quá nhiều (mục 4).
 
 ## 13. Số phần trăm phụ thuộc Lemma 4
@@ -195,7 +195,7 @@ Lemma 4 coi LP đủ vốn để chọn cỡ tối ưu, nên phản ứng rất 
 
 Mọi dòng 4 seed, dòng Lemma 4 chính là số ở mục 1.
 
-- Với tường giữ đúng lịch thì thứ hạng không đổi, nên các kết luận ở mục 1 và 2 giữ nguyên. Khi kẻ tấn công nuôi tường và cả bức tường là của họ thì PWR tụt xuống dưới cả cap50 ở cả hai mô hình LP (mục 19). Cho farmer theo độ sâu bể cũng không đổi: mỗi mức cắt lệch không quá 2 điểm.
+- Với tường giữ đúng lịch thì thứ hạng không đổi, nên các kết luận ở mục 1 và 2 giữ nguyên. Khi kẻ tấn công nuôi tường và cả bức tường là của họ thì PWR (2% và 12%) thấp hơn cả cap50 (31% và 18%, cap50 không xét tuổi tường nên lấy số giữ đúng lịch) (mục 19). Cho farmer theo độ sâu bể cũng không đổi: mỗi mức cắt lệch không quá 2 điểm.
 - Con số tuyệt đối thì đổi nhiều: PWR+D từ 88% còn 66%. Hành vi LP thật ở vụ 7, 8, 16 cho ε khoảng 0,7–1,7 là nhiều nhất, tức gần hàng ε = 1 hơn hàng Lemma 4.
 - Bảng của bài cũng vậy (đủ 30 kịch bản, 4 seed, kẻ tấn công tự chọn cỡ tường). Với ε = 1, "tắt thưởng + cảnh báo" từ 90% còn 65%, PWR+D từ 90% còn 64%, warn40 từ 81% còn 51%, tắt thưởng từ 61% còn 32%, PWR từ 61% còn 31%, cap05 từ 60% còn 29%, cap50 từ 32% còn 11%. Thứ hạng giữ nguyên.
 - Ở bảng của bài với ε = 1, kẻ tấn công lời nhất khi gần như không dựng tường (cỡ nhỏ nhất, 1%). Câu "tường khuếch đại" vì thế cũng dựa vào Lemma 4.
@@ -469,7 +469,7 @@ PWR giữ lại thưởng của thanh khoản trẻ (dưới 168 giờ) và hẹ
 
 - Vụ thật nằm ở đâu giữa hai đầu này thì chưa biết. Ví trong danh sách kẻ tấn công của Lu et al. chỉ giữ 0–27% thanh khoản ở tick tường, phần còn lại không rõ của ai. Câu đúng ở cả hai đầu: khi kẻ tấn công được chờ thì PWR một mình kém bỏ thưởng, 29–57 điểm theo Lemma 4 và 21–29 điểm với ε = 1.
 - PWR+D còn đứng được là nhờ cảnh báo, vì phần giữ thưởng đã bị né. Nó kém "tắt thưởng + cảnh báo" 13 điểm ở cả hai mô hình LP ([6; 15] và [8; 18]).
-- Chờ lâu không phải rào cản lớn. Bốn trong 8 vụ thật đã giữ tường từ 302 tới 1.018 giờ, và trong lúc chờ tường vẫn thu phí (mục 20). Bảng chưa trừ chi phí vốn của những giờ chờ thêm.
+- Chờ lâu không phải rào cản lớn. Bốn trong 8 vụ thật đã giữ tường từ 302 tới 1.018 giờ, và trong lúc chờ tường vẫn thu phí (mục 20). Nhưng tường thật thường được nạp lại: lúc rút chỉ vụ 4 (55%) và vụ 22 (83%) có phần lớn thanh khoản già hơn 168 giờ. Muốn né PWR thì kẻ tấn công phải đổi cách làm này. Bảng chưa trừ chi phí vốn của những giờ chờ thêm.
 
 **Chốt tạm:** mọi mức cắt Δ của PWR và PWR+D ở lưới sát thật trong bài lấy từ dòng "được chọn nuôi tường", và số của PWR phải kèm điều kiện cả bức tường là của kẻ tấn công. Khi viết PWR+D hơn tắt thưởng phải kèm hệ số cảnh báo 4, tỉ lệ giao dịch không vì thưởng trên khoảng 20% (theo Δ), và thước đo là Δ. Bảng đầy đủ: `ket_qua/gd2/doc_nuoi_tuong.txt`.
 
