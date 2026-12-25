@@ -6,7 +6,7 @@
 >
 > **25/12:** thêm mục 13 vào file đó: số phần trăm phụ thuộc mô hình LP của Lu et al., thứ hạng thì không (bảng "nạn nhân không theo Lemma 4" bên dưới). Simulator chạy nhanh hơn 1,3–1,85 lần, kết quả không đổi; lấy code mới của nhánh `journal`.
 >
-> **25/12, sáng:** thêm mục 14 (khối lượng mất ở bể thường) và mục 15 (Bảng 2 đo ở cỡ tường nào). Mục 15 kéo theo sáu câu phải sửa trong bản TDSC, gồm câu "chỉ PWR đạt mức an toàn". Mục 16: farmer và arbitrageur sát thật hơn, kéo theo việc bỏ câu "warn40 hơn bỏ thưởng". **Mục 17 là mục cần bàn nhất:** ngoài đời giao dịch không vì thưởng ít hơn trong lưới, nên bỏ thưởng đã cắt 73–98% lợi tăng thêm và PWR+D không còn hơn rõ (từ −2 tới 16 điểm, khoảng tin cậy chứa hoặc chạm 0).
+> **25/12, sáng:** thêm mục 14 (khối lượng mất ở bể thường) và mục 15 (Bảng 2 đo ở cỡ tường nào). Mục 15 kéo theo sáu câu phải sửa trong bản TDSC, gồm câu "chỉ PWR đạt mức an toàn". Mục 16: farmer và arbitrageur sát thật hơn, kéo theo việc bỏ câu "warn40 hơn bỏ thưởng". **Mục 17 là mục cần bàn nhất:** PWR+D chỉ hơn việc bỏ thưởng khi giao dịch không vì thưởng chiếm trên khoảng 10% phí trong tick tường. Ngoài đời tỉ lệ này trung bình 2–45% tùy cách nhận ví cày, nên bài phải viết kết luận theo tỉ lệ đó, kèm một hình.
 >
 > **Hoàng:** cờ chạy E3 ở mục 9 giữ nguyên, không phải chạy lại gì. **Hưng:** mục 14 nhờ đo thêm hai số ở bể đối chứng (số giờ giá đứng nguyên một tick, phần thanh khoản trẻ và hẹp ở tick đang giao dịch).
 

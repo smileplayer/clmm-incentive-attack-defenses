@@ -46,8 +46,8 @@ Cảnh báo ở bảng này có hệ số 4 (LP coi chi phí vốn cao gấp 4 l
 
 Lưới mới có nạn nhân nhiều ví, tường vào ra như thật, bot tạo lập thị trường và độ trễ xả. Giữ bảng 30 kịch bản làm bảng chính và đặt lưới này thành bảng thứ hai. Kết luận viết được:
 
-- **"Tắt thưởng + cảnh báo" không kém "tắt thưởng" ở dòng nào, nhưng hơn bao nhiêu thì tùy lượng giao dịch không vì thưởng** (sửa 25/12, mục 17). Theo tỉ lệ của kịch bản thì hơn 23–34 điểm. Theo tỉ lệ đo ở 8 vụ thật thì hơn 2–21 điểm. PWR+D cũng vậy: 18–33 điểm theo kịch bản, còn −2 tới 16 điểm theo số đo, và khoảng tin cậy chứa hoặc chạm 0.
-- **warn40 một mình thì không viết được là hơn tắt thưởng** (sửa 25/12). Phần hơn 15–21 điểm co còn 6–10 điểm ở mục 16, có chỗ khoảng tin cậy chứa 0. Nó cũng đổi dấu theo lượng giao dịch không vì thưởng: tắt thưởng cắt 43 / 63 / 81% khi trần thưởng Q là 12.000 / 24.000 / 48.000, còn warn40 đứng ở 75–77%. Ở 4 trên 8 bể thật, giao dịch không vì thưởng chiếm dưới 9% (cận trên), tức nghiêng về phía tắt thưởng hơn.
+- **"Tắt thưởng + cảnh báo" không kém "tắt thưởng" ở dòng nào, nhưng hơn bao nhiêu thì tùy lượng giao dịch không vì thưởng** (sửa 25/12, mục 17): từ 23–34 điểm theo tỉ lệ của kịch bản xuống 2–7 điểm khi gần như không có giao dịch loại này. PWR+D cũng vậy, từ 18–33 điểm xuống khoảng 0.
+- **warn40 một mình thì không viết được là hơn tắt thưởng** (sửa 25/12). Phần hơn 15–21 điểm co còn 6–10 điểm ở mục 16, có chỗ khoảng tin cậy chứa 0. Nó cũng đổi dấu theo lượng giao dịch không vì thưởng: tắt thưởng cắt 43 / 63 / 81% khi trần thưởng Q là 12.000 / 24.000 / 48.000, còn warn40 đứng ở 75–77%. Ở 4 trên 8 bể thật, giao dịch không vì thưởng chiếm dưới 9% theo quy tắc đang dùng (mục 17), tức nghiêng về phía tắt thưởng hơn.
 - Biện pháp chỉ giảm thưởng (PWR, cap05, cap50, trần động) không hơn được mức tắt thưởng.
 
 Thay hẳn bảng chính thì E3 phải ghép đường tường thật với các kiểu né, việc này chưa làm được trước hạn.
@@ -226,7 +226,7 @@ Câu "PWR mất 0,4% khối lượng, cap05 mất 75%" có ở tóm tắt, RQ1, 
 **Chốt tạm (ba agent phản biện độc lập đều đồng ý đổi thước):**
 
 - Bỏ câu "PWR gần như không tốn khối lượng" khỏi tóm tắt, mở đầu, RQ1, RQ2, kết luận, highlights và thư gửi. Không in riêng con số 7%; nếu in thì in cả bốn dòng.
-- Viết kèm chữ "trung bình lưới": cap05 mất 78–95%, PWR mất 7–85%. Từng kịch bản thì rộng hơn: cap05 thấp nhất 59% (trung bình 65% ở mức Q = 48.000), PWR cao nhất 100% khi nền toàn vị thế trẻ và hẹp.
+- Viết kèm chữ "trung bình lưới, nền già": cap05 mất 78–95%, PWR mất 7–85%. Nền có 30% trẻ và hẹp thì PWR mất 36–92%, nền toàn trẻ và hẹp thì 100%. Từng kịch bản thì cap05 thấp nhất 59% (trung bình 65% ở mức Q = 48.000).
 - PWR+D không tốn hơn PWR quá 2 điểm ở cả bốn dòng.
 - "PWR rẻ hơn cap05" chỉ viết khi E4 cho thấy vậy. Tính từng bể đối chứng rồi mới lấy trung bình, không tra theo `ynCtrlWeekTen` trung bình.
 - Thêm vào bảng chi phí một cột thanh khoản mất của LP thường.
@@ -256,7 +256,16 @@ Những câu trong bản TDSC phải sửa theo, chưa có ở các mục trên:
 - **"Muốn né phải chuẩn bị trước một tháng".** Con số này lấy từ k = 0,99. Ở thưởng 5 lần phí, tường chỉ cần chiếm 60% tick là đã kéo được farmer, và ở mức đó không cần dựng dần ngày nào. Liên quan mục 12.
 - **Đường biên chung một ρ\*** chỉ đạt R² 0,50. Dùng ρ* riêng từng kịch bản thì 0,94.
 
-**Cột thiệt hại phải đổi thước khi dùng cỡ tường tự chọn** (mới 25/12). Cột đang dùng so với việc giữ token đã nạp. Với PWR, farmer dừng đúng mép dưới tick tường nên nạn nhân nạp toàn token0; token0 mất giá thì giữ hay nạp cũng mất như nhau, nên thiệt hại ghi gần 0 dù thanh khoản kẹt vẫn y như khi bỏ thưởng. Cột mới (`lossTick`) lấy thanh khoản kẹt lúc rút nhân với phần mất khi đổi trọn tick: PWR cắt 56% thiệt hại thay vì 68%, ngang bỏ thưởng (54%). Ở cỡ tường cố định hai cột bằng nhau nên bảng hiện tại không sai.
+**Cột thiệt hại nên in hai thước** (mới 25/12). Thước đang dùng là công thức của Lu et al.: tiền nạp trừ tiền còn lại, cả hai tính theo giá sau sập. Thước này phụ thuộc nạn nhân nạp nhiều token0 hay token1. Với PWR, farmer dừng đúng mép dưới tick tường nên một số nạn nhân nạp toàn token0, và thiệt hại của họ ghi gần 0 dù thanh khoản kẹt vẫn vậy. Thước thứ hai (`lossTick`) lấy thanh khoản đang nằm trong tick lúc rút nhân với phần mất khi đổi trọn tick.
+
+| Mức cắt thiệt hại, kẻ tấn công tự chọn cỡ tường | tắt thưởng + cảnh báo | PWR+D | warn40 | tắt thưởng | cap05 | PWR |
+|---|---|---|---|---|---|---|
+| Bảng của bài, công thức Lu | 92% | 94% | 84% | 69% | 65% | 71% |
+| Bảng của bài, trọn tick | 87% | 88% | 79% | 54% | 53% | 55% |
+| Bảng của bài, ε = 1, công thức Lu | 67% | 74% | 49% | 34% | 32% | 50% |
+| Bảng của bài, ε = 1, trọn tick | 56% | 56% | 44% | 21% | 19% | 24% |
+
+Theo Lemma 4 thì hai thước cho cùng thứ hạng. Với ε = 1, công thức Lu làm PWR trông hơn bỏ thưởng 16 điểm trong khi Δ và thanh khoản kẹt gần như nhau. Giữ công thức Lu làm cột chính để so được với bài gốc, in thêm `lossTick` bên cạnh, và xếp hạng theo Δ. `lossTick` lớn hơn thiệt hại của Lu khoảng 2,7–4,3 lần nên không được gọi là "thiệt hại của Lu et al.".
 
 Vì câu về chi phí ở mục 14 cũng phải bỏ, PWR đứng một mình không còn lợi thế nào so với bỏ hẳn thưởng (chênh −0,4 điểm [−0,8; 0,0]). Bài vẫn còn kết quả dùng được: không luật thưởng nào đã thử hơn được việc bỏ thưởng, và cảnh báo chỉ thêm được phần do giao dịch không vì thưởng để lại (mục 17). Khi đó tiêu đề, tóm tắt và highlights phải thôi giới thiệu PWR như lời giải.
 
@@ -295,49 +304,68 @@ Mức cắt Δ, kẻ tấn công tự chọn cỡ tường, 30 kịch bản, 4 s
 
 ## 17. Bao nhiêu giao dịch không vì thưởng
 
-Agent soát vòng hai chỉ ra chỗ này, mình đã kiểm và quét lại 16.200 lượt. Đây là tham số quyết định câu kết luận chính.
+Hai vòng soát độc lập cùng chỉ vào chỗ này. Mình đã kiểm và quét lại 27.000 lượt. Đây là tham số quyết định câu kết luận chính.
 
 **Vì sao quan trọng.** Bỏ thưởng chỉ xóa được phần phí do thưởng tạo ra. Phần phí còn lại vẫn kéo LP vào, và cảnh báo có ích đúng ở phần đó. Trong mô hình của Lu et al., khối lượng bằng đúng Q nên phần còn lại bằng 0 và bỏ thưởng xóa hết tấn công.
 
-**Lưới của mình đặt cao hơn ngoài đời.** Phí trong tick tường còn lại khi bỏ thưởng:
+**Ngoài đời chưa biết chắc tỉ lệ này.** Phí trong tick tường còn lại khi bỏ thưởng ở lưới của mình, và phần khối lượng không thuộc ví cày ở vụ thật:
 
 | Vụ | 4 | 7 | 8 | 16 | 20 | 21 | 22 | 23 | Trung bình |
 |---|---|---|---|---|---|---|---|---|---|
 | Lưới sát thật đang dùng | 28% | 30% | 36% | 30% | 24% | 50% | 31% | 40% | 34% |
-| Đo ở vụ thật, cận trên | 5,6% | 32% | 37% | 41% | 34% | 4,3% | 8,7% | 0,4% | 20% |
-| Đo ở vụ thật, cận dưới | 0,5% | 7,3% | 5,8% | 1,6% | 0,6% | 0,4% | 2,0% | 0,2% | 2,3% |
+| Vụ thật, quy tắc rộng | 5,6% | 32% | 37% | 41% | 34% | 4,3% | 8,7% | 0,4% | 20% |
+| Vụ thật, quy tắc hẹp | 0,5% | 7,3% | 5,8% | 1,6% | 0,6% | 0,4% | 2,0% | 0,2% | 2,3% |
 
-Cận trên tính mọi giao dịch không phải của ví cày, gồm cả bot chênh lệch giá. Cận dưới chỉ tính ví giao dịch một chiều. Số đo lấy trong 24 giờ trước lúc rút tường. Ở bảng của bài, tỉ lệ này là 54 / 35 / 21% theo Q = 12.000 / 24.000 / 48.000.
+Quy tắc rộng tính mọi ví không mua và bán khớp nhau từ 90%, trừ ví chỉ lệch không quá một lệnh. Quy tắc hẹp chỉ tính ví giao dịch một chiều. Số đo lấy trong 24 giờ trước lúc rút tường. Ở bảng của bài, tỉ lệ này là 54 / 35 / 21% theo Q = 12.000 / 24.000 / 48.000.
+
+Đây là hai quy tắc nhận ví, **không phải cận trên và cận dưới**. Bắt khớp từ 95% thì trung bình 8 vụ là 45%; khớp 90% mà không cho lệch một lệnh thì 34%. Riêng vụ 23 có 96% khối lượng là mua rồi bán trong cùng một giao dịch, chưa rõ có vì thưởng không. Vụ 21 là 4% ở ngày cuối nhưng 19% và 34% ở hai ngày trước đó.
 
 **Lưới sát thật chạy lại với tỉ lệ đo từng vụ** (30 kịch bản, 4 seed, kẻ tấn công tự chọn cỡ tường):
 
 | Mức cắt Δ | tắt thưởng + cảnh báo | PWR+D | warn40 | tắt thưởng | cap05 | PWR | cap50 | delay168 |
 |---|---|---|---|---|---|---|---|---|
 | Tỉ lệ của kịch bản | 91% | 88% | 76% | 60% | 58% | 46% | 31% | 16% |
-| Cận trên | 94% | 90% | 76% | 73% | 72% | 54% | 39% | 17% |
-| Cận trên, farmer khứ hồi, arbitrageur theo phí | 95% | 92% | 71% | 77% | 73% | 63% | 18% | 2% |
-| Cận dưới | 100% | 96% | 76% | 98% | 96% | 81% | 46% | 21% |
+| Quy tắc rộng | 94% | 90% | 76% | 73% | 72% | 54% | 39% | 17% |
+| Quy tắc rộng, farmer khứ hồi, arbitrageur theo phí (tỉ lệ ra 15%) | 95% | 92% | 71% | 77% | 73% | 63% | 18% | 2% |
+| Quy tắc hẹp | 100% | 96% | 76% | 98% | 96% | 81% | 46% | 21% |
+| ε = 1, tỉ lệ của kịch bản | 72% | 66% | 52% | 40% | 38% | 29% | 18% | |
+| ε = 1, quy tắc rộng | 79% | 72% | 53% | 57% | 52% | 40% | 22% | |
+| ε = 1, quy tắc hẹp | 95% | 87% | 54% | 88% | 78% | 71% | 31% | |
 
 | Phần hơn tắt thưởng (điểm) | tắt thưởng + cảnh báo | PWR+D | warn40 | PWR |
 |---|---|---|---|---|
 | Tỉ lệ của kịch bản | 31 [26; 35] | 28 [16; 35] | 15 [8; 21] | −15 [−40; 0] |
-| Cận trên | 21 [5; 30] | 16 [−6; 30] | 3 [−17; 15] | −19 [−52; −1] |
-| Cận trên, farmer khứ hồi, arbitrageur theo phí | 18 [5; 26] | 15 [0; 26] | −7 [−20; 2] | −14 [−32; −2] |
-| Cận dưới | 2 [0; 3] | −2 [−13; 3] | −22 [−23; −21] | −17 [−53; 0] |
+| Quy tắc rộng | 21 [5; 30] | 16 [−6; 30] | 3 [−17; 15] | −19 [−52; −1] |
+| Quy tắc rộng, farmer khứ hồi, arbitrageur theo phí | 18 [5; 26] | 15 [0; 26] | −7 [−20; 2] | −14 [−32; −2] |
+| Quy tắc hẹp | 2 [0; 3] | −2 [−13; 3] | −22 [−23; −21] | −17 [−53; 0] |
+| ε = 1, tỉ lệ của kịch bản | 32 [29; 35] | 26 [13; 35] | 12 [5; 17] | −11 [−30; 0] |
+| ε = 1, quy tắc rộng | 23 [10; 29] | 15 [−8; 28] | −3 [−28; 10] | −17 [−44; −2] |
+| ε = 1, quy tắc hẹp | 7 [3; 9] | −1 [−18; 8] | −35 [−40; −31] | −17 [−48; 0] |
 
-**Quy tắc ngắn:** ở mọi lưới đã chạy theo Lemma 4, "tắt thưởng + cảnh báo" hơn "tắt thưởng" khoảng 0,65–0,9 lần tỉ lệ này. Ví dụ tỉ lệ 35% thì hơn khoảng 27 điểm, tỉ lệ 5% thì hơn 3–5 điểm. Riêng lưới sát thật có arbitrageur theo phí thì hệ số là 1,05–1,25.
+Khoảng tin cậy trong bảng chỉ tính việc lấy mẫu vụ, chưa tính việc chọn quy tắc nhận ví.
+
+**Gộp lại thành một hình** (`ket_qua/gd2/hinh_phan_khong_vi_thuong.png`), trục ngang là tỉ lệ này:
+
+![Mức cắt Δ theo phần phí không vì thưởng](ket_qua/gd2/hinh_phan_khong_vi_thuong.png)
+
+| Tỉ lệ không vì thưởng (trung bình nhóm) | tắt thưởng + cảnh báo | PWR+D | tắt thưởng | PWR |
+|---|---|---|---|---|
+| Lemma 4: 1% / 5% / 24% / 36% / 54% | 100 / 100 / 97 / 91 / 88 | 93 / 95 / 89 / 91 / 87 | 100 / 96 / 80 / 63 / 47 | 69 / 75 / 49 / 55 / 43 |
+| ε = 1: 1% / 6% / 24% / 36% / 54% | 97 / 91 / 81 / 73 / 67 | 88 / 78 / 68 / 69 / 65 | 92 / 79 / 57 / 41 / 32 | 73 / 52 / 33 / 34 / 29 |
+
+Theo Lemma 4, cảnh báo thêm khoảng 0,65–1,25 lần tỉ lệ này. Với ε = 1 thì nhiều hơn khi tỉ lệ thấp (tỉ lệ 6% mà thêm 12 điểm).
 
 **Các câu còn viết được:**
 
 - Không biện pháp nào chỉ giảm thưởng hơn được việc bỏ thưởng. Đúng ở mọi lưới. Nên trình bày như một mốc so sánh, vì trong mô hình LP theo phí thì ít thưởng hơn luôn kéo theo ít phí hơn.
-- Bỏ thưởng cắt 60–98% Δ ở lưới sát thật; theo tỉ lệ đo được thì 73–98%.
-- Cảnh báo chỉ thêm được phần mà giao dịch không vì thưởng để lại, nên đáng làm khi phần này lớn.
+- Cảnh báo thêm vào việc bỏ thưởng luôn có ích với LP chạy theo phí, và giao dịch không vì thưởng càng nhiều thì thêm được càng nhiều. Với nạn nhân nắm đủ thông tin thì bỏ thưởng đã cắt 100%.
+- PWR+D chỉ hơn bỏ thưởng khi tỉ lệ này trên khoảng 10%. Dưới mức đó thì ngang hoặc kém.
 
 **Các câu phải bỏ:** "PWR+D hơn bỏ thưởng" nếu không ghi điều kiện, và "chỉ biện pháp có cảnh báo mới vượt được bỏ thưởng".
 
-**Chốt tạm:** giữ bảng chính, thêm một hình có trục ngang là tỉ lệ giao dịch không vì thưởng, tô vùng đo được 0–41%, và viết kết luận chính theo hình đó. Tóm tắt không trích riêng con số "hơn 29 điểm". Đường cho PWR+D và warn40 cũng nằm trong hình này.
+**Chốt tạm:** giữ bảng chính, thêm một hình có trục ngang là tỉ lệ giao dịch không vì thưởng, đánh dấu 8 vụ thật trên trục, và viết kết luận chính theo hình đó. Không viết "cận trên", "cận dưới" hay một con số trung bình cho ngoài đời. Tóm tắt không trích riêng con số "hơn 29 điểm". 
 
-**Giới hạn:** chỉ đo được ở 8 vụ, và đều là bể đang bị tấn công. Cờ trong code: kiểu `that_v2_2chieu_gx_nentren`, `_nenduoi`. Bảng đầy đủ: `ket_qua/gd2/doc_dau_gia_dinh.txt`.
+**Giới hạn:** chỉ đo được ở 8 vụ, và đều là bể đang bị tấn công. Cờ trong code: kiểu `that_v2_2chieu_gx_nentren` (quy tắc rộng), `_nenduoi` (quy tắc hẹp), thêm `_e1` cho nạn nhân rút dần. Bảng đầy đủ: `ket_qua/gd2/doc_dau_gia_dinh.txt`.
 
 ## Ghi vào phần hạn chế, không cần họp
 

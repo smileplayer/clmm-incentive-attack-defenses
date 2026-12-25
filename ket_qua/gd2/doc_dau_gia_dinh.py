@@ -1,7 +1,8 @@
 """Mức cắt Δ và thiệt hại khi kẻ tấn công tự chọn cỡ tường, ở từng đầu của các giả định về tác nhân, trên bảng chính và lưới sát thật.
 gốc: farmer chịu trượt giá, arbitrageur kéo về đúng giá ngoài, nạn nhân theo Lemma 4. kh: farmer mua rồi bán lại ngay trong bể. kh_ap: thêm
 arbitrageur chỉ giao dịch phần có lời sau phí. e1: nạn nhân theo đường cung co giãn 1. nentren, nenduoi: phần
-khối lượng không vì thưởng lấy theo số đo của từng vụ thật (cận trên: mọi giao dịch không phải ví farm; cận dưới: chỉ ví giao dịch một chiều).
+khối lượng không vì thưởng lấy theo số đo của từng vụ thật, theo hai quy tắc nhận ví (nentren: mọi ví ngoài ví cày; nenduoi: chỉ ví giao dịch
+một chiều); hai quy tắc này không phải cận trên và cận dưới.
 Thiệt hại quy về cả tick (`metrics.gd2.thiet_hai_ca_tick`).
 Mọi cột: cùng 4 seed, cùng các cỡ tường; chọn cỡ trên seed 0-1, đo trên seed 2-3. Khoảng 95% lấy mẫu lại theo kịch bản (bảng chính) hoặc
 theo vụ thật (lưới sát thật).
@@ -107,11 +108,15 @@ if __name__ == "__main__":
     goc = "that_v2_2chieu_gx"
     that = {"gốc": doc_that(goc, ["tomtat_tn_that" + TN, "tomtat_tn_moc" + TN]),
             **{k: doc_that(f"{goc}_{k}", ["tomtat_tn_kh" + TN]) for k in ("kh", "kh_ap")},
-            **{k: doc_that(f"{goc}_{k}", ["tomtat_tn_nenvu" + TN]) for k in ("nentren", "kh_ap_nentren", "nenduoi")}}
+            **{k: doc_that(f"{goc}_{k}", ["tomtat_tn_nenvu" + TN]) for k in ("nentren", "kh_ap_nentren", "nenduoi")},
+            "e1": doc_that(f"{goc}_e1", ["tomtat_tn_nn" + TN]),
+            **{k: doc_that(f"{goc}_{k}", ["tomtat_tn_nenvu_e1" + TN]) for k in ("e1_nentren", "e1_nenduoi")}}
     bp = [b for b in BP if b != "dyncap"]
     print("\n== Lưới sát thật: % cắt ==")
     bang({k: that[k] for k in ("gốc", "kh", "kh_ap")}, bp)
     print("\n== Lưới sát thật, phần không vì thưởng theo số đo từng vụ: % cắt ==")
     bang({k: that[k] for k in ("nentren", "kh_ap_nentren", "nenduoi")}, bp)
+    print("\n== Lưới sát thật, nạn nhân rút dần (ε = 1): % cắt ==")
+    bang({k: that[k] for k in ("e1", "e1_nentren", "e1_nenduoi")}, [b for b in bp if b != "delay168"])
     print()
     phan_khong_vi_thuong(that)
