@@ -30,7 +30,7 @@ KIEU = {"goc": (False, None), "nn10": (True, None), "bot01": (False, "bot01"), "
         "bot1_rong": (False, "bot1_rong"), "nn10_bot1": (True, "bot1"), "nn10_bot01": (True, "bot01")}
 KIEU_LICH = {"nn10_lich": None, "that_13vu": "bot01", "that_k_goc": "bot01"}
 KIEU_LO = {"that", "that_giu_som", "that_bot1", "that_canh_tranh", "that_nen03", "that_tb"}
-KIEU_V2 = {*(f"that_v2_2chieu_gx{a}_tq{b}" for a in ("", "_e1") for b in ("1", "4", "0.25_24g", "1_24g", "4_24g", "0.25_72g")), "that_v2_2chieu_gx_gia400", "that_v2_2chieu_gx_e1_gia400", *(f"that_v2_2chieu_gx{a}_{b}" for a in ("", "_kh", "_kh_ap", "_e1") for b in ("nentren", "nenduoi")), "that_v2_2chieu_gx_kh", "that_v2_2chieu_gx_ap", "that_v2_2chieu_gx_kh_ap", "that_giu_som_v2_2chieu_gx", "that_bot1_v2_2chieu_gx", "that_canh_tranh_v2_2chieu_gx", "that_nen03_v2_2chieu_gx", "that_v2_2chieu_gx_s3", "that_v2_2chieu_gx_s8", "that_v2_2chieu_gx_ds", "that_v2_2chieu_gx_ds_e1", "that_v2_2chieu_gx_ds_e2", "that_v2_2chieu_gx_cn", "that_v2_2chieu_gx_e05", "that_v2_2chieu_gx_e1", "that_v2_2chieu_gx_e2", "that_v2", "that_giu_som_v2", "that_bot1_v2", "that_canh_tranh_v2", "that_nen03_v2", "that_v2_2chieu", "that_v2_gx", "that_v2_2chieu_gx"}
+KIEU_V2 = {*(f"that_v2_2chieu_gx{a}_tq{b}" for a in ("", "_e1") for b in ("1", "4", "0.25_24g", "1_24g", "4_24g", "0.25_72g")), *(f"that_v2_2chieu_gx{a}{b}_gia400" for a in ("", "_e1") for b in ("", "_nentren", "_nenduoi")), *(f"that_v2_2chieu_gx{a}_{b}" for a in ("", "_kh", "_kh_ap", "_e1") for b in ("nentren", "nenduoi")), "that_v2_2chieu_gx_kh", "that_v2_2chieu_gx_ap", "that_v2_2chieu_gx_kh_ap", "that_giu_som_v2_2chieu_gx", "that_bot1_v2_2chieu_gx", "that_canh_tranh_v2_2chieu_gx", "that_nen03_v2_2chieu_gx", "that_v2_2chieu_gx_s3", "that_v2_2chieu_gx_s8", "that_v2_2chieu_gx_ds", "that_v2_2chieu_gx_ds_e1", "that_v2_2chieu_gx_ds_e2", "that_v2_2chieu_gx_cn", "that_v2_2chieu_gx_e05", "that_v2_2chieu_gx_e1", "that_v2_2chieu_gx_e2", "that_v2", "that_giu_som_v2", "that_bot1_v2", "that_canh_tranh_v2", "that_nen03_v2", "that_v2_2chieu", "that_v2_gx", "that_v2_2chieu_gx"}
 
 
 def tn():
@@ -542,7 +542,7 @@ def test_doc_tn_that_khong_co_cot_farm_truoc_thi_bo_dong(tmp_path):
     assert len(hang(ra, "cap50").split("|")) == 6
 
 
-@pytest.mark.parametrize("duoi", ["", "_e1"])
+@pytest.mark.parametrize("duoi", ["", "_e1", "_nentren", "_nenduoi", "_e1_nentren", "_e1_nenduoi"])
 def test_kieu_nuoi_tuong_gia(duoi):
     """Dựng 60% tường ở giờ đầu, 40% sau 20% thời gian, giữ ít nhất 400 giờ; vụ vốn giữ lâu hơn thì để nguyên. Mọi khóa khác như kiểu gốc."""
     from scenarios import quet_tn_that as m
