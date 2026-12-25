@@ -30,7 +30,7 @@ def test_phi_tuong_thu_ve():
 
 def test_chon_theo_tong_loi_do_rieng_tung_phan():
     m = _doc("doc_tong_loi")
-    k = lambda bp, size, s, lt, phi: dict(scenario_id="A", vu_goc=16, bp=bp, m_LA=size, seed=s, lt=lt, loss=lt / 2, phi=phi, tong=lt + phi)
+    k = lambda bp, size, s, lt, phi: dict(scenario_id="A", vu_goc=16, bp=bp, m_LA=size, gio=0, seed=s, lt=lt, loss=lt / 2, phi=phi, tong=lt + phi)
     d = pd.DataFrame([k("khong", z, s, *v) for z, v in ((.5, (100, 10)), (1., (90, 50))) for s in range(4)] + [k("warn40", z, s, *v) for z, v in ((.5, (40, 10)), (1., (30, 70))) for s in range(4)])
     a, b = m.bang(d, "lt", ["warn40"]), m.bang(d, "tong", ["warn40"])
     assert a.loc["warn40", ["Δ", "nạn nhân mất"]].tolist() == [60, 60] and a.loc["warn40", "m"] == .5
@@ -40,10 +40,28 @@ def test_chon_theo_tong_loi_do_rieng_tung_phan():
 def test_nuoi_tuong_du_luoi():
     m = _doc("doc_nuoi_tuong")
     x = pd.read_csv(m.GON)
-    n = x.groupby(["luoi", "bp"]).size()
-    assert set(x.gio) == {400} and n.nunique() == 1 and n.iloc[0] == 30 * 5 * 4
+    n = x.groupby(["luoi", "bp", "gio"]).size()
+    assert set(x.gio) == {0, 400} and n.nunique() == 1 and n.iloc[0] == 30 * 5 * 4
     assert set(x[x.luoi == "Lemma 4, tỉ lệ của kịch bản"].bp) == {"khong", "tat_w40", "pwrd", "pwrd15", "tat_thuong", "cap05", "pwr"}
-    assert {t for t in m.LUOI} == set(x.luoi) and len(m.LUOI) == 6
+    assert set(m.LUOI) == set(x.luoi) and len(m.LUOI) == 8 and set(x[x.gio == 0].luoi) == {"ε = 1, thanh khoản trẻ khác dày"}
+
+
+def test_nuoi_tuong_khi_thanh_khoan_tre_khac_day():
+    """Có thêm thanh khoản trẻ, hẹp dày bằng tường gốc thì nuôi tường không làm PWR mất hết tác dụng, nhưng PWR vẫn không hơn bỏ thưởng."""
+    m = _doc("doc_nuoi_tuong")
+    for lp in ("Lemma 4", "ε = 1"):
+        mong, day = (m.muc_cat(f"{lp}, {t}", True) for t in ("tỉ lệ của kịch bản", "thanh khoản trẻ khác dày"))
+        assert day["pwr"] > mong["pwr"] + 5 and day["pwr"] <= day["tat_thuong"]
+
+
+def test_tong_loi_khi_nuoi_tuong():
+    """Kẻ tấn công chọn giờ giữ cùng lúc với cỡ tường; mốc là kẻ tấn công cùng quyền khi không phòng thủ."""
+    m = _doc("doc_tong_loi")
+    k = lambda bp, gio, s, lt, phi: dict(scenario_id="A", vu_goc=16, bp=bp, m_LA=1.0, gio=gio, seed=s, lt=lt, loss=lt, phi=phi, tong=lt + phi)
+    d = pd.DataFrame([k(bp, g, s, *v) for bp, g, v in (("khong", 0, (100, 50)), ("khong", 400, (100, 100)), ("pwrd", 0, (10, 20)), ("pwrd", 400, (20, 80))) for s in range(4)])
+    b = m.bang(d, "tong", ["pwrd"])
+    assert b.loc["pwrd", ["Δ", "phí tường", "tổng"]].tolist() == [80, 20, 50] and b.loc["pwrd", "nuôi"] == 1
+    assert m.bang(d[d.gio == 0], "tong", ["pwrd"]).loc["pwrd", "tổng"] == 80
 
 
 def test_nuoi_tuong_lam_pwr_mat_tac_dung():

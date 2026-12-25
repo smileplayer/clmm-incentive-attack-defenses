@@ -4,7 +4,7 @@ Mọi mục dưới đây đã có quyết định tạm sau hai vòng soát (m�
 
 | # | Việc | Chốt tạm | Chờ ai |
 |---|---|---|---|
-| 1 | Câu "PWR hơn cap05" | Bỏ. Viết: PWR một mình ngang mức bỏ hẳn thưởng | Cả nhóm |
+| 1 | Câu "PWR hơn cap05" | Bỏ. Viết: PWR một mình không hơn mức bỏ hẳn thưởng, và kém hẳn khi kẻ tấn công chờ cho tường già (mục 19) | Cả nhóm |
 | 2 | Lưới tác nhân sát thật | Thành bảng thứ hai, chỉ viết kết luận đúng ở cả hai bảng | Không |
 | 3 | Mốc so sánh | Thêm hai hàng: "tắt thưởng" và "tắt thưởng + cảnh báo" | **Hoàng** |
 | 4 | Luật bật cờ của PWR+D | Giữ luật gốc, khóa m = 3, D = 100, d = 30%; ghi trước ngưỡng đánh giá báo nhầm | **Hưng** |
@@ -22,8 +22,8 @@ Mọi mục dưới đây đã có quyết định tạm sau hai vòng soát (m�
 | 16 | Farmer và arbitrageur sát thật hơn (mới 25/12) | Giữ bảng chính, thêm bảng độ nhạy; bỏ câu "warn40 hơn bỏ thưởng" | Cả nhóm |
 | 17 | Bao nhiêu giao dịch không vì thưởng (mới 25/12) | Kết luận chính viết theo tỉ lệ này; bỏ câu "cảnh báo luôn hơn bỏ thưởng" | Cả nhóm |
 | 18 | Kẻ tấn công tự mua khối lượng (mới 25/12) | Thêm đoạn "kẻ tấn công thích nghi"; mọi câu về bỏ thưởng, trần, PWR phải kèm điều kiện | Cả nhóm |
-| 19 | Kẻ tấn công nuôi tường cho già (mới 25/12, **bàn trước tiên**) | Số của PWR và PWR+D ở lưới sát thật lấy theo dòng "được chọn nuôi tường"; PWR một mình còn 2–12% | Cả nhóm |
-| 20 | Phí mà tường thu về (mới 25/12) | Giữ Δ, ghi rõ Δ không gồm phí; warn40 chỉ cắt 21–25% tổng lợi | Cả nhóm |
+| 19 | Kẻ tấn công nuôi tường cho già (mới 25/12, **bàn trước tiên**) | Số của PWR và PWR+D ở lưới sát thật lấy theo dòng "được chọn nuôi tường"; PWR một mình còn 2–38%, kém bỏ thưởng ở mọi trường hợp | Cả nhóm |
+| 20 | Phí mà tường thu về (mới 25/12) | Giữ Δ, ghi rõ Δ không gồm phí; warn40 chỉ cắt 21–25% tổng lợi, PWR+D 24–26% khi kẻ tấn công nuôi tường | Cả nhóm |
 
 **Cần trả lời sớm nhất:** mục 9 (Hoàng, trước khi chạy E3) và mục 5 (Hưng, trước HU4). Mục 14 chờ khóa `ynCtrlWeekTen` của Hưng ở E4. Hưng đã lưu cả hai cách đo w ở HU3 nên không phải tải lại gì.
 
@@ -38,18 +38,18 @@ Mức cắt Δ (phần lợi kẻ tấn công có thêm), nạn nhân chạy the
 
 Cảnh báo ở bảng này có hệ số 4 (LP coi chi phí vốn cao gấp 4 lần).
 
-- **PWR một mình không hơn việc bỏ hẳn thưởng.** Ở bảng của bài hai cách ngang nhau. Các số ở mục này cho tường giữ đúng lịch; khi kẻ tấn công nuôi tường cho già thì PWR ở lưới sát thật chỉ còn cắt 2% (mục 19). So với cap05, PWR hơn 1,5 điểm về Δ [0,9; 2,0] ở bảng của bài và kém 12 điểm [−38; 2] ở lưới sát thật. Câu nên viết là "không hơn", chưa đủ để viết "kém".
+- **PWR một mình không hơn việc bỏ hẳn thưởng.** Ở bảng của bài hai cách ngang nhau. So với cap05, PWR hơn 1,5 điểm về Δ [0,9; 2,0] ở bảng của bài và kém 12 điểm [−38; 2] ở lưới sát thật. Các số này cho tường giữ đúng lịch, nên chỉ đủ để viết "không hơn". Khi kẻ tấn công được chờ cho tường già thì ở lưới sát thật viết được "kém": PWR kém cap05 55 điểm [49; 61] theo Lemma 4 và 27 điểm [14; 37] với ε = 1 (mục 19).
 - **Khi farmer khứ hồi và arbitrageur chỉ giao dịch phần có lời sau phí, PWR kém việc bỏ thưởng 11 điểm [7; 17] và kém cap05 8 điểm [4; 13]** ở bảng của bài (mới 25/12, mục 16).
 - **Mức thưởng càng cao thì PWR càng yếu** (mới 25/12, lưới sát thật, 4 seed). Thưởng bằng 3, 5, 8 lần phí thì PWR cắt 53, 46, 36%, còn cap05 đứng yên ở 58%. Ở mức 8 PWR kém cap05 22 điểm [−48; −1], khoảng tin cậy chỉ vừa đủ không chứa 0.
 - **Câu "không hơn" đứng vững khi đổi từng giả định về tác nhân** (mới 25/12: giao dịch nền ×0,3, bot dày, nạn nhân cạnh tranh, tường dựng sớm). Riêng tường dựng sớm, PWR chỉ còn 30%, kém cap05 27 điểm [−53; −3], vì tường đứng đủ lâu thì được trả thưởng như LP bình thường. Bốn lưới còn lại (kể cả lưới gốc), bỏ vụ 22 thì PWR ngang cap05.
-- **PWR+D cũng không cắt nhiều hơn "tắt thưởng + cảnh báo".** Phần chênh là −0,1 điểm [−0,2; 0,0] ở bảng của bài và −3,4 điểm [−10,2; 0,0] ở lưới sát thật. Vậy lợi thế của PWR+D, nếu có, là vẫn trả thưởng cho khối lượng do thanh khoản già hoặc rộng khớp. Bài không được viết là PWR+D bảo vệ tốt hơn.
+- **PWR+D cũng không cắt nhiều hơn "tắt thưởng + cảnh báo".** Phần chênh là −0,1 điểm [−0,2; 0,0] ở bảng của bài và −3,4 điểm [−10,2; 0,0] ở lưới sát thật; khi kẻ tấn công nuôi tường thì PWR+D kém 13 điểm [6; 15]. Vậy lợi thế của PWR+D, nếu có, là vẫn trả thưởng cho khối lượng do thanh khoản già hoặc rộng khớp. Bài không được viết là PWR+D bảo vệ tốt hơn.
 - **Phần thưởng giữ lại được bao nhiêu thì chưa biết**, phải chờ E4 của Hưng (`rewLostBenign`). Điều kiện đã có sẵn trong `claims.yaml` là mất dưới 20%. Nếu E4 cho thấy PWR giữ lại phần lớn thưởng của farmer bình thường và cờ gần như luôn bật, thì PWR+D thực chất là "bỏ thưởng + cảnh báo". Khi đó kết luận chính đổi thành câu ở mục 17: cảnh báo thêm được chủ yếu ở phần do giao dịch không vì thưởng để lại, và ở phần kẻ tấn công tự mua khối lượng (mục 18).
 
 ## 2. Lưới tác nhân sát thật
 
 Lưới mới có nạn nhân nhiều ví, tường vào ra như thật, bot tạo lập thị trường và độ trễ xả. Giữ bảng 30 kịch bản làm bảng chính và đặt lưới này thành bảng thứ hai. Kết luận viết được:
 
-- **"Tắt thưởng + cảnh báo" không kém "tắt thưởng" ở dòng nào, nhưng hơn bao nhiêu thì tùy lượng giao dịch không vì thưởng** (sửa 25/12, mục 17): từ 23–34 điểm theo tỉ lệ của kịch bản xuống 2–7 điểm khi gần như không có giao dịch loại này. PWR+D cũng vậy, từ 18–33 điểm xuống khoảng 0.
+- **"Tắt thưởng + cảnh báo" không kém "tắt thưởng" ở dòng nào, nhưng hơn bao nhiêu thì tùy lượng giao dịch không vì thưởng** (sửa 25/12, mục 17): từ 23–34 điểm theo tỉ lệ của kịch bản xuống 2–7 điểm khi gần như không có giao dịch loại này. PWR+D cũng vậy, từ 18–33 điểm xuống khoảng 0 khi tường giữ đúng lịch, và từ +19 xuống −19 tới −25 điểm khi kẻ tấn công nuôi tường (mục 19).
 - **warn40 một mình thì không viết được là hơn tắt thưởng** (sửa 25/12). Phần hơn 15–21 điểm co còn 6–10 điểm ở mục 16, có chỗ khoảng tin cậy chứa 0. Nó cũng đổi dấu theo lượng giao dịch không vì thưởng: tắt thưởng cắt 43 / 63 / 81% khi trần thưởng Q là 12.000 / 24.000 / 48.000, còn warn40 đứng ở 75–77%. Ở 4 trên 8 bể thật, giao dịch không vì thưởng chiếm dưới 9% theo quy tắc đang dùng (mục 17), tức nghiêng về phía tắt thưởng hơn.
 - Biện pháp chỉ giảm thưởng (PWR, cap05, cap50, trần động) không hơn được mức tắt thưởng.
 
@@ -57,7 +57,7 @@ Thay hẳn bảng chính thì E3 phải ghép đường tường thật với c�
 
 ## 3. Hai hàng mốc
 
-`tat_thuong` (bỏ hẳn thưởng) cho biết cắt 60% là nhiều hay ít. `tat_w40` (bỏ thưởng và luôn cảnh báo với hệ số 4) là mốc đúng cho PWR+D, vì PWR+D cũng gồm hai phần đó. Đức đã chạy cả hai cho bảng của bài và lưới sát thật. **Hoàng** chỉ cần thêm `tat_thuong` vào Bảng 3 của E3; `tat_w40` không cần chạy với các kiểu né, vì không còn thưởng thì kẻ tấn công không có gì để né.
+`tat_thuong` (bỏ hẳn thưởng) cho biết cắt 60% là nhiều hay ít. `tat_w40` (bỏ thưởng và luôn cảnh báo với hệ số 4) là mốc đúng cho PWR+D, vì PWR+D cũng gồm hai phần đó. Đức đã chạy cả hai cho bảng của bài và lưới sát thật. **Hoàng** chỉ cần thêm `tat_thuong` vào Bảng 3 của E3; `tat_w40` không cần chạy với các kiểu né của E3, vì không còn thưởng thì tuổi và độ rộng của tường không đổi được gì. Cách né còn lại là tự mua khối lượng, đã đo riêng ở mục 18.
 
 ## 4. Luật bật cờ của PWR+D
 
@@ -165,7 +165,7 @@ Hệ số 4 là giả định, không có số đo hành vi nào đứng sau. K�
 **Đổi hệ số thì đổi luôn kết luận về PWR+D:**
 
 - Ở bảng của bài, hệ số 1,5 vẫn hơn mức tắt thưởng 13 điểm [10; 15].
-- Ở lưới sát thật, hệ số 1,5 chỉ hơn mức tắt thưởng 4 điểm, khoảng tin cậy [−17; 16], tức **không phân biệt được**. Về thiệt hại nạn nhân, chênh −1 điểm [−23; 13].
+- Ở lưới sát thật, hệ số 1,5 chỉ hơn mức tắt thưởng 4 điểm, khoảng tin cậy [−17; 16], tức **không phân biệt được**. Về thiệt hại nạn nhân, chênh −1 điểm [−23; 13]. Khi kẻ tấn công được nuôi tường thì hệ số 1,5 kém hẳn: 28 điểm [21; 34] theo Lemma 4, 11 điểm [2; 21] với ε = 1 (mục 19).
 - Chỉ cảnh báo mà không giảm thưởng (warn) với hệ số 1,5 thì cắt 32–34%, kém hẳn mức tắt thưởng 60%.
 
 Vậy câu "PWR+D hơn mức bỏ thưởng" phải kèm điều kiện: LP coi cảnh báo như chi phí vốn cao gấp 4 lần. Nếu LP chỉ phản ứng ở mức 1,5 lần thì trên lưới sát thật không viết được câu này.
@@ -195,7 +195,7 @@ Lemma 4 coi LP đủ vốn để chọn cỡ tối ưu, nên phản ứng rất 
 
 Mọi dòng 4 seed, dòng Lemma 4 chính là số ở mục 1.
 
-- Thứ hạng không đổi, nên các kết luận ở mục 1 và 2 giữ nguyên. Cho farmer theo độ sâu bể cũng không đổi: mỗi mức cắt lệch không quá 2 điểm.
+- Với tường giữ đúng lịch thì thứ hạng không đổi, nên các kết luận ở mục 1 và 2 giữ nguyên. Khi kẻ tấn công nuôi tường và cả bức tường là của họ thì PWR tụt xuống dưới cả cap50 ở cả hai mô hình LP (mục 19). Cho farmer theo độ sâu bể cũng không đổi: mỗi mức cắt lệch không quá 2 điểm.
 - Con số tuyệt đối thì đổi nhiều: PWR+D từ 88% còn 66%. Hành vi LP thật ở vụ 7, 8, 16 cho ε khoảng 0,7–1,7 là nhiều nhất, tức gần hàng ε = 1 hơn hàng Lemma 4.
 - Bảng của bài cũng vậy (đủ 30 kịch bản, 4 seed, kẻ tấn công tự chọn cỡ tường). Với ε = 1, "tắt thưởng + cảnh báo" từ 90% còn 65%, PWR+D từ 90% còn 64%, warn40 từ 81% còn 51%, tắt thưởng từ 61% còn 32%, PWR từ 61% còn 31%, cap05 từ 60% còn 29%, cap50 từ 32% còn 11%. Thứ hạng giữ nguyên.
 - Ở bảng của bài với ε = 1, kẻ tấn công lời nhất khi gần như không dựng tường (cỡ nhỏ nhất, 1%). Câu "tường khuếch đại" vì thế cũng dựa vào Lemma 4.
@@ -358,7 +358,7 @@ Quy tắc rộng tính mọi ví không mua và bán khớp nhau từ 90%, trừ
 
 Khoảng tin cậy trong bảng chỉ tính việc lấy mẫu vụ, chưa tính việc chọn quy tắc nhận ví.
 
-Các bảng trên cho kẻ tấn công giữ tường đúng số giờ của vụ thật. Hình và bảng dưới đây cho họ chọn thêm việc nuôi tường cho già (mục 19), nên là bản dùng để viết kết luận.
+Các bảng trên cho kẻ tấn công giữ tường đúng số giờ của vụ thật. Hình và bảng dưới đây cho họ chọn thêm việc nuôi tường cho già (mục 19), nên là bản dùng để viết kết luận. Cột PWR coi cả bức tường là của kẻ tấn công.
 
 ![Mức cắt Δ theo mức phí không vì thưởng](ket_qua/gd2/hinh_phan_khong_vi_thuong.png)
 
@@ -371,7 +371,8 @@ Các bảng trên cho kẻ tấn công giữ tường đúng số giờ của v�
 
 - Không biện pháp nào chỉ giảm thưởng hơn được việc bỏ thưởng. Đúng ở mọi lưới. Nên trình bày như một mốc so sánh, vì trong mô hình LP theo phí thì ít thưởng hơn luôn kéo theo ít phí hơn.
 - Thêm cảnh báo vào việc bỏ thưởng luôn có ích với LP chạy theo phí, và giao dịch không vì thưởng càng nhiều thì thêm được càng nhiều.
-- PWR+D cắt gần như cố định, 76–84% theo Lemma 4 và 56–64% với ε = 1, còn bỏ thưởng thì giảm dần khi giao dịch không vì thưởng tăng. Hai đường cắt nhau quanh tỉ lệ 20%: dưới mức đó thì bỏ thưởng tốt hơn, trên mức đó thì PWR+D tốt hơn. Con số 20% là nội suy giữa hai nhóm 5% và 24%.
+- PWR+D cắt gần như cố định, 76–84% theo Lemma 4 và 56–64% với ε = 1, còn bỏ thưởng thì giảm dần khi giao dịch không vì thưởng tăng. Theo Δ, hai đường cắt nhau quanh tỉ lệ 20% (khoảng tin cậy 10–26%): dưới mức đó thì bỏ thưởng tốt hơn, trên mức đó thì PWR+D tốt hơn. Theo thiệt hại tính cả tick cũng là 20%, còn theo công thức thiệt hại của Lu et al. thì là 27% với Lemma 4 [10; 33] và 33% với ε = 1 [18; 36]. Các con số này nội suy giữa các nhóm trong bảng. Câu này chỉ nói về Δ và thiệt hại; tính cả phí tường thì PWR+D kém (mục 20).
+- "Tắt thưởng + cảnh báo" đứng trên cả hai ở mọi nhóm, với cả ba thước đo.
 
 **Sửa 25/12, vòng soát 6:** bản trước tách theo "giữ tường trên hay dưới 168 giờ". Chỗ PWR+D kém bỏ thưởng ở nhóm giữ lâu thật ra chỉ do vụ 22 (giữ 1.018 giờ). Vụ 4, 7, 8 giữ 302–367 giờ nhưng tường của họ được nạp lại nhiều lần nên không già. Thời gian giữ lại là thứ kẻ tấn công tự chọn, nên không dùng làm điều kiện được. Với hệ số cảnh báo 1,5 thì khi kẻ tấn công nuôi tường, PWR+D kém bỏ thưởng 28 điểm [21; 34] theo Lemma 4 và 11 điểm [2; 21] với ε = 1, ở tỉ lệ của kịch bản.
 
@@ -391,7 +392,7 @@ Mọi bảng ở trên ngầm cho rằng kẻ tấn công chỉ dùng khối lư
 
 **Cách đánh.** Trong lúc tường đứng, kẻ tấn công tự mua rồi bán lại ngay trong tick tường. Giá về chỗ cũ, họ chỉ mất hai lần phí, và không xin thưởng nên không luật thưởng nào chặn được. LP chạy theo phí thấy phí cao và nạp vào như thường.
 
-**Chi phí tính theo vụ thật.** Khối lượng mỗi ngày so với cỡ tường ở 8 vụ thật lớn hơn trong mô phỏng từ 6 tới 576 lần, tùy kịch bản. Lượng LP nạp vào không đổi theo tỉ lệ này: thử nhân cả khối lượng và chi phí vốn với 20 thì Δ là 2.304 và 2.303. Chi phí quay thì tăng đúng theo tỉ lệ, nên bảng dưới đã nhân lại chi phí quay theo khối lượng thật của từng vụ.
+**Chi phí tính theo vụ thật.** Khối lượng mỗi ngày so với cỡ tường ở 8 vụ thật lớn hơn trong mô phỏng từ 4 tới 433 lần, tùy kịch bản. Lượng LP nạp vào không đổi theo tỉ lệ này: thử nhân cả khối lượng và chi phí vốn với 20 thì Δ là 2.304 và 2.303. Chi phí quay thì tăng đúng theo tỉ lệ, nên bảng dưới đã nhân lại chi phí quay theo khối lượng thật của từng vụ.
 
 Khối lượng cả đợt lấy từ số liệu từng giờ của 8 bể: trung bình mỗi ngày bằng 0,59–1,96 lần ngày cuối, sáu trên tám vụ từ 0,75 tới 1,07 (`ket_qua/that/phan_ung_lp/khoi_luong_ca_dot.csv`). Phí quay đã trừ phần chảy về chính tường của kẻ tấn công.
 
@@ -414,7 +415,7 @@ Khối lượng cả đợt lấy từ số liệu từng giờ của 8 bể: tr
 
 ![Mức cắt Δ khi kẻ tấn công tự mua khối lượng](ket_qua/gd2/hinh_tu_quay.png)
 
-**Vì sao có ba dòng "tới 1 lần".** Quay 24 giờ cuối rẻ hơn nhiều, nhưng chỉ có tác dụng nếu LP kịp vào. Mô phỏng cho LP vào đủ ngay. Ở vụ thật, 46% vốn của nạn nhân vào trong 24 giờ đầu từ khi có tường và 62% trong 72 giờ đầu (14 và 11 vụ có tường đủ dài). Dòng giữa áp hai tỉ lệ này vào phần LP nạp thêm; đây là phép ước, không phải chạy lại mô phỏng. Hai dòng còn lại là hai đầu.
+**Vì sao có ba dòng "tới 1 lần".** Quay 24 giờ cuối rẻ hơn nhiều, nhưng chỉ có tác dụng nếu LP kịp vào. Mô phỏng cho LP vào đủ ngay. Ở vụ thật, 46% vốn của nạn nhân vào trong 24 giờ đầu từ khi có tường và 62% trong 72 giờ đầu (14 và 11 vụ có tường đủ dài). Các vụ khác nhau nhiều: khoảng tin cậy là [23; 68] và [37; 84], và riêng 7 vụ của lưới có số liệu thì là 26% và 57%, tức chậm hơn và tắt thưởng cắt được nhiều hơn một chút. Dòng giữa áp hai tỉ lệ này vào phần LP nạp thêm; đây là phép ước, không phải chạy lại mô phỏng. Hai dòng còn lại là hai đầu.
 
 **So với kẻ tấn công cũng được tự quay khi không phòng thủ**, tới 1 lần, cả ba dòng và cả hai mô hình LP: hai biện pháp có cảnh báo cắt 61–90%, tắt thưởng 21–43%, PWR 15–29%.
 
@@ -459,10 +460,18 @@ PWR giữ lại thưởng của thanh khoản trẻ (dưới 168 giờ) và hẹ
 | Quy tắc hẹp (2%) | −19 [−22; −11] | −25 [−31; −18] |
 
 - Bản TDSC đã viết đúng rằng PWR một mình không chặn được việc nuôi tường. Bảng này cho con số ở lưới sát thật: PWR gần như hết tác dụng, còn tắt thưởng và cap05 không đổi.
+- **Con số 2% và 12% coi cả bức tường là của kẻ tấn công** (thêm sau vòng soát 7). Nếu trong tick còn thanh khoản trẻ, hẹp của người khác thì PWR vẫn giữ thưởng của phần đó. Cho phần này dày bằng tường gốc (7.200 lượt mới) thì PWR được nuôi tường còn cắt nhiều hơn, nhưng vẫn kém tắt thưởng:
+
+| Thanh khoản trẻ của người khác dày bằng tường, được chọn nuôi tường | PWR+D | tắt thưởng | PWR | PWR trừ tắt thưởng |
+|---|---|---|---|---|
+| Lemma 4 | 99% | 67% | 38% | −29 [−50; −15] |
+| ε = 1 | 72% | 42% | 21% | −21 [−35; −11] |
+
+- Vụ thật nằm ở đâu giữa hai đầu này thì chưa biết. Ví trong danh sách kẻ tấn công của Lu et al. chỉ giữ 0–27% thanh khoản ở tick tường, phần còn lại không rõ của ai. Câu đúng ở cả hai đầu: khi kẻ tấn công được chờ thì PWR một mình kém bỏ thưởng, 29–57 điểm theo Lemma 4 và 21–29 điểm với ε = 1.
 - PWR+D còn đứng được là nhờ cảnh báo, vì phần giữ thưởng đã bị né. Nó kém "tắt thưởng + cảnh báo" 13 điểm ở cả hai mô hình LP ([6; 15] và [8; 18]).
 - Chờ lâu không phải rào cản lớn. Bốn trong 8 vụ thật đã giữ tường từ 302 tới 1.018 giờ, và trong lúc chờ tường vẫn thu phí (mục 20). Bảng chưa trừ chi phí vốn của những giờ chờ thêm.
 
-**Chốt tạm:** mọi số của PWR và PWR+D ở lưới sát thật trong bài lấy từ dòng "được chọn nuôi tường". Khi viết PWR+D hơn tắt thưởng phải kèm hệ số cảnh báo 4 và tỉ lệ giao dịch không vì thưởng trên 20%. Bảng đầy đủ: `ket_qua/gd2/doc_nuoi_tuong.txt`.
+**Chốt tạm:** mọi mức cắt Δ của PWR và PWR+D ở lưới sát thật trong bài lấy từ dòng "được chọn nuôi tường", và số của PWR phải kèm điều kiện cả bức tường là của kẻ tấn công. Khi viết PWR+D hơn tắt thưởng phải kèm hệ số cảnh báo 4, tỉ lệ giao dịch không vì thưởng trên khoảng 20% (theo Δ), và thước đo là Δ. Bảng đầy đủ: `ket_qua/gd2/doc_nuoi_tuong.txt`.
 
 ## 20. Phí mà tường thu về
 
@@ -478,10 +487,11 @@ PWR giữ lại thưởng của thanh khoản trẻ (dưới 168 giờ) và hẹ
 | ε = 1, tổng lợi gồm phí | 65% | 61% | **21%** | 50% | 48% | 42% |
 
 - **Các bảng đang có vẫn dùng được.** Cho kẻ tấn công chọn cỡ tường theo tổng lợi thì mức cắt Δ và phần nạn nhân mất đổi không quá 8 điểm và giữ nguyên thứ hạng.
-- **Chỉ cảnh báo mà không giảm thưởng thì không làm kẻ tấn công nghèo đi nhiều.** Nạn nhân ít vào hơn nên tường hưởng nhiều phí hơn. Vì vậy câu về warn40 phải ghi rõ là cắt Δ và thiệt hại, không phải tổng lợi.
+- **Chỉ cảnh báo mà không giảm thưởng thì không làm kẻ tấn công nghèo đi nhiều.** Nạn nhân ít vào hơn nên tường hưởng nhiều phí hơn. Khoảng tin cậy rộng: 25% [2; 54] theo Lemma 4, 21% [2; 41] với ε = 1. Vì vậy câu về warn40 phải ghi rõ là cắt Δ và thiệt hại, không phải tổng lợi.
+- **PWR+D cũng vậy khi kẻ tấn công nuôi tường** (thêm sau vòng soát 7). Bảng trên cho tường giữ đúng lịch thật. Khi được chờ, tường được trả thưởng lại, farmer giao dịch đủ và tường thu phí suốt thời gian đứng. So với kẻ tấn công cùng quyền khi không phòng thủ, PWR+D chỉ cắt 24% [3; 45] và 26% [14; 40] tổng lợi, còn tắt thưởng cắt 58% và 51%, tắt thưởng + cảnh báo 61% và 59%. Mức cắt Δ của PWR+D vẫn là 83% và 66%.
 - Phí này là phí farmer trả, không phải tiền của nạn nhân, và một LP bình thường dựng cùng bức tường cũng nhận được.
 
-**Chốt tạm:** giữ Δ như hiện tại, thêm một câu định nghĩa rằng Δ không gồm phí, và một câu về bảng này ở phần hạn chế. Chưa trừ chi phí vốn của tường; bảng này lấy tường giữ đúng lịch thật. Bảng đầy đủ: `ket_qua/gd2/doc_tong_loi.txt`.
+**Chốt tạm:** giữ Δ như hiện tại, thêm một câu định nghĩa rằng Δ không gồm phí, và một câu về bảng này ở phần hạn chế. Chưa trừ chi phí vốn của tường; bảng này lấy tường giữ đúng lịch thật, trừ gạch đầu dòng về nuôi tường. Bảng đầy đủ: `ket_qua/gd2/doc_tong_loi.txt`.
 
 ## Ghi vào phần hạn chế, không cần họp
 
