@@ -10,7 +10,7 @@ Mọi mục dưới đây đã có quyết định tạm sau hai vòng soát (m�
 | 4 | Luật bật cờ của PWR+D | Giữ luật gốc, khóa m = 3, D = 100, d = 30%; ghi trước ngưỡng đánh giá báo nhầm | **Hưng** |
 | 5 | Độ rộng w | Tính theo tick spacing, ngưỡng 10, báo riêng từng mức phí | **Hưng** |
 | 6 | Bảng 8 vụ thật (E7) | Mỗi vụ một phiếu, thêm cột tỉ trọng USD của Lu et al. | Không |
-| 7 | Câu "tường hút nạn nhân" | Viết lại: thưởng kéo farmer, phí của farmer kéo LP, tường khuếch đại khi bể mỏng | Cả nhóm |
+| 7 | Câu "tường hút nạn nhân" | Viết lại: thưởng kéo farmer, phí của farmer kéo LP; theo Lemma 4 thì tường khuếch đại khi bể mỏng | Cả nhóm |
 | 8 | Trần thưởng của PWR | Tính trên khối lượng giao dịch; code đã sửa, còn một câu trong bài | Cả nhóm |
 | 9 | Phí của farmer | Hai lượt, thưởng 5 lần phí, kéo giá về giá ngoài trước lệnh xả | **Hoàng** |
 | 10 | Cảnh báo cho ai | Mọi LP có vị thế ở tick bị gắn cờ, ít nhất 24 giờ và tới khi lô đó rút | Cả nhóm |
@@ -174,16 +174,18 @@ Vậy câu "PWR+D hơn mức bỏ thưởng" phải kèm điều kiện: LP coi 
 
 Mệnh đề bảo đảm cờ bật khi D ≤ 1/(1 − k), với k là tỉ trọng của tường trong tick. Với D = 100, điều kiện này cần k ≥ 0,99.
 
-- **Trong mô phỏng thì tùy cỡ tường:** tường từ 0,25 cỡ gốc trở lên chiếm trên 99% tick ở cả 30 kịch bản. Nhưng dưới PWR+D kẻ tấn công chọn tường 1–5% cỡ gốc, và chỉ 4 trên 30 tường đó đạt 99%.
-- **Ở vụ thật thì chỉ hai trên tám vụ đạt** (đo lại sau vòng soát 9, `ket_qua/that/phan_ung_lp/ti_trong_tuong.csv`). Đo ở lúc dựng xong, tức lần đầu tường đạt 90% cỡ lúc rút:
+- **Trong mô phỏng thì tùy cỡ tường:** tường từ 0,25 cỡ gốc trở lên chiếm trên 99% tick ở cả 30 kịch bản. Nhưng dưới PWR+D, ở bảng 30 kịch bản của bài, kẻ tấn công chọn tường 1–5% cỡ gốc, và chỉ 4 trên 30 tường đó đạt 99%.
+- **Ở vụ thật thì chỉ ba trên tám vụ đạt: 4, 20 và 22** (`ket_qua/that/phan_ung_lp/ti_trong_tuong.csv`). Đo ở lúc dựng xong, tức lần đầu tường đạt 90% cỡ lúc rút:
 
 | Vụ | 4 | 7 | 8 | 16 | 20 | 21 | 22 | 23 |
 |---|---|---|---|---|---|---|---|---|
 | Giờ từ lần nạp đầu tới lúc dựng xong | 17 | 8 | 123 | 4 | 81 | 91 | 15 | 93 |
-| Tường chiếm bao nhiêu tick | 99,7% | 14% | 38% | 96,9% | 99,7% | 93% | 95% | 28% |
+| Các ví dựng tường chiếm bao nhiêu tick | 99,9% | 14% | 84% | 97% | 99,7% | 93% | 99,9% | 28% |
+| Chỉ tính vị thế đúng một tick của tường | 99,7% | 14% | 38% | 97% | 99,7% | 93% | 95% | 28% |
 
-- Trước khi dựng thì tick gần như trống, nhưng dựng mất 4–123 giờ và LP khác kịp vào trong lúc đó. Hai bản trước đều sai: "nền dày 0,5–7 lần tường" đo nhầm tick, còn "bốn trên tám vụ đạt" đo trước khi tường dựng xong.
-- Không đạt điều kiện nghĩa là mệnh đề không bảo đảm cờ bật. Bộ phát hiện vẫn báo ở cả 8 vụ khi chạy lại trên dữ liệu thật, vì nó so với các tick lân cận chứ không chỉ tick tường (mục 4).
+- Trước khi dựng thì tick gần như trống, nhưng dựng mất 4–123 giờ và thanh khoản khác vào trong lúc đó, chủ yếu là vị thế rộng 2 tick. Ở vụ 7 toàn bộ phần đó là của một ví (0xa71d…) không có trong danh sách kẻ tấn công của Lu et al.; ví này cũng có mặt ở vụ 8. Nếu mọi vị thế hẹp như vậy đều là của người dựng tường thì sáu vụ đạt.
+- Ba bản trước của mục này đều sai, đừng dùng lại: "nền dày 0,5–7 lần tường" đo nhầm tick; "bốn trên tám vụ đạt" đo trước khi tường dựng xong; "hai trên tám" bỏ sót vị thế rộng hơn một tick của chính các ví dựng tường.
+- Không đạt điều kiện nghĩa là nhánh so với tick lân cận không chắc chắn bật. Nhánh cỡ vẫn bật ở cả 8 vụ: lúc dựng xong, thanh khoản đã đứng trên 168 giờ chiếm dưới 0,001% tick, nên tỉ số trẻ trên già vượt xa ngưỡng 3. Đổi lại, nhánh này báo nhầm nhiều (mục 4).
 
 Chốt tạm:
 
@@ -287,7 +289,7 @@ Những câu trong bản TDSC phải sửa theo, chưa có ở các mục trên:
 | Bảng của bài, ε = 1, công thức Lu | 67% | 74% | 49% | 34% | 32% | 50% |
 | Bảng của bài, ε = 1, trọn tick | 56% | 56% | 44% | 21% | 19% | 24% |
 
-Theo Lemma 4 thì hai thước cho cùng thứ hạng. Với ε = 1, công thức Lu làm PWR trông hơn bỏ thưởng 16 điểm trong khi Δ và thanh khoản kẹt gần như nhau. Giữ công thức Lu làm cột chính để so được với bài gốc, in thêm `lossTick` bên cạnh, và xếp hạng theo Δ. `lossTick` lớn hơn thiệt hại của Lu khoảng 2,7–5,2 lần nên không được gọi là "thiệt hại của Lu et al.".
+Theo Lemma 4 thì hai thước cho cùng thứ hạng. Với ε = 1, công thức Lu làm PWR trông hơn bỏ thưởng 15 điểm trong khi Δ và thanh khoản kẹt gần như nhau. Giữ công thức Lu làm cột chính để so được với bài gốc, in thêm `lossTick` bên cạnh, và xếp hạng theo Δ. `lossTick` lớn hơn thiệt hại của Lu khoảng 2,7–5,2 lần nên không được gọi là "thiệt hại của Lu et al.".
 
 Vì câu về chi phí ở mục 14 cũng phải bỏ, PWR đứng một mình không còn lợi thế nào so với bỏ hẳn thưởng (chênh −0,4 điểm [−0,8; 0,0], và kém hẳn khi kẻ tấn công nuôi tường, mục 19). Bài vẫn còn kết quả dùng được: không luật thưởng nào đã thử hơn được việc bỏ thưởng, và cảnh báo thêm được ở phần mà bỏ thưởng để lại: giao dịch không vì thưởng (mục 17) và khối lượng kẻ tấn công tự mua (mục 18). Khi đó tiêu đề, tóm tắt và highlights phải thôi giới thiệu PWR như lời giải.
 
@@ -503,7 +505,7 @@ PWR giữ lại thưởng của thanh khoản trẻ (dưới 168 giờ) và hẹ
 
 ## Ghi vào phần hạn chế, không cần họp
 
-- Δ và thiệt hại nạn nhân gần như là một phép đo (tương quan 0,86–0,89 theo công thức Lu, 0,98–0,99 theo `lossTick`), nên không viết hai cột này như hai bằng chứng độc lập.
+- Δ và thiệt hại nạn nhân gần như là một phép đo (gộp mọi lượt chạy trong từng lưới thì tương quan là 0,85–0,90 theo công thức Lu và 0,96–0,99 theo `lossTick`), nên không viết hai cột này như hai bằng chứng độc lập.
 - Ở 6 trong 8 vụ, phần lớn bức tường thuộc về ví không nằm trong danh sách kẻ tấn công của Lu et al. Mô phỏng gộp cả tường cho một kẻ tấn công.
 - Mô phỏng chỉ có một pool, nên farmer không thể bỏ sang pool khác khi PWR trừ thưởng.
 - Giá sàn c_A = 0,5 dùng chung cho 30 kịch bản. Gán theo từng vụ thì mức cắt trong một vụ đổi không quá 3 điểm.

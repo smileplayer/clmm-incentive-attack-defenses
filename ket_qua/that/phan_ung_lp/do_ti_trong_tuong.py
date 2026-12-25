@@ -2,6 +2,8 @@
 
 Tường: lô một tick đã rút trước khi giá rời tick hoặc của kẻ tấn công (như do_manh_tuong.py). Nạn nhân: lô một tick còn kẹt. Khác: mọi lô rộng hơn
 một tick phủ tick tường. "Dựng xong" là lần đầu tường đạt 90% cỡ lúc rút. Tính ở từng giây có lệnh nạp hoặc rút.
+k_cung_chu cộng thêm lô 2–9 tick của ví kẻ tấn công hoặc của ví có lô tường. Các lô còn lại chưa rõ của ai, nên k_moi_lo_hep là tỉ trọng nếu mọi lô dưới 10 tick, trừ nạn nhân, đều là của người dựng tường. phan_gia là phần
+thanh khoản (mọi độ rộng) đã đứng trên 168 giờ, tức mẫu số của tỉ số r trong nhánh cỡ của PLD.
 
 Dùng: python ket_qua/that/phan_ung_lp/do_ti_trong_tuong.py   (thư mục journal_sim; cần dữ liệu vị thế ngoài repo như do_manh_tuong.py). Ra ti_trong_tuong.csv.
 """
@@ -25,11 +27,13 @@ def _dung(lo: list[tuple], t: float) -> float:
     return sum(x for a, b, x in lo if a <= t and (b is None or b > t))
 
 
-def luc_dung_xong(tuong: list[tuple], khac: list[tuple], nan_nhan: list[tuple], L_tuong: float, phan: float = 0.9) -> dict:
+def luc_dung_xong(tuong: list[tuple], khac: list[tuple], nan_nhan: list[tuple], L_tuong: float, phan: float = 0.9,
+                  khac_hep: list[tuple] = (), cung_chu: list[tuple] = (), H: float = 168) -> dict:
     """Mỗi lô là (giây nạp tính từ t_m, giây rút hoặc None, L)."""
     t = next(t for t in sorted({a for a, _, _ in tuong if a >= 0}) if _dung(tuong, t) >= phan * L_tuong)
     w, r, n = (_dung(x, t) for x in (tuong, khac, nan_nhan))
-    return {"gio_dung_xong": t / 3600, "tuong": w / L_tuong, "khac": r / L_tuong, "nan_nhan": n / L_tuong, "k": w / (w + r + n), "k_khong_nan_nhan": w / (w + r)}
+    return {"gio_dung_xong": t / 3600, "tuong": w / L_tuong, "khac": r / L_tuong, "nan_nhan": n / L_tuong, "k": w / (w + r + n), "k_khong_nan_nhan": w / (w + r),
+            "k_cung_chu": (w + _dung(cung_chu, t)) / (w + r + n), "k_moi_lo_hep": (w + _dung(khac_hep, t)) / (w + r + n), "phan_gia": sum(_dung([y for y in x if y[0] < t - H * 3600], t) for x in (tuong, khac, nan_nhan)) / (w + r + n)}
 
 
 if __name__ == "__main__":
@@ -46,10 +50,14 @@ if __name__ == "__main__":
         ke = {a.lower() for a in V["attackers"]}
         mot = (d.tickUpper - d.tickLower) == 1
         chu = d.groupby("id").owner.first().str.lower()
+        rong = d.groupby("id")[["tickLower", "tickUpper"]].first().diff(axis=1).tickUpper
         lo = {b: [(i, a - tm, None if c is None else c - tm, x) for i, a, c, x in dmt.cat_manh(d[mot == b])] for b in (True, False)}
         la_tuong = [x[2] is not None or chu[x[0]] in ke for x in lo[True]]
+        vi_tuong = ke | {chu[x[0]] for x, y in zip(lo[True], la_tuong) if y}
         ra.append({"vu": V["vu"], **luc_dung_xong([x[1:] for x, y in zip(lo[True], la_tuong) if y], [x[1:] for x in lo[False]],
-                                                  [x[1:] for x, y in zip(lo[True], la_tuong) if not y], float(r.L_tuong))})
-    kq = pd.DataFrame(ra).sort_values("vu").round(4)
+                                                  [x[1:] for x, y in zip(lo[True], la_tuong) if not y], float(r.L_tuong),
+                                                  khac_hep=[x[1:] for x in lo[False] if rong[x[0]] < 10],
+                                                  cung_chu=[x[1:] for x in lo[False] if rong[x[0]] < 10 and chu[x[0]] in vi_tuong])})
+    kq = pd.DataFrame(ra).sort_values("vu").round({c: 4 for c in ("gio_dung_xong", "tuong", "khac", "nan_nhan", "k", "k_khong_nan_nhan", "k_cung_chu", "k_moi_lo_hep")})
     kq.to_csv(D / "ti_trong_tuong.csv", index=False)
     print(kq.to_string(index=False))

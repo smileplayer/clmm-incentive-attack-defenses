@@ -30,9 +30,18 @@ def test_lo_da_rut_khong_tinh():
     assert x["gio_dung_xong"] == 0 and x["k"] == pytest.approx(95 / 1095)
 
 
+def test_lo_hep_khac_va_phan_gia():
+    """Lô khác gồm lô hẹp 20 (tính được là tường nếu cùng chủ) và lô rộng 5 đã đứng 200 giờ, tức già hơn 168 giờ."""
+    m = _doc()
+    x = m.luc_dung_xong([(0, None, 75.)], [(-200 * 3600, None, 5.), (-60, None, 20.)], [], 75.0, khac_hep=[(-60, None, 20.)], cung_chu=[(-60, None, 12.)])
+    assert x["k"] == pytest.approx(.75) and x["k_moi_lo_hep"] == pytest.approx(.95) and x["k_cung_chu"] == pytest.approx(.87) and x["phan_gia"] == pytest.approx(.05)
+
+
 def test_so_da_do():
-    """Chỉ hai vụ đạt điều kiện k ≥ 0,99 của mệnh đề về cờ với D = 100; ba vụ dưới 0,45."""
+    """Điều kiện k ≥ 0,99 của mệnh đề về cờ với D = 100: hai vụ nếu chỉ tính lô một tick, ba vụ nếu cộng lô rộng hơn của cùng ví, sáu vụ nếu mọi lô hẹp đều của người dựng tường."""
     x = pd.read_csv(D / "ti_trong_tuong.csv").set_index("vu")
     assert sorted(x.index) == [4, 7, 8, 16, 20, 21, 22, 23]
     assert sorted(x.index[x.k >= .99]) == [4, 20] and sorted(x.index[x.k < .45]) == [7, 8, 23]
     assert (x.k_khong_nan_nhan >= x.k - 1e-9).all()
+    assert sorted(x.index[x.k_cung_chu >= .99]) == [4, 20, 22]
+    assert sorted(x.index[x.k_moi_lo_hep >= .99]) == [4, 7, 8, 16, 20, 22] and (x.k_moi_lo_hep >= x.k_cung_chu).all() and x.phan_gia.max() < 1e-4
