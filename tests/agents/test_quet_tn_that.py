@@ -30,7 +30,7 @@ KIEU = {"goc": (False, None), "nn10": (True, None), "bot01": (False, "bot01"), "
         "bot1_rong": (False, "bot1_rong"), "nn10_bot1": (True, "bot1"), "nn10_bot01": (True, "bot01")}
 KIEU_LICH = {"nn10_lich": None, "that_13vu": "bot01", "that_k_goc": "bot01"}
 KIEU_LO = {"that", "that_giu_som", "that_bot1", "that_canh_tranh", "that_nen03", "that_tb"}
-KIEU_V2 = {*(f"that_v2_2chieu_gx{a}_tq{b}" for a in ("", "_e1") for b in ("1", "4", "0.25_24g", "1_24g", "4_24g", "0.25_72g")), *(f"that_v2_2chieu_gx{a}{b}_gia400" for a in ("", "_e1") for b in ("", "_nentren", "_nenduoi")), *(f"that_v2_2chieu_gx{a}_{b}" for a in ("", "_kh", "_kh_ap", "_e1") for b in ("nentren", "nenduoi")), "that_v2_2chieu_gx_kh", "that_v2_2chieu_gx_ap", "that_v2_2chieu_gx_kh_ap", "that_giu_som_v2_2chieu_gx", "that_bot1_v2_2chieu_gx", "that_canh_tranh_v2_2chieu_gx", "that_nen03_v2_2chieu_gx", "that_v2_2chieu_gx_s3", "that_v2_2chieu_gx_s8", "that_v2_2chieu_gx_ds", "that_v2_2chieu_gx_ds_e1", "that_v2_2chieu_gx_ds_e2", "that_v2_2chieu_gx_cn", "that_v2_2chieu_gx_e05", "that_v2_2chieu_gx_e1", "that_v2_2chieu_gx_e2", "that_v2", "that_giu_som_v2", "that_bot1_v2", "that_canh_tranh_v2", "that_nen03_v2", "that_v2_2chieu", "that_v2_gx", "that_v2_2chieu_gx"}
+KIEU_V2 = {"that_bot1_v2_2chieu_gx_e1", *(f"that_bot1_v2_2chieu_gx{a}_gia400" for a in ("", "_e1")), *(f"that_v2_2chieu_gx{a}_tq{b}" for a in ("", "_e1") for b in ("1", "4", "0.25_24g", "1_24g", "4_24g", "0.25_72g")), *(f"that_v2_2chieu_gx{a}{b}_gia400" for a in ("", "_e1") for b in ("", "_nentren", "_nenduoi")), *(f"that_v2_2chieu_gx{a}_{b}" for a in ("", "_kh", "_kh_ap", "_e1") for b in ("nentren", "nenduoi")), "that_v2_2chieu_gx_kh", "that_v2_2chieu_gx_ap", "that_v2_2chieu_gx_kh_ap", "that_giu_som_v2_2chieu_gx", "that_bot1_v2_2chieu_gx", "that_canh_tranh_v2_2chieu_gx", "that_nen03_v2_2chieu_gx", "that_v2_2chieu_gx_s3", "that_v2_2chieu_gx_s8", "that_v2_2chieu_gx_ds", "that_v2_2chieu_gx_ds_e1", "that_v2_2chieu_gx_ds_e2", "that_v2_2chieu_gx_cn", "that_v2_2chieu_gx_e05", "that_v2_2chieu_gx_e1", "that_v2_2chieu_gx_e2", "that_v2", "that_giu_som_v2", "that_bot1_v2", "that_canh_tranh_v2", "that_nen03_v2", "that_v2_2chieu", "that_v2_gx", "that_v2_2chieu_gx"}
 
 
 def tn():
@@ -542,14 +542,14 @@ def test_doc_tn_that_khong_co_cot_farm_truoc_thi_bo_dong(tmp_path):
     assert len(hang(ra, "cap50").split("|")) == 6
 
 
-@pytest.mark.parametrize("duoi", ["", "_e1", "_nentren", "_nenduoi", "_e1_nentren", "_e1_nenduoi"])
-def test_kieu_nuoi_tuong_gia(duoi):
+@pytest.mark.parametrize("ten", [*(f"that_v2_2chieu_gx{d}" for d in ("", "_e1", "_nentren", "_nenduoi", "_e1_nentren", "_e1_nenduoi")), "that_bot1_v2_2chieu_gx", "that_bot1_v2_2chieu_gx_e1"])
+def test_kieu_nuoi_tuong_gia(ten):
     """Dựng 60% tường ở giờ đầu, 40% sau 20% thời gian, giữ ít nhất 400 giờ; vụ vốn giữ lâu hơn thì để nguyên. Mọi khóa khác như kiểu gốc."""
     from scenarios import quet_tn_that as m
     from scenarios.batch import cau_hinh_bien_the
     giu = {}
     for v in m.kich_ban():
-        goc, gia = (m.cfg_kieu(v, k, "f001_sau045_that") for k in (f"that_v2_2chieu_gx{duoi}", f"that_v2_2chieu_gx{duoi}_gia400"))
+        goc, gia = (m.cfg_kieu(v, k, "f001_sau045_that") for k in (ten, f"{ten}_gia400"))
         x = m.vu_con_tuong(v["id"], "_v2")
         t_m = cau_hinh_bien_the(v, "f001_sau045_that")["t_m"]
         h = max(x["giu"], 400)
@@ -558,3 +558,13 @@ def test_kieu_nuoi_tuong_gia(duoi):
         assert gia["wall_schedule"] == [[t_m, 0.6], [t_m + round(0.2 * h), 0.4]] and "giu_it_nhat" not in gia
         assert {k for k in goc.keys() | gia.keys() if goc.get(k) != gia.get(k)} <= {"t_0", "steps", "wall_schedule", "tuong_quay_vong"}
     assert giu[22] > 1000 and giu[16] == 400
+
+
+def test_kieu_bot_day_rut_dan():
+    """Bot dày bằng tường gốc với nạn nhân rút dần: chỉ khác kiểu Lemma 4 ở đường cung, và mốc 0 của đường cung tính cả L của bot."""
+    from scenarios import quet_tn_that as m
+    v = m.kich_ban()[0]
+    goc, e1 = (m.cfg_kieu(v, k, "f001_sau045_that") for k in ("that_bot1_v2_2chieu_gx", "that_bot1_v2_2chieu_gx_e1"))
+    assert {k for k in goc.keys() | e1.keys() if goc.get(k) != e1.get(k)} == {"victim_cung"}
+    s = 1 / e1["k"] ** 0.5 - 1
+    assert e1["victim_cung"]["eps"] == 1.0 and e1["victim_cung"]["q"] == pytest.approx((2 + s) / 2)
