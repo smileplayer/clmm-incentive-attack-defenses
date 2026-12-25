@@ -65,7 +65,7 @@ KIEU["that_v2_2chieu_gx_cn"] = {**KIEU["that_v2_2chieu_gx"], "victim_chi_nap": T
 KIEU.update({f"that_v2_2chieu_gx_{ten}": {**KIEU["that_v2_2chieu_gx"], "cung_eps": e} for ten, e in (("e05", 0.5), ("e1", 1.0), ("e2", 2.0))})
 KIEU.update({goc: {**KIEU[goc.replace("_ds", "")], "farm_beta": 0.45} for goc in ("that_v2_2chieu_gx_ds", "that_v2_2chieu_gx_ds_e1", "that_v2_2chieu_gx_ds_e2")})
 KIEU.update({f"{ten}_{dau}": {**KIEU[ten], "nen_theo_vu": dau} for dau in ("nentren", "nenduoi")
-             for ten in ("that_v2_2chieu_gx", "that_v2_2chieu_gx_kh", "that_v2_2chieu_gx_kh_ap")})
+             for ten in ("that_v2_2chieu_gx", "that_v2_2chieu_gx_kh", "that_v2_2chieu_gx_kh_ap", "that_v2_2chieu_gx_e1")})
 HE_SO_NEN = 1.5
 KIEU_MAC_DINH = ("that", "that_giu_som", "that_bot1", "that_canh_tranh", "that_nen03", "that_tb")
 VU_THAT = ((2, 120, 0.1239, 0), (4, 265, 0.6442, 0), (6, 47, 0.8777, 11), (7, 304, 0.303, 2), (8, 318, 0.0216, 45),
@@ -174,9 +174,9 @@ def c_V_voi_bot(cfg: dict, r: float, n: int = 1) -> float:
 
 
 def co_nen_theo_vu(vu_id: str, goc: dict, dau: str, moc: str) -> float:
-    """Cỡ lệnh nền để phần phí không vì thưởng trong tick tường bằng số đo 24 giờ trước lúc rút của vụ thật. nentren: mọi giao dịch không phải
-    ví farm (cận trên, vì gồm cả bot chênh lệch giá); nenduoi: chỉ ví giao dịch một chiều. HE_SO_NEN: trên lưới gốc, tỉ số phí nền trên phí
-    farm đo được gấp 1,5 lần tỉ số tính từ tham số, vì farmer không mua hết Q và giá ngoài trôi cũng sinh giao dịch."""
+    """Cỡ lệnh nền để phần phí không vì thưởng trong tick tường bằng số đo 24 giờ trước lúc rút của vụ thật. nentren: mọi ví ngoài
+    ví cày (ví cày: mua và bán khớp nhau từ 90% hoặc lệch không quá một lệnh); nenduoi: chỉ ví giao dịch một chiều. Hai quy tắc nhận ví chứ
+    không phải hai cận: đổi ngưỡng khớp thì trung bình 8 vụ đi từ 2 tới 45%. HE_SO_NEN: trên lưới gốc, tỉ số phí nền trên phí farm đo được gấp 1,5 lần tỉ số tính từ tham số, vì farmer không mua hết Q và giá ngoài trôi cũng sinh giao dịch."""
     o = _do_nen_luc_rut()[vu_con_tuong(vu_id, moc)["vu_id"]]
     r = o[{"nentren": "khac_24h", "nenduoi": "mot_chieu_24h"}[dau]] / (o["khac_24h"] + o["farm_24h"])
     return r / (1 - r) / HE_SO_NEN * goc["n_farmers"] * goc["Q"] / (12 * goc["bg_rate"] * math.exp(0.125))

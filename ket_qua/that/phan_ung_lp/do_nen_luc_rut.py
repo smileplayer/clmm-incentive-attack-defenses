@@ -12,8 +12,9 @@ Phía `xa` là phía giá đi khi sập.
 
 `farm_24h`, `khac_24h`: khối lượng khứ hồi (quote / 2) ở tick tường trong 24 giờ trước lúc rút, của ví cày thưởng và của các ví còn lại,
 chia cho `gio_co_tuong` để ra khối lượng của một ngày có tường. Ví cày là ví có mua và bán Alpha khớp nhau từ 90%, hoặc lệch không quá một
-lệnh (24 giờ cắt ngang một vòng mua bán). Phần lớn ví "khác" cũng mua bán hai chiều, nên `khac_24h` là cận trên của khối lượng không nhạy
-thưởng; `mot_chieu_24h` (ví chỉ mua hoặc chỉ bán) là cận dưới. `gio_co_tuong` là phần của 24 giờ đó mà các lô một tick ở tick tường (tường và nạn
+lệnh (24 giờ cắt ngang một vòng mua bán). Phần lớn ví "khác" cũng mua bán hai chiều, nên `khac_24h` có thể còn lẫn ví cày; `mot_chieu_24h` là ví
+chỉ mua hoặc chỉ bán. Hai số theo hai quy tắc nhận ví, không phải cận trên và cận dưới: khớp từ 95% thì phần "khác" trung bình 45% thay vì 20%, và
+ở vụ 23 thì 96% khối lượng là mua rồi bán trong cùng một giao dịch, chưa rõ có vì thưởng không. `gio_co_tuong` là phần của 24 giờ đó mà các lô một tick ở tick tường (tường và nạn
 nhân) còn từ 1/5 tường lúc rút: bằng 1 ở bảy vụ, 0,37 ở vụ 16 (98,5% khối lượng ở tick tường của vụ này rơi vào lúc có tường; lúc tường vắng giá nằm ở tick khác). Mọi
 lượng chia cho L tường lúc rút; khối lượng chia thêm cho √P.
 Đầu ra: nen_luc_rut.json."""

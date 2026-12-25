@@ -16,7 +16,7 @@ DS = tn.kich_ban()
 COT = {"nentren": "khac_24h", "nenduoi": "mot_chieu_24h"}
 
 
-@pytest.mark.parametrize("goc", ["that_v2_2chieu_gx", "that_v2_2chieu_gx_kh_ap"])
+@pytest.mark.parametrize("goc", ["that_v2_2chieu_gx", "that_v2_2chieu_gx_kh_ap", "that_v2_2chieu_gx_e1"])
 @pytest.mark.parametrize("dau", ["nentren", "nenduoi"])
 def test_co_lenh_nen_theo_ti_le_do_o_vu_that(goc, dau):
     for vu in DS[::5]:
