@@ -9,7 +9,7 @@ nhanh hay chậm: chỉ được quay cả đợt giữ tường, hoặc đượ
 
 Quay cả đợt thì dùng khối lượng trung bình đo suốt đợt giữ tường (khoi_luong_ca_dot.csv). Phí quay đã trừ phần chảy về chính tường của kẻ tấn công.
 
-Dùng: python ket_qua/gd2/doc_tu_quay.py   (thư mục journal_sim), đọc file gọn tu_quay_gon.csv. CSV thô của lưới (không đưa lên git) chạy lại
+Dùng: python ket_qua/gd2/doc_tu_quay.py   (thư mục 04_clmm_simulator), đọc file gọn tu_quay_gon.csv. CSV thô của lưới (không đưa lên git) chạy lại
 bằng quet_gd2 --F và --F_pwr với cờ --tu_quay1, --tu_quay4, --tu_quay10, và quet_tn_that với kiểu ..._tq*; có đủ file thô thì thêm --gom để dựng lại file gọn.
 """
 import importlib.util

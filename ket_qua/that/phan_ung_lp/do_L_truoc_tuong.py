@@ -1,6 +1,6 @@
 """Thanh khoản ở tick giá hiện tại trong 48 giờ trước khi dựng tường (t_m của Lu), 8 vụ còn tường lúc rút, đơn vị L tường lúc rút.
 
-python ket_qua/that/phan_ung_lp/do_L_truoc_tuong.py   (thư mục journal_sim; cần do_moc_roi.py chạy trước)
+python ket_qua/that/phan_ung_lp/do_L_truoc_tuong.py   (thư mục 04_clmm_simulator; cần do_moc_roi.py chạy trước)
 
 Trần động so thanh khoản mỗi giờ với trung vị 24 giờ trước, nên cần biết bể dày bao nhiêu trước khi có tường. Hai cách đo độc lập:
 `vi_the`: cuối mỗi giờ, tổng L của các vị thế NFT phủ tick của swap gần nhất trước đó (đúng cách trần động lấy mẫu trong mô phỏng);

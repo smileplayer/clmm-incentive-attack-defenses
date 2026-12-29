@@ -202,15 +202,15 @@ def test_gop_in_so_luot_con_thieu(monkeypatch, tmp_path, capsys):
     _chay_ngat(q, dat, out, 6, (0, 2), 41)
     q.chay(6, out, phan=(1, 2))
     capsys.readouterr()
-    q.main(["--gop", "--seeds", "6", "--out", str(out)])
+    q.main(["--gop", "--nen", "cu", "--seeds", "6", "--out", str(out)])
     in_ra = capsys.readouterr().out
     assert "137 dòng" in in_ra
     assert "thiếu 55/192 lượt" in in_ra and "2 vụ, 6 seed" in in_ra
-    q.main(["--gop", "--out", str(out)])
+    q.main(["--gop", "--nen", "cu", "--out", str(out)])
     assert "thiếu 55/192 lượt" in capsys.readouterr().out
     q.chay(6, out, phan=(0, 2))
     capsys.readouterr()
-    q.main(["--gop", "--seeds", "6", "--out", str(out)])
+    q.main(["--gop", "--nen", "cu", "--seeds", "6", "--out", str(out)])
     assert "thiếu 0/192 lượt" in capsys.readouterr().out
 
 

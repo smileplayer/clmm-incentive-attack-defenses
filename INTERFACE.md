@@ -12,7 +12,7 @@ The simulator has three layers: the **engine** (`engine/`) holds pool state; **a
 | Tick | integer; `tick_spacing` defaults to 1 |
 | Fee | `fee` is a rate (e.g. `0.0001`), charged on the input token and accrued to LPs through `feeGrowth` |
 | Time | integer steps `t = 0, 1, 2, …`; 1 step = 1 hour; order within a step is given by column `seq` |
-| Numbers | `float` (no Q64.96 emulation) |
+| Numbers | the interface uses `float`; the default engine `int_nhanh` (`engine/pool_int.py`) computes in Q64.96 integers, `engine: "float"` in the config selects `engine/pool.py` |
 | Owner | `"<role>:<n>"`: `attacker:0`, `victim:k`, `farmer:k`, `bg:k` (background trades), `arb:0`, `lp:k` (benign LP), `platform` |
 | Token signs | in the log, positive = into the pool, negative = out of the pool |
 

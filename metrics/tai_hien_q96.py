@@ -7,22 +7,22 @@ trong cửa sổ, engine tự chạy. Mỗi swap thật thử theo thứ tự:
   3. vào chính xác có giới hạn giá = giá trong log (người dùng đặt sqrtPriceLimit, swap bị cắt giữa chừng).
 Khớp = (amount0, amount1, sqrtPriceX96) trùng từng wei. Không khớp thì vẫn ghi theo cách 1 và đếm lệch.
 
-Tùy chọn --mb_bo_sung <thư mục>: bù mint/burn từ lúc tạo bể (subgraph/ket_qua/mb_day_du/<bể10>.csv) vào dữ liệu đóng băng.
-Chạy (đọc dữ liệu đóng băng ở 04_Simulator, chỉ đọc; kết quả ghi vào 05):
+Tùy chọn --mb_bo_sung <thư mục>: bù mint/burn từ lúc tạo bể (03_empirical/subgraph_analysis/ket_qua/mb_day_du/<bể10>.csv) vào dữ liệu đóng băng.
+Chạy (đọc dữ liệu RPC ở 02_data/raw/rpc, chỉ đọc; kết quả ghi vào ket_qua/that/tai_hien):
   python -m metrics.tai_hien_q96 --tat_ca
 """
 from __future__ import annotations
 
 import argparse
-import os
 import time
 from pathlib import Path
 
 import pandas as pd
 
+from metrics import ngoai_repo
 from engine.pool_q96 import PoolQ96
 
-GOC_04 = Path(__file__).resolve().parents[3] / "04_Simulator"
+VU_RPC = ngoai_repo.RAW_RPC / "vu"
 RA = Path(__file__).resolve().parents[1] / "ket_qua" / "that" / "tai_hien"
 PHI_THU = (100, 500, 2500, 10000)
 
@@ -152,9 +152,9 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--vao", nargs="*", default=[])
     ap.add_argument("--tat_ca", action="store_true")
-    ap.add_argument("--goc_04", default=str(GOC_04))
+    ap.add_argument("--goc_vu", default=str(VU_RPC), help="thư mục chứa các vụ, dùng với --tat_ca")
     ap.add_argument("--mb_bo_sung", default=None,
-                    help="thư mục chứa <bể10>.csv (kéo bằng subgraph/s5_mb_day_du.py): bù mint/burn từ lúc tạo bể")
+                    help="thư mục chứa <bể10>.csv (kéo bằng 03_empirical/subgraph_analysis/s5_mb_day_du.py): bù mint/burn từ lúc tạo bể")
     ap.add_argument("--gioi_han_du", action="store_true",
                     help="thử thêm: swap cắt ở giá giới hạn với lượng vào chỉ định dư (log chỉ ghi lượng đã dùng)")
     ap.add_argument("--out", default=str(RA / "tom_tat_q96.csv"))
@@ -162,9 +162,8 @@ def main() -> None:
     out = Path(a.out).resolve()
     mb_dir = Path(a.mb_bo_sung).resolve() if a.mb_bo_sung else None
     ds = [Path(x).resolve() for x in a.vao]
-    os.chdir(a.goc_04)
     if a.tat_ca:
-        ds += sorted(p.resolve() for p in Path("ket_qua/that/vu").iterdir()
+        ds += sorted(p.resolve() for p in Path(a.goc_vu).iterdir()
                      if p.is_dir() and not p.name.endswith("_nhanh") and (p / "swap_day_du.csv").exists())
     bang = []
     for vao in ds:

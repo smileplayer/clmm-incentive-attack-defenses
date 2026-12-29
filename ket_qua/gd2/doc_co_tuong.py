@@ -1,6 +1,6 @@
 """Cỡ tường kẻ tấn công tự chọn khi không phòng thủ (lưới --F_pwr --bp khong): mốc cho E3 và bảng chính.
 
-Chọn m_LA có Δ trung bình lớn nhất trên seed 0-4, đo trên seed 5-9. Cách chạy, trong journal_sim:
+Chọn m_LA có Δ trung bình lớn nhất trên seed 0-4, đo trên seed 5-9. Cách chạy, trong 04_clmm_simulator:
 python -W ignore ket_qua/gd2/doc_co_tuong.py > ket_qua/gd2/doc_co_tuong.txt
 """
 import sys

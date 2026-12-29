@@ -10,13 +10,14 @@ from pathlib import Path
 
 import pytest
 
+from metrics import ngoai_repo
 from agents.evasion import KAPPA_H, cau_hinh_ne, ke_hoach_bac_thang
 from defenses.pld import PLD
 from scenarios.batch import cau_hinh_bien_the
 from scenarios.quet_gd2 import BIEN_PHAP_TDSC
 from scenarios.run import run, run_frame
 
-_MODEL = Path(os.environ.get("TDSC_MODEL", Path(__file__).resolve().parents[3] / "tdsc_overleaf" / "code" / "model.py"))
+_MODEL = Path(os.environ.get("TDSC_MODEL", ngoai_repo.JOURNAL / "code" / "model.py"))
 
 
 def _model():

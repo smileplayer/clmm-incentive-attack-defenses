@@ -135,11 +135,11 @@ def _chay_main(monkeypatch, argv):
 
 
 @pytest.mark.parametrize("argv,ten", [
-    (["--tdsc"], "ket_qua/gd2/tomtat_tdsc_f001.csv"),
+    (["--tdsc", "--nen", "cu"], "ket_qua/gd2/tomtat_tdsc_f001.csv"),
     (["--tdsc", "--c_V_gop"], "ket_qua/gd2/tomtat_tdsc_f001_cVgop.csv"),
-    (["--tdsc_heso"], "ket_qua/gd2/tomtat_tdsc_heso_f001.csv"),
+    (["--tdsc_heso", "--nen", "cu"], "ket_qua/gd2/tomtat_tdsc_heso_f001.csv"),
     (["--tdsc_nn", "--c_V_gop"], "ket_qua/gd2/tomtat_tdsc_nn_f001_cVgop.csv"),
-    (["--F"], "ket_qua/gd2/tomtat_F_v4.csv"),
+    (["--F", "--nen", "cu"], "ket_qua/gd2/tomtat_F_v4.csv"),
     (["--F", "--phien", "v5", "--bien_the", "f001", "--c_V_gop"], "ket_qua/gd2/tomtat_F_f001_v5_cVgop.csv"),
     (["--farm"], "ket_qua/gd2/tomtat_farm_v4.csv"),
     ([], "ket_qua/gd2/tomtat_v4.csv"),
@@ -151,7 +151,7 @@ def test_che_do_cu_giu_ten_file_mac_dinh(monkeypatch, argv, ten):
 
 
 def test_ten_file_mac_dinh_che_do_moi(monkeypatch):
-    a, k = _chay_main(monkeypatch, ["--F_pwr"])
+    a, k = _chay_main(monkeypatch, ["--F_pwr", "--nen", "cu"])
     assert a[1].as_posix() == "ket_qua/gd2/tomtat_Fpwr_f001.csv" and k["F_pwr"] is True and a[8] is False
     a, k = _chay_main(monkeypatch, ["--F_pwr", "--c_V_gop"])
     assert a[1].as_posix() == "ket_qua/gd2/tomtat_Fpwr_f001_cVgop.csv"

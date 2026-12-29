@@ -1,6 +1,6 @@
 """Nền và khối lượng quanh tường ở 8 vụ còn tường lúc rút, đo ở lúc rút (manh_tuong.csv) thay vì lúc giá thủng.
 
-python ket_qua/that/phan_ung_lp/do_nen_luc_rut.py   (thư mục journal_sim; cần do_manh_tuong.py và subgraph/s6_vi_the.py chạy trước)
+python ket_qua/that/phan_ung_lp/do_nen_luc_rut.py   (thư mục 04_clmm_simulator; cần do_manh_tuong.py và 03_empirical/subgraph_analysis/s6_vi_the.py chạy trước)
 
 Nền là mọi vị thế trừ các lô một tick ở đúng tick tường (những lô đó là tường hoặc nạn nhân), dựng từ lịch sử vị thế NFT.
 `manh`: từng lô phủ tick tường, [tick dưới, tick trên, giờ nạp, giờ rút, L]. Tick tính theo trục của mô phỏng (tường [0, 1), giá sập đi

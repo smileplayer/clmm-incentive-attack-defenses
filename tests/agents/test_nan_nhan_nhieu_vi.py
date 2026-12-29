@@ -1,7 +1,7 @@
 """Nạn nhân thích nghi nhiều ví theo dữ liệu thật (09/12).
 
 Ngoài đời mỗi vụ có khoảng 10 ví nhỏ đặt một tick ở tường, vào rải rác suốt đời tường, mỗi ví một ngân sách (16 vụ,
-268 ví; `05_cai_tien_maybe/kiem_tac_nhan/nan_nhan_that.py`). Bản sửa:
+268 ví; `03_empirical/agent_validation/nan_nhan_that.py`). Bản sửa:
 - giờ vào: t_m + round(u·(t_0 − t_m)), u lấy mẫu từ phân phối thật của (giờ vào − t_m)/(t_b − t_m), mỗi vụ trọng số như nhau;
   cùng (kịch bản, seed) thì cùng giờ vào ở mọi biện pháp và ở lượt không kẻ tấn công, để so ghép cặp;
 - ngân sách: trần L mỗi ví = L* Lemma 4 của một nạn nhân toàn tri (theo c_V gốc, không theo biện pháp) chia số ví, nên tổng

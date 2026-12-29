@@ -1,7 +1,7 @@
 """Mức cắt Δ so với hiện nay (không phòng thủ, không ai tự quay) khi kẻ tấn công tự mua khối lượng, lưới sát thật, phí theo khối lượng thật của từng
 vụ. Mỗi hàng một biện pháp, mỗi chấm một mức quyền của kẻ tấn công. Dưới 0 là kẻ tấn công lời hơn hiện nay.
 
-Dùng: python ket_qua/gd2/hinh_tu_quay.py   (thư mục journal_sim); đọc tu_quay_gon.csv và tu_quay_he_so.csv, ra hinh_tu_quay.png
+Dùng: python ket_qua/gd2/hinh_tu_quay.py   (thư mục 04_clmm_simulator); đọc tu_quay_gon.csv và tu_quay_he_so.csv, ra hinh_tu_quay.png
 """
 import matplotlib
 import numpy as np

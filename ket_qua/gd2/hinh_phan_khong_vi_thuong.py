@@ -3,7 +3,7 @@ Mỗi điểm gộp các kịch bản của lưới sát thật có tỉ lệ n�
 Kẻ tấn công chọn cỡ tường và chọn giữ theo lịch thật hay nuôi tường 400 giờ trên seed 0-1, đo trên seed 2-3; mốc là không phòng thủ, lịch thật.
 "Bỏ thưởng + cảnh báo" ở hai quy tắc đo chỉ có lịch thật (ở tỉ lệ của kịch bản, nuôi tường không đổi mức cắt của nó). Vạch dọc nhỏ: tỉ lệ đo ở 8 vụ thật theo quy tắc đang dùng.
 
-Dùng: python ket_qua/gd2/hinh_phan_khong_vi_thuong.py   (thư mục journal_sim); ra hinh_phan_khong_vi_thuong.{png,csv}
+Dùng: python ket_qua/gd2/hinh_phan_khong_vi_thuong.py   (thư mục 04_clmm_simulator); ra hinh_phan_khong_vi_thuong.{png,csv}
 """
 import json
 

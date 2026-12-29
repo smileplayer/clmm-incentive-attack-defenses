@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from scenarios.nen_chuan import NEN_VU, dat_nen, them_co_nen
 from engine import MAX_TICK, MIN_TICK
 from scenarios.ghi_csv import cat_dong_cut, doc_dong_du
 from scenarios.hieu_chinh_V import doc_h, ghi_h
@@ -499,7 +500,7 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--k_max", type=float, default=1.01, help="chỉ chạy vụ có k nhỏ hơn mức này (mặc định 1,01 để vụ k ≈ 1 không bị lọc)")
     ap.add_argument("--engine", choices=["float", "int", "int_nhanh"], default="int_nhanh", help="mặc định int_nhanh (PoolInt không dừng ở biên word)")
     ap.add_argument("--min", dest="min_", action="store_true", help="bước thời gian mịn: khối lượng cày thật, nhiều vòng mua–bán mỗi giờ; ghi kich_ban_vu_min.csv")
-    ap.add_argument("--tham_so", choices=list(THAM_SO), default="cu", help="cu: tham_so_vu.csv (mặc định); swap: tham_so_vu_swap.csv (giá gốc theo swap, giữ tường tới t_0), file ra thêm đuôi _swap")
+    ap.add_argument("--tham_so", choices=list(THAM_SO), default=None, help="cu: tham_so_vu.csv; swap: tham_so_vu_swap.csv (giá gốc theo swap, giữ tường tới t_0), file ra thêm đuôi _swap")
     ap.add_argument("--out", default=None)
     ap.add_argument("--chia", default=None, help="i/n: chạy phần i (0 ≤ i < n) của danh sách đầy đủ, bỏ lượt đã có trong <out> và mọi <out>_phan*.csv, ghi <out>_phan<i>.csv; mở n lệnh song song")
     ap.add_argument("--do_h", type=int, default=0, help="chỉ đo trước tỉ số c_V gộp của mọi vụ bằng n tiến trình, ghi <out>_h.json rồi thoát (cần --c_V_gop); chạy trước các lệnh --chia để khỏi đo lại ở từng phần")
@@ -517,7 +518,10 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--thuong_5_phi", action="store_true", help="độ nhạy: phần thưởng bằng 5 lần phí một lượt thay cho 4 lần; file ra thêm đuôi _s5")
     ap.add_argument("--gia_ngoai_luc_xa", action="store_true", help="arbitrageur kéo giá bể về giá ngoài ngay trước lệnh xả; file ra thêm đuôi _gx")
     ap.add_argument("--bp", default=None, help="chỉ chạy các biện pháp này, cách nhau dấu phẩy (ví dụ pwr,pwrd,pwrd1d; pwr*, pwrd* cần --pwr; pwr336, pwr504, pwrd336, pwrd504 chỉ chạy khi nêu ở đây); mặc định: mọi biện pháp của bảng như cũ")
+    them_co_nen(ap, NEN_VU)
     a = ap.parse_args(argv)
+    dat_nen(ap, a, NEN_VU)
+    a.tham_so = a.tham_so or "cu"
     ten = ten_file(a.min_, a.tham_so, a.c_V_gop, a.theo_lu, a.dong_sau, a.pwr, a.nhanh, a.tuong_that, a.khac, a.moc_ben, a.nen_truoc, a.farmer_hai_chieu, a.thuong_5_phi, a.gia_ngoai_luc_xa)
     out = Path(a.out or GOC / ten)
     bp = None if a.bp is None else [b.strip() for b in a.bp.split(",") if b.strip()]

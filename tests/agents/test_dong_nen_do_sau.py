@@ -1,4 +1,4 @@
-"""Dòng nền theo độ sâu (05_cai_tien_maybe/dong_nen): mặc định tắt; bật thì lệnh nền sau cú sập ít hơn,
+"""Dòng nền theo độ sâu (03_empirical/market_dynamics): mặc định tắt; bật thì lệnh nền sau cú sập ít hơn,
 trước tường gần như không đổi."""
 from scenarios.batch import cau_hinh_bien_the
 from scenarios.run import run_frame

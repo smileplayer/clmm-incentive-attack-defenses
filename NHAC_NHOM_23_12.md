@@ -6,7 +6,7 @@
 >
 > **25/12:** thêm mục 13 vào file đó: số phần trăm phụ thuộc mô hình LP của Lu et al., thứ hạng thì không (bảng "nạn nhân không theo Lemma 4" bên dưới). Simulator chạy nhanh hơn 1,3–1,85 lần, kết quả không đổi; lấy code mới của nhánh `journal`.
 >
-> **25/12, sáng:** thêm mục 14 (khối lượng mất ở bể thường) và mục 15 (Bảng 2 đo ở cỡ tường nào). Mục 15 kéo theo sáu câu phải sửa trong bản TDSC, gồm câu "chỉ PWR đạt mức an toàn". Mục 16: farmer và arbitrageur sát thật hơn, kéo theo việc bỏ câu "warn40 hơn bỏ thưởng". **Mục 17 là mục cần bàn nhất:** PWR+D chỉ hơn việc bỏ thưởng khi giao dịch không vì thưởng chiếm trên khoảng 10% phí trong tick tường. Ngoài đời tỉ lệ này trung bình 2–45% tùy cách nhận ví cày, nên bài phải viết kết luận theo tỉ lệ đó, kèm một hình.
+> **25/12, sáng:** thêm mục 14 (khối lượng mất ở bể thường) và mục 15 (Bảng 2 đo ở cỡ tường nào). Mục 15 kéo theo sáu câu phải sửa trong bản TDSC, gồm câu "chỉ PWR đạt mức an toàn". Mục 16: farmer và arbitrageur sát thật hơn, kéo theo việc bỏ câu "warn40 hơn bỏ thưởng". **Mục 17 là mục cần bàn nhất:** PWR+D chỉ hơn việc bỏ thưởng khi giao dịch không vì thưởng chiếm trên khoảng 20% (theo Δ; bản sáng 25/12 ghi 10%). Ngoài đời tỉ lệ này trung bình 2–45% tùy cách nhận ví cày, nên bài phải viết kết luận theo tỉ lệ đó, kèm một hình.
 >
 > **25/12, chiều: đọc mục 19 trước, rồi 17, 18, 20.** Mục 19: kẻ tấn công chỉ cần chờ tường già hơn 168 giờ thì PWR một mình kém tắt thưởng rõ rệt: còn cắt 2–12% Δ ở lưới sát thật nếu cả bức tường là của họ, 21–38% nếu trong tick còn nhiều thanh khoản trẻ của người khác. PWR+D còn 59–78% nhờ cảnh báo, tắt thưởng không đổi. Mục 17: PWR+D và tắt thưởng ngang nhau quanh mức 20% giao dịch không vì thưởng; "tắt thưởng + cảnh báo" đứng trên cả hai ở mọi mức. Mục 18: kẻ tấn công tự mua khối lượng thì tắt thưởng chỉ còn cắt 3–34%, hai biện pháp có cảnh báo còn 54–88%. Mục 20: Δ không gồm phí mà tường thu về; gồm vào thì chỉ cảnh báo còn cắt 21–25%, PWR+D 24–26% khi kẻ tấn công nuôi tường. Các bản mục 17, 18 đẩy lên trước 14 giờ ngày 25/12 đã được sửa, đừng dùng số cũ. Mục 12 cũng vừa sửa: con số "nền dày 0,5–7 lần tường trước khi dựng" đo nhầm tick. Đo lại lúc tường dựng xong thì chỉ vụ 4, 20 và 22 có các ví dựng tường chiếm từ 99% tick; vụ 7 và 23 chỉ 14% và 28%.
 >
@@ -160,7 +160,7 @@ Bảng đầy đủ: `ket_qua/gd2/doc_F_at_gx.txt` (chỉ sửa giờ xả), `ke
 - **dyncap hầu như chỉ làm được việc ở vụ 22 và 23**: 41–69% ở cả năm lưới. Sáu vụ còn lại phần lớn gần 0; cao nhất là 41% ở vụ 16 khi tường dựng sớm.
 - **Có lúc kẻ tấn công không cần tường.** Khi nạn nhân cạnh tranh nhau, hoặc bot đã dày, tường bằng 1% cỡ gốc cho Δ gần bằng tường tự chọn cỡ (100% và 95%): riêng phần thưởng đã đủ kéo LP vào. Câu "tường hút nạn nhân" trong bài cần kèm điều kiện này.
 
-Bảng đầy đủ: `ket_qua/gd2/doc_tn_gd_v2_2chieu_gx.txt`; so từng cặp, bỏ từng vụ và mức cắt ở từng vụ: `ket_qua/gd2/doc_tn_gd_bo_vu.txt`. Chạy lại: `quet_tn_that --seeds 4 --kieu <kiểu>_v2_2chieu_gx`, đọc bằng `doc_tn_that.py` và `doc_tn_bo_vu.py`. Bản chạy trên nền cũ còn ở `doc_that_<kiểu>_v2.txt`.
+Bảng đầy đủ: `ket_qua/gd2/doc_tn_gd_v2_2chieu_gx.txt`; so từng cặp, bỏ từng vụ và mức cắt ở từng vụ: `ket_qua/gd2/doc_tn_gd_bo_vu.txt`. Chạy lại: `quet_tn_that --seeds 4 --kieu <kiểu>_v2_2chieu_gx --out <file mới>`, đọc bằng `doc_tn_that.py` và `doc_tn_bo_vu.py`. Bản chạy trên nền cũ còn ở `doc_that_<kiểu>_v2.txt`.
 
 **Độ nhạy: nạn nhân không theo Lemma 4, farmer theo độ sâu bể (mới, 25/12).** Lemma 4 coi LP có đủ vốn để tự chọn cỡ tối ưu, nên khối lượng giảm vài phần trăm là họ có thể rút sạch. Thử thay bằng hai kiểu khác, giữ nguyên mọi thứ còn lại của lưới sát thật bản đề xuất (30 kịch bản, 4 seed):
 
@@ -188,7 +188,7 @@ Mọi cột 4 seed, cùng cách đọc với bảng chính.
 - Khi nạn nhân theo đường cung, bỏ hẳn bức tường vẫn giữ 100% Δ, so với 51% theo Lemma 4. Vậy phần "tường khuếch đại" trong mô phỏng đến từ Lemma 4.
 - **Cho farmer theo độ sâu thì mỗi mức cắt đổi không quá 2 điểm**, và bỏ tường vẫn giữ 48% Δ (cũ 51%). Lý do: khi không có tường, LP tự nạp đủ dày nên farmer vẫn tới.
 
-Chạy lại: `quet_tn_that --seeds 4 --kieu <kiểu>` với kiểu `that_v2_2chieu_gx` thêm đuôi `_cn`, `_e2`, `_e1`, `_e05`, `_ds`, `_ds_e1`. Bảng đầy đủ: `ket_qua/gd2/doc_tn_nn_v2_2chieu_gx.txt`, `doc_tn_ds_v2_2chieu_gx.txt`.
+Chạy lại: `quet_tn_that --seeds 4 --kieu <kiểu> --out <file mới>` với kiểu `that_v2_2chieu_gx` thêm đuôi `_cn`, `_e2`, `_e1`, `_e05`, `_ds`, `_ds_e1`. Bảng đầy đủ: `ket_qua/gd2/doc_tn_nn_v2_2chieu_gx.txt`, `doc_tn_ds_v2_2chieu_gx.txt`.
 
 **Độ nhạy: mức thưởng 3 và 8 lần phí (mới, 25/12).** Bản đề xuất chỉ chạy ở thưởng 5 lần phí, trong khi dữ liệu cho khoảng 0,03–0,08%, tức 3–8 lần phí. Chạy thêm hai đầu khoảng này (30 kịch bản, 4 seed ở cả ba cột):
 
@@ -286,7 +286,7 @@ Con số 0% phụ thuộc một giả định: trước khi có tường, bot t�
 
    Cả hai lệnh đã chạy thử bản nhỏ và ra file đúng. File sau `--co_tuong` phải là `tomtat_F_...`, không phải `tomtat_Fpwr_...` (file đó không có lượt không phòng thủ).
 2. **Chạy các cặp `khong` và `pwr*` trước, các cặp `pwrd*` sau.** Luật bật cờ có thể còn đổi khi có số báo nhầm của Hưng (mục 4), còn phần PWR thì không.
-3. **Thêm hàng `tat_thuong` vào Bảng 3.** Ở `quet_gd2` nó chỉ chạy khi gọi tên, ví dụ `--tdsc --bp khong,tat_thuong`; dùng được với `--tdsc`, `--F`, `--F_pwr`. Đức đã chạy thêm mốc `tat_w40` (tắt thưởng và luôn cảnh báo) cho hai bảng chính, Hoàng không cần chạy mốc này.
+3. **Thêm hàng `tat_thuong` vào Bảng 3** (sửa 29/12). Dùng đúng lệnh lưới né ở việc 1, thêm `--bp khong,tat_thuong`: `--ne` nay nhận mốc này, chạy ở cùng cỡ tường và cùng 10 seed đo, 600 lượt cho riêng `tat_thuong`. Đừng dùng lệnh `--tdsc --bp khong,tat_thuong` của bản trước, vì nó đo trên nền và cỡ tường khác. Đức đã chạy mốc `tat_w40` (tắt thưởng và luôn cảnh báo) cho hai bảng chính, Hoàng không cần chạy mốc này. Các câu trả lời khác cho Hoàng: `TRA_LOI_HOANG_29_12.md`.
 4. **Hook tính w (E6):** chia cho tick spacing của pool, theo mục 5.
 5. **Tuổi tường.** Vụ 22 giữ tường 1.018 giờ, 83% tường già hơn 168 giờ lúc rút, nên PWR với H = 168 không chặn được. Đây là bằng chứng ngoài đời cho kiểu né "ủ tường", nên trích ở phần bàn về né.
 

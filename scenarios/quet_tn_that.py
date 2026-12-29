@@ -25,6 +25,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from scenarios.nen_chuan import NEN_TN, dat_nen, them_co_nen
 from engine import sqrt_price_at_tick
 from metrics.phases import phases
 from metrics.pnl import gia_mot_gio, victim_loss
@@ -417,15 +418,18 @@ def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--seeds", type=int, default=6)
     ap.add_argument("--bien_the", default="f001_sau045_that")
-    ap.add_argument("--kieu", default=",".join(KIEU_MAC_DINH))
+    ap.add_argument("--kieu", default=None, help="các kiểu cách nhau dấu phẩy, trong KIEU")
     ap.add_argument("--bp", default=",".join(BP))
     ap.add_argument("--m", default=",".join(str(x) for x in M))
     ap.add_argument("--chia", default=None, help="i/n: chạy phần i (0 ≤ i < n), ghi <out>_phan<i>.csv")
     ap.add_argument("--do_h", type=int, default=0, help="chỉ đo trước tỉ số c_V gộp của mọi kịch bản bằng n tiến trình, ghi <out>_h.json rồi thoát; chạy trước các lệnh --chia để khỏi đo lại ở từng phần")
     ap.add_argument("--gop", action="store_true", help="gộp <out> và <out>_phan*.csv vào <out> rồi thoát")
     ap.add_argument("--out", default=None)
+    them_co_nen(ap, NEN_TN)
     a = ap.parse_args(argv)
-    out = Path(a.out or f"ket_qua/gd2/tomtat_tn_that_{a.bien_the}_cVgop_at.csv")
+    chuan = dat_nen(ap, a, NEN_TN)
+    a.kieu = a.kieu or ",".join(KIEU_MAC_DINH)
+    out = Path(a.out or f"ket_qua/gd2/tomtat_tn_{a.kieu if chuan else 'that'}_{a.bien_the}_cVgop_at.csv")
     if a.chia and a.gop:
         ap.error("--gop không đi cùng --chia")
     if a.gop:

@@ -9,11 +9,11 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from metrics import ngoai_repo
 from metrics.thoi_gian_block import BLOCK_MAXWELL, giay_giua, gio_giua, ts_cua_block
 
-GOC_DA = Path(__file__).resolve().parents[4]
-TIME_JSON = GOC_DA / "00_Bai_goc" / "submission" / "Part2" / "2-metrics" / "1-Time_dimension" / "4_time_metrics.json"
-VU_04 = GOC_DA / "04_Simulator" / "ket_qua" / "that" / "vu"
+TIME_JSON = ngoai_repo.LU / "Part2" / "2-metrics" / "1-Time_dimension" / "4_time_metrics.json"
+VU_04 = ngoai_repo.RAW_RPC / "vu"
 BANG = Path(__file__).resolve().parents[2] / "du_lieu_bai_goc" / "manual-validation-events-table.md"
 
 

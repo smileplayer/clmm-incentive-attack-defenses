@@ -7,7 +7,7 @@ It models one Uniswap-v3-style pool with a volume reward program, reward farmers
 ## Layout
 
 ```
-engine/          cross-tick CLMM engine (per-tick state, float arithmetic, optional width-weighted fees and early-withdrawal penalty)
+engine/          cross-tick CLMM engine (per-tick state; Q64.96 integer arithmetic by default, `engine="float"` for the float version; optional width-weighted fees and early-withdrawal penalty)
 agents/          farmers, victims (omniscient / adaptive), attacker, arbitrageur, market-making bot, LPs with endogenous width, external CPMM venue
 defenses/        reward cap, delayed rewards and clawback, risk warning, dynamic cap, early-withdrawal penalty
 scenarios/       scenario runner, experiment sweeps, configs/ (co_so.json = base scenario, rq1_tohop.json = L27 design)
@@ -32,7 +32,7 @@ python -m pytest -q
 
 ## Reproducing the experiments
 
-Every sweep writes results incrementally into `ket_qua/`, skips runs that already exist, and accepts `--nhanh` for a quick small run.
+Every sweep writes results incrementally into `ket_qua/`, skips runs that already exist, and (except `quet_tn_that`) accepts `--nhanh` for a quick small run. **A short command appends every missing run of the full grid to the published CSV; pass `--out <new file>` unless you want that.**
 
 | Paper part | Command |
 |---|---|
@@ -54,8 +54,10 @@ Every sweep writes results incrementally into `ket_qua/`, skips runs that alread
 
 `--do_h n` measures once, on `n` processes, how the fee volume seen by the victims at withdrawal differs from the volume assumed by Lemma 4, and stores the ratios in `<out>_h.json` for the other processes.
 
+The commands in the table above reproduce the conference version and still run as written. Since 26 December 2026 five sweeps have a journal baseline (`scenarios/nen_chuan.py`): `quet_gd2` with `--F`, `--F_pwr`, `--ne`, `--tdsc`, `--tdsc_wid`, `--tdsc_H`, `--tdsc_heso` or `--tdsc_nn`, `tim_kiem_tan_cong` with `--khong_gian ngan` or `dai`, `quet_rho`, `quet_vu_that` and `quet_tn_that`. Called without any base flag, they use that baseline and print the flags they filled in; a command that names at least one base flag runs exactly as written, and `--nen cu` gives the earlier defaults.
+
 A single scenario: `python -m scenarios.run` with a config from `scenarios/configs/`.
 
 ## Real-data scripts
 
-The real-data checks (wall detector on the 29 recorded incidents, engine replay of real swaps) use two tables from the online appendix of Lu et al. (USENIX Security 2026, doi:10.5281/zenodo.20422858), copied into `du_lieu_bai_goc/`. Downloading BSC logs needs an archive RPC endpoint; put its key in the environment variable `BSC_RPC_KEY`. Raw event logs and downloaded chain logs (several GB) are not included; the scripts regenerate them.
+The real-data checks (wall detector on the 29 recorded incidents, engine replay of real swaps) use two tables from the online appendix of Lu et al. (USENIX Security 2026, doi:10.5281/zenodo.20422858), copied into `du_lieu_bai_goc/`. Downloading BSC logs needs an archive RPC endpoint; put its URL in the environment variable `BSC_RPC_URL` (or pass `--rpc`) and its key, if it needs one, in `BSC_RPC_KEY`. Raw event logs and downloaded chain logs (several GB) are not included; the scripts regenerate them.

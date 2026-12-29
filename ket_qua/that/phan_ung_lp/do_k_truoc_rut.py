@@ -1,6 +1,6 @@
 """k thật ở các vụ có nạn nhân, đo ngay trước lúc rút tường thay vì lúc sập.
 
-python ket_qua/that/phan_ung_lp/do_k_truoc_rut.py   (thư mục journal_sim)
+python ket_qua/that/phan_ung_lp/do_k_truoc_rut.py   (thư mục 04_clmm_simulator)
 
 `tham_so_vu.csv` tính k = 1/(1 + L_V/L_A)² với L_A lúc t_b, khi tường đã rút gần hết ở nhiều vụ, nên k bị kéo xuống. Nạn nhân
 nạp theo thanh khoản đang đứng trước lúc rút. Phát lại Mint/Burn ở vị thế một tick [tl, tl+1] theo từng ví (L kẹp ≥ 0),

@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from metrics import ngoai_repo
 from engine.tick_math import MAX_TICK, MIN_TICK
 from metrics.so_bai_goc import BANG, VU
 from metrics.tai_hien_vu import doc_su_kien
@@ -20,7 +21,7 @@ MEP = [0, 10, 30, 100, 300, 1000, 3000, 10000, 30000, 100000, MAX_TICK]
 CUA_SO_SAP, CUA_SO_2H, TRUOC_XA, BO_TRUOC_RUT = 300, 7200, 37.5, 900
 CUA_SO_VWAP = 3600
 CACH_GOC = ("block", "swap")
-LU_BREACH = GOC.parents[1] / "00_Bai_goc" / "submission" / "Part1" / "15-tick_breach_report.json"
+LU_BREACH = ngoai_repo.LU / "Part1" / "15-tick_breach_report.json"
 
 
 def huong_lu(f: Path = LU_BREACH) -> dict[tuple[str, int], int]:
@@ -185,12 +186,12 @@ def mot_vu(d: pd.DataFrame, vu, LA_goc: float, moc: pd.DataFrame | None = None, 
                 gio_giu=gio_giua(vu.t_m, block_rut_dau(trong, vu.t_b), moc))
 
 
-GOC_04 = GOC.parents[1] / "04_Simulator" / "ket_qua" / "that"
+RAW_RPC = ngoai_repo.RAW_RPC
 
 
 def _nguon(ten: str) -> Path:
     tai_cho = GOC / "ket_qua" / "that" / ten
-    return tai_cho if tai_cho.exists() else GOC_04 / ten
+    return tai_cho if tai_cho.exists() else RAW_RPC / ten
 
 
 def doc_moc(thu_muc: Path) -> pd.DataFrame | None:

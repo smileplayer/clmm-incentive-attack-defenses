@@ -119,7 +119,7 @@ def test_vu_la_chi_canh_bao(tmp_path, capsys):
 @pytest.mark.parametrize("co, ten", [
     (["--bien_phap", "khongco"], "khongco"),
     (["--victim", "la_hoac"], "la_hoac"),
-    (["--khong_gian", "ngan"], "bien_the"),
+    (["--khong_gian", "ngan", "--nen", "cu"], "bien_the"),
     (["--seed_hl", "11"], "seed_hl"),
     (["--seed_kiem", "0"], "seed_kiem"),
 ])

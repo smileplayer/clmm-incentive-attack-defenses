@@ -281,10 +281,10 @@ def test_b1_vu_that_goc_nam_o_tuong(that):
 @pytest.fixture(scope="module")
 def cay(tmp_path_factory):
     goc = tmp_path_factory.mktemp("du_an")
-    c = goc / "05" / "journal_sim"
+    c = goc / "04_clmm_simulator"
     for th in ("engine", "agents", "metrics", "scenarios", "defenses"):
         shutil.copytree(GOC / th, c / th, ignore=shutil.ignore_patterns("__pycache__"))
-    lu = goc / "00_Bai_goc" / "submission" / "Part1" / "15-tick_breach_report.json"
+    lu = goc / "01_literature" / "lu_original" / "submission" / "Part1" / "15-tick_breach_report.json"
     lu.parent.mkdir(parents=True)
     lu.write_text('{"breached": []}', encoding="utf-8")
     (c / "ket_qua" / "that" / "lich_su").mkdir(parents=True)
@@ -440,6 +440,6 @@ def test_b5_cli_mac_dinh_ten_cu(cay):
     for m in ("tham_so_vu*", "kich_ban*"):
         _don(cay, m)
     _bo_file(cay / "ket_qua" / "that", "tham_so_vu", [_d("A")])
-    r = _cli(cay, "scenarios.quet_vu_that", "--seeds", 0)
+    r = _cli(cay, "scenarios.quet_vu_that", "--nen", "cu", "--seeds", 0)
     assert r.returncode == 0, r.stderr
     assert r.stdout.startswith("1 vụ") and _ten(cay, "kich_ban*") == ["kich_ban_vu.csv"]

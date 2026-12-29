@@ -7,7 +7,7 @@ Thiệt hại quy về cả tick (`metrics.gd2.thiet_hai_ca_tick`).
 Mọi cột: cùng 4 seed, cùng các cỡ tường; chọn cỡ trên seed 0-1, đo trên seed 2-3. Khoảng 95% lấy mẫu lại theo kịch bản (bảng chính) hoặc
 theo vụ thật (lưới sát thật).
 
-Dùng: python ket_qua/gd2/doc_dau_gia_dinh.py   (thư mục journal_sim)
+Dùng: python ket_qua/gd2/doc_dau_gia_dinh.py   (thư mục 04_clmm_simulator)
 """
 import importlib.util
 import sys

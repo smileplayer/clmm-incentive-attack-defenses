@@ -1,6 +1,6 @@
 """Engine số nguyên Q96: phải khớp từng wei với các swap thật trên chuỗi (bể 0x08a10ae0, PancakeSwap v3, phí 100 pip).
 
-Đáp án lấy từ log Swap thật (04_Simulator/ket_qua/that/vu/0x08a10ae0_50727251/swap_day_du.csv).
+Đáp án lấy từ log Swap thật (02_data/raw/rpc/vu/0x08a10ae0_50727251/swap_day_du.csv).
 Engine số thực lệch 1,3e-5 ở swap 111886 vì sai số giá bị tường 1,9e28 khuếch đại; số nguyên thì không được lệch.
 """
 import random

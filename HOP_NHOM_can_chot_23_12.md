@@ -1,18 +1,18 @@
 # Những việc cần nhóm chốt, bản 25/12/2026: đã chốt tạm
 
-Mọi mục dưới đây đã có quyết định tạm sau hai vòng soát (một lượt đọc như người phản biện, một lượt đối chiếu với dữ liệu thật, một lượt tính tiến độ). **Mục 3, 4, 5, 9 chạm phần việc của Hoàng và Hưng, nên chờ hai bạn xác nhận.** Các mục còn lại là câu chữ trong bài: ai không đồng ý thì nói trước khi Đức sửa file .tex. Chưa câu nào trong bài bị sửa. Số đầy đủ ở `NHAC_NHOM_23_12.md` trên nhánh `journal`.
+Mọi mục dưới đây đã có quyết định tạm sau hai vòng soát (một lượt đọc như người phản biện, một lượt đối chiếu với dữ liệu thật, một lượt tính tiến độ). **Mục 4 và 5 chạm phần việc của Hưng, nên chờ Hưng xác nhận; Hoàng đã đồng ý mục 3 và 9 ngày 29/12.** Các mục còn lại là câu chữ trong bài: ai không đồng ý thì nói trước khi Đức sửa file .tex. Chưa câu nào trong bài bị sửa. Số đầy đủ ở `NHAC_NHOM_23_12.md` trên nhánh `journal`.
 
 | # | Việc | Chốt tạm | Chờ ai |
 |---|---|---|---|
 | 1 | Câu "PWR hơn cap05" | Bỏ. Viết: PWR một mình không hơn mức bỏ hẳn thưởng, và kém hẳn khi kẻ tấn công chờ cho tường già (mục 19) | Cả nhóm |
 | 2 | Lưới tác nhân sát thật | Thành bảng thứ hai, chỉ viết kết luận đúng ở cả hai bảng | Không |
-| 3 | Mốc so sánh | Thêm hai hàng: "tắt thưởng" và "tắt thưởng + cảnh báo" | **Hoàng** |
+| 3 | Mốc so sánh | Thêm hai hàng: "tắt thưởng" và "tắt thưởng + cảnh báo" | Hoàng đã đồng ý (29/12) |
 | 4 | Luật bật cờ của PWR+D | Giữ luật gốc, khóa m = 3, D = 100, d = 30%; ghi trước ngưỡng đánh giá báo nhầm | **Hưng** |
 | 5 | Độ rộng w | Tính theo tick spacing, ngưỡng 10, báo riêng từng mức phí | **Hưng** |
 | 6 | Bảng 8 vụ thật (E7) | Mỗi vụ một phiếu, thêm cột tỉ trọng USD của Lu et al. | Không |
 | 7 | Câu "tường hút nạn nhân" | Viết lại: thưởng kéo farmer, phí của farmer kéo LP; theo Lemma 4 thì tường khuếch đại khi bể mỏng | Cả nhóm |
 | 8 | Trần thưởng của PWR | Tính trên khối lượng giao dịch; code đã sửa, còn một câu trong bài | Cả nhóm |
-| 9 | Phí của farmer | Hai lượt, thưởng 5 lần phí, kéo giá về giá ngoài trước lệnh xả | **Hoàng** |
+| 9 | Phí của farmer | Hai lượt, thưởng 5 lần phí, kéo giá về giá ngoài trước lệnh xả | Hoàng đã đồng ý (29/12) |
 | 10 | Cảnh báo cho ai | Mọi LP có vị thế ở tick bị gắn cờ, ít nhất 24 giờ và tới khi lô đó rút | Cả nhóm |
 | 11 | Hệ số cảnh báo 4 | In cạnh hệ số 1,5 ở bảng chính và trong tóm tắt | Cả nhóm |
 | 12 | Mệnh đề về cờ (`prop:visible`) | Ghi rõ điều kiện k ≥ 1 − 1/D và khoảng hở còn lại | Cả nhóm |
@@ -25,7 +25,7 @@ Mọi mục dưới đây đã có quyết định tạm sau hai vòng soát (m�
 | 19 | Kẻ tấn công nuôi tường cho già (mới 25/12, **bàn trước tiên**) | Số của PWR và PWR+D ở lưới sát thật lấy theo dòng "được chọn nuôi tường"; PWR một mình còn 2–38%, kém bỏ thưởng ở mọi trường hợp | Cả nhóm |
 | 20 | Phí mà tường thu về (mới 25/12) | Giữ Δ, ghi rõ Δ không gồm phí; warn40 chỉ cắt 21–25% tổng lợi, PWR+D 24–26% khi kẻ tấn công nuôi tường | Cả nhóm |
 
-**Cần trả lời sớm nhất:** mục 9 (Hoàng, trước khi chạy E3) và mục 5 (Hưng, trước HU4). Mục 14 chờ khóa `ynCtrlWeekTen` của Hưng ở E4. Hưng đã lưu cả hai cách đo w ở HU3 nên không phải tải lại gì.
+**Cần trả lời sớm nhất:** mục 5 (Hưng, trước HU4). Mục 14 chờ khóa `ynCtrlWeekTen` của Hưng ở E4. Hưng đã lưu cả hai cách đo w ở HU3 nên không phải tải lại gì.
 
 ## 1. Câu "PWR hơn cap05"
 

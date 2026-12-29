@@ -1,6 +1,6 @@
 """So sánh kết quả quét giữa engine số thực (Pool) và số nguyên (PoolInt) theo từng vụ × biện pháp × nạn nhân × seed.
 
-Chạy (thư mục journal_sim):
+Chạy (thư mục 04_clmm_simulator):
   PYTHONIOENCODING=utf-8 python -m scenarios.so_sanh_engine ket_qua/engine_int/quet_float.csv ket_qua/engine_int/quet_int.csv
 Ghi ket_qua/engine_int/so_sanh_tung_dong.csv (chênh lệch tương đối từng dòng, cột chính) và so_sanh_theo_cot.csv
 (trung vị, p95, max chênh lệch tương đối cho mọi cột số).

@@ -1,7 +1,7 @@
 """Khối lượng từng giờ của 8 bể trong cả đợt giữ tường, từ subgraph công khai của PancakeSwap (poolHourDatas, không cần khóa), và tỉ số giữa mức trung
 bình mỗi ngày của cả đợt với ngày cuối, chỉ đếm giờ mà giá cuối giờ nằm ở tick tường.
 
-Dùng: python ket_qua/that/phan_ung_lp/do_khoi_luong_ca_dot.py   (thư mục journal_sim). Có sẵn khoi_luong_gio.csv thì chỉ tính lại khoi_luong_ca_dot.csv;
+Dùng: python ket_qua/that/phan_ung_lp/do_khoi_luong_ca_dot.py   (thư mục 04_clmm_simulator). Có sẵn khoi_luong_gio.csv thì chỉ tính lại khoi_luong_ca_dot.csv;
 xóa file đó thì tải lại (cần dữ liệu ngoài repo để biết giờ rút của từng vụ)."""
 import importlib.util
 import json

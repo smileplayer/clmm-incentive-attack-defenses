@@ -10,6 +10,7 @@ import warnings
 from pathlib import Path
 
 from agents.tu_quay import CHU as CHU_TU_QUAY
+from scenarios.nen_chuan import NEN_BSC, dat_nen, them_co_nen
 from scenarios.batch import FILE_TO_HOP, MUC, cau_hinh, cau_hinh_bien_the, to_hop_rq1
 from scenarios.ghi_csv import cat_dong_cut, doc_dong_du
 from scenarios.hieu_chinh import LV_chia_LA, do_sap
@@ -858,6 +859,8 @@ def chay(seeds: int, out: Path, nhanh: bool = False, farm: bool = False, k_nho: 
     if che_do in ("tdsc", "F", "F_pwr"):
         viec += [(*v[:1], b, *v[2:5], MOC_GOI_TEN, *v[6:]) for b in MOC_GOI_TEN if b in (bp or ()) and (b != "pwrd15" or che_do != "F")
                  for v in viec if v[1] == "khong"]
+    if che_do == "ne" and "tat_thuong" in (bp or ()):
+        viec += [(*v[:1], "tat_thuong", *v[2:5], TAT_THUONG, *v[6:]) for v in viec if v[1] == "khong"]
     la = sorted(set(bp or ()) - {v[1] for v in viec})
     if la:
         raise ValueError(f"biện pháp không có trong chế độ {che_do}: {la}")
@@ -952,9 +955,9 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--victim_chi_nap", action="store_true", help="nạn nhân chỉ nạp thêm, không rút bớt cho tới khi tường rút; file ra thêm đuôi _cn")
     ap.add_argument("--victim_cung_e1", action="store_true", help="nạn nhân theo đường cung co giãn 1 thay cho Lemma 4; file ra thêm đuôi _e1")
     ap.add_argument("--co_tuong", default=None,
-                    help="với --ne: CSV lưới --F_pwr đo cùng cờ; mỗi (kịch bản, nạn nhân) dùng m_LA có Δ trung bình lớn nhất trên seed 0–4 khi không phòng thủ, chạy seed 5 trở đi; file ra thêm đuôi _tuchon")
+                    help="với --ne: CSV lưới --F (có lượt không phòng thủ) đo cùng cờ; mỗi (kịch bản, nạn nhân) dùng m_LA có Δ trung bình lớn nhất trên seed 0–4 khi không phòng thủ, chạy seed 5 trở đi; file ra thêm đuôi _tuchon")
     ap.add_argument("--m_LA", default=None, help="với --F: các cỡ tường cách nhau dấu phẩy thay cho 0.25,0.5,1,2,4; dùng kèm --out khác; với --F_pwr thay cho 0.05,0.1,0.15,0.25,0.5,1")
-    ap.add_argument("--bp", default=None, help="chỉ chạy các biện pháp này (cách nhau dấu phẩy) của chế độ đang chọn; chạy lại không có --bp thì làm nốt phần còn lại; --tdsc, --F, --F_pwr nhận thêm tat_thuong (tắt hẳn thưởng, mốc so)")
+    ap.add_argument("--bp", default=None, help="chỉ chạy các biện pháp này (cách nhau dấu phẩy) của chế độ đang chọn; chạy lại không có --bp thì làm nốt phần còn lại; --tdsc, --F, --F_pwr, --ne nhận thêm tat_thuong (tắt hẳn thưởng, mốc so; ở --ne chỉ đi với khong_ne)")
     ap.add_argument("--chia", default=None, help="i/n: chạy phần i (0 ≤ i < n) của các lượt còn thiếu, ghi <out>_phan<i>.csv; mở n lệnh song song")
     ap.add_argument("--gop", action="store_true", help="gộp <out> và <out>_phan*.csv vào <out>, bỏ lượt trùng, rồi thoát")
     ap.add_argument("--he_so", default=None, help="với --tdsc_heso: các hệ số cách nhau dấu phẩy (mặc định 1.5,2,10)")
@@ -966,8 +969,11 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--so_luat", choices=sorted(LUAT), default=None, help="B1: in bảng so luật mới với luật cũ rồi thoát")
     ap.add_argument("--k_muc", default=None, help="với --k_nho: các mức k cách nhau dấu phẩy (vd 0.01,0.03,0.05: vùng 4 vụ thật có L_V/L_A 2,3–13); ghi tomtat_knho_rat_*.csv")
     ap.add_argument("--bien_the", default=None, help="biến thể môi trường (scenarios.batch.BIEN_THE); f001 = phí 0,01%%")
-    ap.add_argument("--phien", default="v4", help="hậu tố file; v5 = thêm L_khac, phí và lợi ròng nạn nhân")
+    ap.add_argument("--phien", default=None, help="hậu tố file; v5 = thêm L_khac, phí và lợi ròng nạn nhân; mặc định v4, riêng --F trên nền chuẩn là v5")
+    them_co_nen(ap, NEN_BSC)
     a = ap.parse_args(argv)
+    chuan = dat_nen(ap, a, NEN_BSC, a.F or a.F_pwr or a.ne or a.tdsc or a.tdsc_wid or a.tdsc_H or a.tdsc_heso or a.tdsc_nn)
+    a.phien = a.phien or ("v5" if chuan and a.F else "v4")
     if a.m_LA:
         if not (a.F or a.F_pwr):
             ap.error("--m_LA chỉ dùng với --F hoặc --F_pwr")

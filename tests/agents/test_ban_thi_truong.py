@@ -1,7 +1,7 @@
 """Tách lệnh bán gây sập (khóa `ti_phan_ban_att` = s): kẻ tấn công bán s phần, tác nhân "bg:ban_sap" (cả thị trường) bán
 phần còn lại ngay sau đó, trong cùng bước. Tổng lượng bán và đường giá không đổi; s = 1 là cách cũ, log phải trùng từng bit.
 Cơ sở: ket_qua/that/ban_rong_so_can.txt (tổng lượng bán mô phỏng đúng cỡ bán ròng thật của cả bể) và
-subgraph/ket_qua/AI_BAN_SAU_RUT.md (kẻ tấn công chỉ chiếm 0,18% lượng bán trong 72 giờ sau khi rút)."""
+03_empirical/subgraph_analysis/ket_qua/AI_BAN_SAU_RUT.md (kẻ tấn công chỉ chiếm 0,18% lượng bán trong 72 giờ sau khi rút)."""
 import hashlib
 import math
 

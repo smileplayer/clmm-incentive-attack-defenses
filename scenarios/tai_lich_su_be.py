@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from metrics import ngoai_repo
 from scenarios import lay_log_bsc as L
 from scenarios.tai_vi_vu import bao_ve_han_muc
 from scenarios.tai_vu_that import BANG_DOI_CHUNG, BANG_VU, doc_bang_vu, doc_doi_chung, ke_hoach
@@ -14,7 +15,7 @@ from scenarios.tai_vu_that import BANG_DOI_CHUNG, BANG_VU, doc_bang_vu, doc_doi_
 GOC = Path("ket_qua/that")
 LICH_SU = GOC / "lich_su"
 _DU_AN = Path(__file__).resolve().parents[1]
-NOI_DOC = (_DU_AN / LICH_SU, _DU_AN.parents[1] / "04_Simulator" / LICH_SU)
+NOI_DOC = (_DU_AN / LICH_SU, ngoai_repo.RAW_RPC / "lich_su")
 LO_MAC_DINH = 26_000_000
 BLOCK_MOI_LAN = 5000
 KICH_TOI_THIEU = 500

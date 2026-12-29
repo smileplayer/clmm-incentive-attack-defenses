@@ -13,6 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
+from scenarios.nen_chuan import NEN_BSC, dat_nen, them_co_nen
 from agents import evasion
 from scenarios.batch import BIEN_THE, FILE_TO_HOP, cau_hinh, cau_hinh_bien_the
 from scenarios.ghi_csv import cat_dong_cut, doc_dong_du
@@ -513,10 +514,12 @@ def main(argv=None) -> None:
     ap.add_argument("--tru_chi_phi", action="store_true",
                     help="tìm theo Δ − (chi_phi_ne + chi_phi_c_K); file ra thêm đuôi _rong")
     ap.add_argument("--co_tuong", default=None,
-                    help="với ngan/dai: CSV lưới quet_gd2 --F_pwr đo cùng cờ; θ gốc dùng cỡ tường kẻ tấn công tự chọn khi chưa phòng thủ (seed 0–4) thay cho m = 1; file ra thêm đuôi _tuchon")
+                    help="với ngan/dai: CSV lưới quet_gd2 --F (có lượt không phòng thủ) đo cùng cờ; θ gốc dùng cỡ tường kẻ tấn công tự chọn khi chưa phòng thủ (seed 0–4) thay cho m = 1; file ra thêm đuôi _tuchon")
     ap.add_argument("--seed_hl", type=int, default=None, help="số seed huấn luyện 0..N−1 (mặc định 10)")
     ap.add_argument("--seed_kiem", type=int, default=None, help="số seed kiểm 10..10+N−1 (mặc định 10)")
+    them_co_nen(ap, NEN_BSC)
     a = ap.parse_args(argv)
+    dat_nen(ap, a, NEN_BSC, a.khong_gian != "cu")
     for ten, n in (("seed_hl", a.seed_hl), ("seed_kiem", a.seed_kiem)):
         if n is not None and not 1 <= n <= 10:
             ap.error(f"--{ten} phải trong 1..10, đang là {n}")

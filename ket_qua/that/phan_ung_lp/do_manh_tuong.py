@@ -1,6 +1,6 @@
 """Đường thanh khoản của tường từ lần nạp đầu (t_m) tới lúc rút hẳn ở các vụ có nạn nhân, gồm cả lô rút ra rồi nạp lại.
 
-python ket_qua/that/phan_ung_lp/do_manh_tuong.py   (thư mục journal_sim; cần subgraph/s6_vi_the.py chạy trước)
+python ket_qua/that/phan_ung_lp/do_manh_tuong.py   (thư mục 04_clmm_simulator; cần 03_empirical/subgraph_analysis/s6_vi_the.py chạy trước)
 
 Dựng từ lịch sử từng vị thế NFT ở khoảng một tick [tl, tl+1]. Nạn nhân là lô còn đứng khi giá rời tick (t_oot) mà không thuộc
 kẻ tấn công; tường là mọi lô còn lại. Phát lại theo ví như Lu thì lệnh rút từ ví khác ví nạp bị bỏ sót: vụ 14 và 15 có nạn nhân
@@ -34,7 +34,8 @@ DAY = Path(__file__).resolve().parent
 sys.path.insert(0, str(DAY.parents[2]))
 from scenarios.tai_vu_that import doc_bang_vu
 
-VI_THE = DAY.parents[3] / "subgraph" / "ket_qua" / "tho_vi_the"
+from metrics import ngoai_repo  # noqa: E402
+VI_THE = ngoai_repo.RAW_SUBGRAPH / "tho_vi_the"
 NHO = 0.002
 NGUONG = 0.2
 

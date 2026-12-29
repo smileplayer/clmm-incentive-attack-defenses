@@ -4,7 +4,7 @@
 5.000 block một điểm). Ngoài khoảng của `moc`, hoặc khi không có `moc`, dùng giây/block theo mốc nâng cấp.
 
 Mốc nâng cấp Maxwell (1,5 → 0,75 giây/block) ước từ 7.751 điểm block–timestamp trong
-`04_Simulator/ket_qua/that/vu/*/moc.csv` (10/12/2026): đoạn 50.257.695–52.335.504 có 1,5 giây/block
+`02_data/raw/rpc/vu/*/moc.csv` (10/12/2026): đoạn 50.257.695–52.335.504 có 1,5 giây/block
 (24/05–30/06/2025), đoạn 52.340.504–62.286.899 có 0,75 giây/block (30/06–24/09/2025); giải hai đoạn thẳng
 qua block 52.332.719 và 52.345.504 cho block chuyển ≈ 52.337.194 (30/06/2025 khoảng 02:31 UTC). Dữ liệu trong máy
 không có đoạn 3 giây/block (trước Lorentz), nên mọi block trước mốc Maxwell được tính 1,5 giây.

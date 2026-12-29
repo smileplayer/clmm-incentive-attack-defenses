@@ -7,11 +7,12 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from metrics import ngoai_repo
 from scenarios.quet_vu_that import L_A_MP, vu_con_tuong
 from scenarios.tai_vu_that import _o
 
 GOC = Path(__file__).resolve().parents[1]
-BAI_GOC = next((p / "00_Bai_goc" for p in (GOC.parent, GOC.parents[1]) if (p / "00_Bai_goc").is_dir()), GOC.parent / "00_Bai_goc")
+BAI_GOC = ngoai_repo.LU_ORIGINAL if ngoai_repo.LU_ORIGINAL.is_dir() else GOC / "du_lieu_bai_goc"
 BANG = BAI_GOC / "manual-validation-events-table.md"
 TOP5 = BAI_GOC / "top5-pool-loss-tb.md"
 VAO = GOC / "ket_qua" / "that" / "kich_ban_vu.csv"

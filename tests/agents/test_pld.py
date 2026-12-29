@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from metrics import ngoai_repo
 from defenses.pld import PLD
 from engine import Pool, sqrt_price_at_tick
 
@@ -19,7 +20,7 @@ FEE = 0.0001
 L_BG = 1_000_000.0
 Z0 = sqrt_price_at_tick(0) * 1.0001 ** 0.25
 
-_MODEL = Path(os.environ.get("TDSC_MODEL", Path(__file__).resolve().parents[3] / "tdsc_overleaf" / "code" / "model.py"))
+_MODEL = Path(os.environ.get("TDSC_MODEL", ngoai_repo.JOURNAL / "code" / "model.py"))
 
 
 def _model():

@@ -1,7 +1,7 @@
 """Khóa E2 của bài TDSC theo hai cách đặt tường trên bản đề xuất: cỡ tường cố định theo kịch bản (file --tdsc) và cỡ tường kẻ tấn
 công tự chọn (các file --F, --F_pwr). Chỉ để so, không ghi vào bài.
 
-Dùng: python ket_qua/gd2/khoa_e2_hai_cach.py   (thư mục journal_sim)
+Dùng: python ket_qua/gd2/khoa_e2_hai_cach.py   (thư mục 04_clmm_simulator)
 """
 import sys
 from pathlib import Path

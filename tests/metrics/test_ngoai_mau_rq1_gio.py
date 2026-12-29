@@ -38,7 +38,7 @@ def test_doc_that_truoc_maxwell_gio_dung(tmp_path, dung_moc):
 
 
 def test_doc_that_lich_va_vu_o_hai_thu_muc(tmp_path):
-    """lich_tan_cong.csv mới (journal_sim) + thư mục vụ chỉ đọc ở nơi khác (04_Simulator)."""
+    """lich_tan_cong.csv mới (04_clmm_simulator) + thư mục vụ chỉ đọc ở nơi khác (02_data/raw/rpc)."""
     t_m = BLOCK_MAXWELL + 1000
     goc = _dung(tmp_path / "vu_goc", t_m, t_m + 100_000, None)
     lich = tmp_path / "lich"

@@ -2,9 +2,9 @@
 lúc rút: 48 giờ trước khi có tường, và trong lúc tường đứng (tới lúc rút hẳn, manh_tuong.csv). Simulator coi nền là vị thế cũ,
 nên cần biết thật ra bao nhiêu.
 
-python ket_qua/that/phan_ung_lp/do_nen_tre_hep.py   (thư mục journal_sim)
+python ket_qua/that/phan_ung_lp/do_nen_tre_hep.py   (thư mục 04_clmm_simulator)
 
-Dựng từ lịch sử từng vị thế NFT (subgraph/s6_vi_the.py) từ lúc tạo bể, lấy mẫu mỗi giờ ở tick của swap cuối
+Dựng từ lịch sử từng vị thế NFT (03_empirical/subgraph_analysis/s6_vi_the.py) từ lúc tạo bể, lấy mẫu mỗi giờ ở tick của swap cuối
 giờ. `phu` là tổng L phát lại chia cho liquidity_active ghi trong swap (chỉ có ở các giờ quanh cú sập). Phần L có trong swap mà không
 có trong lịch sử vị thế tính là cũ.
 Đầu ra: nen_tre_hep.csv."""

@@ -19,6 +19,7 @@ import time
 import warnings
 from pathlib import Path
 
+from scenarios.nen_chuan import NEN_BSC, dat_nen, them_co_nen
 from scenarios.batch import FILE_TO_HOP
 
 MUC_RHO = [round(0.1 * i, 1) for i in range(1, 10)]
@@ -233,10 +234,10 @@ def ten_file(bien_the: str, c_V_gop: bool, arb_truoc: bool, them_co: tuple[str, 
     return Path(f"ket_qua/gd2/quet_rho_{bien_the}{'_cVgop' if c_V_gop else ''}{'_at' if arb_truoc else ''}{duoi}{'_nhanh' if nhanh else ''}.csv")
 
 
-if __name__ == "__main__":
+def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description="Quét ρ cho RQ1 (Fig. 3)")
     ap.add_argument("--seeds", type=int, default=10)
-    ap.add_argument("--bien_the", default="f001", help="họ f001 (phí 0,01%%): f001, f001_sau045, f001_sau045_that…")
+    ap.add_argument("--bien_the", default=None, help="họ f001 (phí 0,01%%): f001, f001_sau045, f001_sau045_that…")
     ap.add_argument("--muc", type=float, nargs="*", default=None, help="các mức ρ (mặc định 0,1…0,9)")
     ap.add_argument("--nhanh", action="store_true", help="2 kịch bản × ρ {0,3; 0,7} × 1 seed")
     ap.add_argument("--c_V_gop", action="store_true",
@@ -248,7 +249,10 @@ if __name__ == "__main__":
     ap.add_argument("--victim_chi_nap", action="store_true", help="nạn nhân chỉ nạp thêm, không rút bớt cho tới khi tường rút; file ra thêm đuôi _cn")
     ap.add_argument("--luong", type=int, default=1, help="số tiến trình chạy song song theo kịch bản (mặc định 1)")
     ap.add_argument("--out", default=None)
-    a = ap.parse_args()
+    them_co_nen(ap, NEN_BSC)
+    a = ap.parse_args(argv)
+    dat_nen(ap, a, NEN_BSC)
+    a.bien_the = a.bien_the or "f001"
     ds = danh_sach_kich_ban()
     muc, seeds = a.muc, a.seeds
     if a.nhanh:
@@ -256,3 +260,7 @@ if __name__ == "__main__":
     them_co = tuple(co for co in ("farmer_hai_chieu", "gia_ngoai_luc_xa", "victim_chi_nap") if getattr(a, co))
     out = Path(a.out) if a.out else ten_file(a.bien_the, a.c_V_gop, a.arb_truoc, them_co, a.nhanh)
     chay(out, ds=ds, muc=muc, seeds=seeds, bien_the=a.bien_the, c_V_gop=a.c_V_gop, luong=a.luong, arb_truoc=a.arb_truoc, them_co=them_co)
+
+
+if __name__ == "__main__":
+    main()

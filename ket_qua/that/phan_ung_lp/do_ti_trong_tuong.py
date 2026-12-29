@@ -5,7 +5,7 @@ một tick phủ tick tường. "Dựng xong" là lần đầu tường đạt 9
 k_cung_chu cộng thêm lô 2–9 tick của ví kẻ tấn công hoặc của ví đã có lô tường tính tới lúc dựng xong. Các lô còn lại chưa rõ của ai, nên k_moi_lo_hep là tỉ trọng nếu mọi lô dưới 10 tick, trừ nạn nhân, đều là của người dựng tường. phan_gia là phần
 thanh khoản (mọi độ rộng) đã đứng trên 168 giờ, tức mẫu số của tỉ số r trong nhánh cỡ của PLD.
 
-Dùng: python ket_qua/that/phan_ung_lp/do_ti_trong_tuong.py   (thư mục journal_sim; cần dữ liệu vị thế ngoài repo như do_manh_tuong.py). Ra ti_trong_tuong.csv.
+Dùng: python ket_qua/that/phan_ung_lp/do_ti_trong_tuong.py   (thư mục 04_clmm_simulator; cần dữ liệu vị thế ngoài repo như do_manh_tuong.py). Ra ti_trong_tuong.csv.
 """
 import importlib.util
 import sys

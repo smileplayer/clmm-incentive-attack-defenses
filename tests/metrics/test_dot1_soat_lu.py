@@ -6,6 +6,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
+from metrics import ngoai_repo
 from metrics import quy_mo_vu as qm
 from metrics.tham_so_vu import MEP, ban_do, ho_so_nen
 from scenarios import tai_lich_su_be
@@ -90,12 +91,12 @@ def test_v16_thieu_thu_muc_lich_su_thi_bao_loi(tmp_path):
 
 
 _GOC = Path(__file__).resolve().parents[2]
-_LICH_SU = [_GOC / "ket_qua" / "that" / "lich_su", _GOC.parents[1] / "04_Simulator" / "ket_qua" / "that" / "lich_su"]
+_LICH_SU = [_GOC / "ket_qua" / "that" / "lich_su", ngoai_repo.RAW_RPC / "lich_su"]
 
 
 @pytest.mark.skipif(not any(p.exists() for p in _LICH_SU), reason="thiếu lịch sử LP")
 def test_v16_mac_dinh_tim_dung_cho_du_chay_o_thu_muc_nao(tmp_path, monkeypatch):
-    """Mặc định lấy bản trong journal_sim, không có thì bản đóng băng ở 04_Simulator; không theo thư mục đang đứng."""
+    """Mặc định lấy bản trong 04_clmm_simulator, không có thì bản ở 02_data/raw/rpc; không theo thư mục đang đứng."""
     monkeypatch.chdir(tmp_path)
     d = tai_lich_su_be.doc_lich_su("0x7d94b911", 10 ** 12)
     assert len(d) > 100

@@ -77,7 +77,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="Khớp Eq. (3) trên bảng quét ρ; --ra ghi JSONL (exp E1) cho kit95 ingest")
     ap.add_argument("bang", help="CSV của scenarios/quet_rho.py")
     ap.add_argument("--diem", help="ghi điểm (CSV) cho Fig. 3")
-    ap.add_argument("--ra", help="vd ../tdsc_overleaf/results/E1/e1_frontier.jsonl")
+    ap.add_argument("--ra", help="vd ../07_paper/journal/results/E1/e1_frontier.jsonl")
     ap.add_argument("--machine", help="bắt buộc khi có --ra")
     a = ap.parse_args(argv)
     commit = commit_sach(Path(__file__).resolve().parents[1]) if a.ra else None

@@ -7,7 +7,7 @@ của phần đó dù tường đã già. Vụ thật nằm ở đâu thì tùy 
 Mốc của mọi mức cắt là Δ hiện nay: không phòng thủ, giữ theo lịch của vụ thật. "tự chọn": kẻ tấn công chọn cách lợi hơn giữa lịch thật và nuôi tường,
 cùng lúc với cỡ tường, trên seed 0-1; đo trên seed 2-3. Chưa trừ chi phí vốn của những giờ chờ thêm, cũng chưa cộng phí tường thu về trong lúc chờ.
 
-Dùng: python ket_qua/gd2/doc_nuoi_tuong.py   (thư mục journal_sim); đọc nuoi_tuong_gon.csv và các CSV của lưới sát thật. Có CSV thô của kiểu ..._gia400
+Dùng: python ket_qua/gd2/doc_nuoi_tuong.py   (thư mục 04_clmm_simulator); đọc nuoi_tuong_gon.csv và các CSV của lưới sát thật. Có CSV thô của kiểu ..._gia400
 (quet_tn_that, không đưa lên git) thì thêm --gom để dựng lại file gọn.
 """
 import sys

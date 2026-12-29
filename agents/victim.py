@@ -14,7 +14,7 @@ def mau_u_vao(rng, n: int):
     """Lấy n mẫu u = (giờ vào − t_m)/(t_b − t_m) của nạn nhân thật (U_VAO_THAT: phân vị 0, 5, …, 100%).
 
     Nguồn: 268 ví nạn nhân hẹp (≤ 10 tick, mint đầu sau t_m, còn ở tường lúc sập) ở 16 vụ BSC có ví, mỗi vụ trọng số như
-    nhau (`05_cai_tien_maybe/kiem_tac_nhan/nan_nhan_that.py`). Lấy mẫu nghịch đảo hàm phân phối, nội suy tuyến tính."""
+    nhau (`03_empirical/agent_validation/nan_nhan_that.py`). Lấy mẫu nghịch đảo hàm phân phối, nội suy tuyến tính."""
     import numpy as np
     return np.interp(rng.random(n), np.linspace(0.0, 1.0, len(U_VAO_THAT)), U_VAO_THAT)
 

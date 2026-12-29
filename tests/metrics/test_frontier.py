@@ -12,9 +12,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from metrics import ngoai_repo
 from metrics.frontier import diem_tu_bang, fit_rho_sao, khoa_frontier, ret_ly_thuyet, rho_sao_kich_ban
 
-_MODEL = Path(os.environ.get("TDSC_MODEL", Path(__file__).resolve().parents[3] / "tdsc_overleaf" / "code" / "model.py"))
+_MODEL = Path(os.environ.get("TDSC_MODEL", ngoai_repo.JOURNAL / "code" / "model.py"))
 
 
 def _model():

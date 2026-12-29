@@ -1,6 +1,6 @@
 """Mốc giá rời hẳn khỏi tick tường ở 8 vụ còn tường lúc rút, và các số đo lúc rút tính theo mốc đó.
 
-python ket_qua/that/phan_ung_lp/do_moc_roi.py   (thư mục journal_sim; cần do_manh_tuong.py, do_nen_luc_rut.py chạy trước)
+python ket_qua/that/phan_ung_lp/do_moc_roi.py   (thư mục 04_clmm_simulator; cần do_manh_tuong.py, do_nen_luc_rut.py chạy trước)
 
 t_oot của Lu là lần đầu giá rời tick tường. Ở vụ 7 đó là cú nhích 5 giây, ở vụ 22 là cú chớp 20 giây; tường, nạn nhân và khối lượng cày còn
 nguyên sau đó 20 giờ và 10 ngày. Mốc ở đây (`t_roi`) là lần rời đầu tiên về phía sập kéo dài từ `TOI_THIEU` giây, tính cả lần đang rời lúc
@@ -21,7 +21,8 @@ import pandas as pd
 DAY = Path(__file__).resolve().parent
 sys.path.insert(0, str(DAY.parents[2]))
 
-SWAP = DAY.parents[3] / "goi_gui" / "Hung_swap_29_vu"
+from metrics import ngoai_repo  # noqa: E402
+SWAP = ngoai_repo.SWAP_29
 TOI_THIEU, NGUONG_DOI, NGAY = 600, 0.005, 86400
 
 

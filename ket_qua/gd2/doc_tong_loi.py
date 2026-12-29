@@ -4,7 +4,7 @@
 Phí ở quy mô thật: phí trong tick tường của mô phỏng nhân với tỉ số khối lượng thật / mô phỏng của từng kịch bản (tu_quay_he_so.csv), nhân tỉ số khối lượng
 cả đợt / ngày cuối của vụ (khoi_luong_ca_dot.csv), LP hưởng 67%, tường hưởng theo tỉ trọng thanh khoản lúc cuối. Chưa trừ chi phí vốn của tường.
 
-Dùng: python ket_qua/gd2/doc_tong_loi.py   (thư mục journal_sim)
+Dùng: python ket_qua/gd2/doc_tong_loi.py   (thư mục 04_clmm_simulator)
 """
 import pandas as pd
 

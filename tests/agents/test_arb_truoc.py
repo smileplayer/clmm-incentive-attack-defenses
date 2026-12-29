@@ -256,7 +256,7 @@ def test_chay_gd2_chan_noi_tiep_file_phan(tmp_path, monkeypatch):
     (["--F_pwr", "--arb_truoc"], False, "tomtat_Fpwr_f001_at.csv"),
     (["--F_pwr", "--c_V_gop"], False, "tomtat_Fpwr_f001_cVgop.csv"),
     (["--F_pwr", "--c_V_gop"], True, "tomtat_Fpwr_f001_cVgop_nhanh.csv"),
-    (["--F_pwr"], False, "tomtat_Fpwr_f001.csv"),
+    (["--F_pwr", "--nen", "cu"], False, "tomtat_Fpwr_f001.csv"),
 ])
 def test_ten_file_mac_dinh(monkeypatch, co, nhanh, ket):
     nhan = []

@@ -1,7 +1,7 @@
 """Lệnh bán làm giá sập, và tác nhân bán phần của cả thị trường.
 
 Ngoài đời giá sập vì tường biến mất trong lúc cả thị trường vẫn bán; kẻ tấn công chỉ bán một phần nhỏ
-(subgraph/ket_qua/AI_BAN_SAU_RUT.md). Khóa cfg `ti_phan_ban_att` = s chia tổng lượng bán của mỗi bước xả: kẻ tấn công bán
+(03_empirical/subgraph_analysis/ket_qua/AI_BAN_SAU_RUT.md). Khóa cfg `ti_phan_ban_att` = s chia tổng lượng bán của mỗi bước xả: kẻ tấn công bán
 s phần trước, tác nhân này bán phần còn lại ngay sau đó. Tổng lượng bán và đường giá không phụ thuộc s. None hoặc 1: kẻ
 tấn công bán hết như trước."""
 from __future__ import annotations

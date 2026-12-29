@@ -492,12 +492,12 @@ def chay_main(monkeypatch, argv):
 
 
 @pytest.mark.parametrize("argv,ten,bien_the", [
-    (["--ne"], "tomtat_ne_f001.csv", "f001"),
+    (["--ne", "--nen", "cu"], "tomtat_ne_f001.csv", "f001"),
     (["--ne", "--c_V_gop", "--arb_truoc", "--bien_the", "f001_sau045_that"], "tomtat_ne_f001_sau045_that_cVgop_at.csv",
      "f001_sau045_that"),
     (["--ne", "--c_V_gop", "--arb_truoc", "--bien_the", "f001_sau045_that", "--co_tuong", "x.csv"],
      "tomtat_ne_f001_sau045_that_cVgop_at_tuchon.csv", "f001_sau045_that"),
-    (["--ne", "--co_tuong", "x.csv", "--nhanh"], "tomtat_ne_f001_tuchon_nhanh.csv", "f001")])
+    (["--ne", "--nen", "cu", "--co_tuong", "x.csv", "--nhanh"], "tomtat_ne_f001_tuchon_nhanh.csv", "f001")])
 def test_main_ne_ten_file(monkeypatch, argv, ten, bien_the):
     a, k = chay_main(monkeypatch, argv)
     assert a[1].as_posix() == f"ket_qua/gd2/{ten}" and a[6] == bien_the and k["ne"] is True
