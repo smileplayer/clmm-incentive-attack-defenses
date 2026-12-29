@@ -1,6 +1,6 @@
 """Vị trí dữ liệu nằm ngoài repo này (bài gốc, log thô, phần đo thực nghiệm, bài báo).
 
-Repo phải chạy được một mình (Modal, máy của thành viên khác), nên không giả định có thư mục dự án bao quanh.
+Repo phải chạy được một mình (máy của thành viên khác), nên không giả định có thư mục dự án bao quanh.
 Thứ tự tìm: biến môi trường CLMM_DU_AN, rồi thư mục cha gần nhất có 01_literature/lu_original. Không thấy thì mọi đường dẫn
 dưới đây trỏ vào một thư mục không tồn tại, để .exists() trả về False và lệnh mở file báo lỗi nêu rõ tên này."""
 import os

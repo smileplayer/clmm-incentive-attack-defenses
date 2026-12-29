@@ -7,7 +7,7 @@ của phần đó dù tường đã già. Vụ thật nằm ở đâu thì tùy 
 Mốc của mọi mức cắt là Δ hiện nay: không phòng thủ, giữ theo lịch của vụ thật. "tự chọn": kẻ tấn công chọn cách lợi hơn giữa lịch thật và nuôi tường,
 cùng lúc với cỡ tường, trên seed 0-1; đo trên seed 2-3. Chưa trừ chi phí vốn của những giờ chờ thêm, cũng chưa cộng phí tường thu về trong lúc chờ.
 
-Dùng: python ket_qua/gd2/doc_nuoi_tuong.py   (thư mục 04_clmm_simulator); đọc nuoi_tuong_gon.csv và các CSV của lưới sát thật. Có CSV thô của kiểu ..._gia400
+Dùng: python ket_qua/gd2/doc_nuoi_tuong.py   (thư mục 04_clmm_simulator); đọc nuoi_tuong_gon.csv và các CSV của lưới sát thật. Có CSV thô của kiểu ..._nuoi400
 (quet_tn_that, không đưa lên git) thì thêm --gom để dựng lại file gọn.
 """
 import sys
@@ -25,12 +25,15 @@ BP = ["tat_w40", "pwrd", "pwrd15", "tat_thuong", "cap05", "pwr"]
 COT = ["scenario_id", "vu_goc", "bp", "gio", "m_LA", "seed", "lt", "loss", "phi_tuong", "LV_chia_LA"]
 
 
+def nguon(ten: str) -> list[tuple[str, int, list[str]]]:
+    """(kiểu, số giờ nuôi, các file) của phần phải gom. Kiểu `_nuoi400` giữ chi phí vốn của lịch thật; file gia400bot chỉ còn dùng cho lượt lịch thật."""
+    kieu, goc = LUOI[ten]
+    f = ["F_nuoi_bot"] if "bot1" in kieu else ["A_nuoi", *([] if kieu.endswith(("nentren", "nenduoi")) else ["F_nuoi_cap"])]
+    return [(f"{kieu}_nuoi400", 400, f), *([] if goc else [(kieu, 0, ["gia400bot"])])]
+
+
 def gom() -> None:
-    ra = []
-    for ten, (kieu, goc) in LUOI.items():
-        f = "gia400nen" if kieu.endswith(("nentren", "nenduoi")) else "gia400bot" if "bot1" in kieu else "gia400"
-        for k, gio in ((f"{kieu}_gia400", 400), *(() if goc else ((kieu, 0),))):
-            ra.append(G.doc_that(k, [f"tomtat_tn_{f}{G.TN}"]).assign(gio=gio)[COT].assign(luoi=ten))
+    ra = [G.doc_that(k, [f"tomtat_tn_{t}{G.TN}" for t in f]).assign(gio=gio)[COT].assign(luoi=ten) for ten in LUOI for k, gio, f in nguon(ten)]
     pd.concat(ra).to_csv(GON, index=False, float_format="%.6g")
 
 

@@ -1,8 +1,8 @@
-"""Kẻ tấn công tự mua khối lượng, tự chọn lịch tường, khi chỉ một phần vốn LP nghe cảnh báo (s = 1 và 0,5).
+"""Kẻ tấn công tự mua khối lượng, tự chọn lịch tường, khi chỉ một phần vốn LP nghe cảnh báo (s = 1; 0,8; 0,5).
 
 Kẻ tấn công chọn cùng lúc cỡ tường, lịch tường (đúng lịch vụ thật hoặc nuôi ít nhất 400 giờ) và cách tự mua (không mua, mua bằng trần thưởng n·Q
 trong 24 giờ cuối, hoặc cả đợt) theo từng biện pháp trên seed 0-1, đo trên seed 2-3. Mẫu số là Δ khi không phòng thủ và không ai tự mua, được chọn
-hai lịch. Không chạy s = 0 nên không báo ngưỡng s*.
+hai lịch. Không chạy s = 0 nên không báo ngưỡng s*. Dòng "luật đọc" xét cận dưới 95% > 0 ở cả ba mức nghe, riêng từng mô hình LP.
 
 Phí tự mua tính theo khối lượng vụ thật như `doc_tu_quay.py`. Phí quay / phí do thưởng đo ở cỡ tường gốc, seed 0-1, lịch thật, dùng chung cho hai lịch.
 Quay cả đợt khi nuôi tường: những giờ giữ thêm có khối lượng trung bình như cả đợt thật; bảng phụ cho chúng bằng ngày cuối.
@@ -22,7 +22,8 @@ import doc_ti_le_nghe as N  # noqa: E402
 import doc_tu_quay as Q  # noqa: E402
 
 G, GON, HE_SO = N.G, D / "nghe_tu_quay_gon.csv", D / "nghe_tu_quay_he_so.csv"
-O = ["khong", "tat_thuong", "pwrd@1", "pwrd@0.5"]
+CO_CANH_BAO = {b: [f"{b}@{s}" for s in ("0.5", "0.8", "1")] for b in ("tat_w40", "pwrd")}
+O = ["khong", "tat_thuong", *CO_CANH_BAO["tat_w40"], *CO_CANH_BAO["pwrd"]]
 GIU_IT_NHAT = 400
 COT = ["scenario_id", "vu_goc", "o", "lich", "quay", "gio", "m_LA", "seed", "lt", "loss", "chi", "phan_tuong"]
 KHOA = ["scenario_id", "vu_goc", "o", "lich", "quay", "gio", "m_LA"]
@@ -79,10 +80,21 @@ def quy_mo(nen: str) -> dict[str, float]:
     return ra
 
 
-def _file(nen: str, gio: int, lich: int, nghe: bool) -> str:
-    if nen == "34%" and not lich:
-        return "C1_quay_lich" if nghe else "tuquay_gio" if gio else "tuquay"
-    return f"{'C1' if nen == '34%' else 'C2'}_quay_{'nuoi' if lich else 'lich'}{'_nghe' if nghe else ''}"
+def _file(nen: str, gio: int, lich: int) -> list[str]:
+    """Các lưới có tự mua của một mức giao dịch không vì thưởng và một lịch tường."""
+    n, c = "1" if nen == "34%" else "2", "nuoi" if lich else "lich"
+    dot2 = ["tuquay_gio" if gio else "tuquay", "C1_quay_lich"] if n == "1" and not lich else [f"C{n}_quay_{c}", f"C{n}_quay_{c}_nghe"]
+    return [*dot2, f"E{n}_quay_{c}_80", f"E{n}_quay_{c}_w40"]
+
+
+def kiem_du(d: pd.DataFrame) -> None:
+    n = d.groupby(["o", "lich", "quay", "gio"]).size()
+    if n.nunique() != 1 or set(d.o) != set(O) or len(n) != 2 * (1 + 3 * (len(O) - 1)) or d.duplicated([*KHOA, "seed"]).any():
+        raise ValueError(f"thiếu hoặc trùng lượt: {n.to_dict()}")
+
+
+def dat_luat(ds: list[dict]) -> bool:
+    return all(z["lo"] > 0 for z in ds)
 
 
 def doc_tho(lp: str, nen: str) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -90,18 +102,16 @@ def doc_tho(lp: str, nen: str) -> tuple[pd.DataFrame, pd.DataFrame]:
 
     def lay(duoi: str, f: list[str], quay: float, gio: int, lich: int) -> pd.DataFrame:
         d = G.doc_that(dau + duoi, [f"tomtat_tn_{t}{G.TN}" for t in f])
-        d = d[d.bp.isin(["khong", "tat_thuong", "pwrd"]) & d.m_LA.isin((0.01, 0.1, 0.25, 0.5, 1.0)) & ((d.bp != "khong") | (quay == 0))]
+        d = d[d.bp.isin(["khong", "tat_thuong", *CO_CANH_BAO]) & d.m_LA.isin((0.01, 0.1, 0.25, 0.5, 1.0)) & ((d.bp != "khong") | (quay == 0))]
         return d.assign(o=[N.o_va_lich(dau + duoi, b)[0] for b in d.bp], lich=lich, quay=quay, gio=gio, chi=d.chi_tu_quay if quay else 0.0,
                         phan_tuong=1 / (1 + d.LV_chia_LA.clip(lower=0).fillna(0)))
     goc = N.FILE_LICH[N.LP[lp] + N.NEN[nen]]
     for lich, c in ((0, ""), (GIU_IT_NHAT, "_nuoi400")):
-        ra += [lay(c, ["A_nuoi"] if lich else goc, 0.0, 0, lich), lay(c + "_nghe50", ["A_nghe_nuoi" if lich else "A_nghe_lich"], 0.0, 0, lich)]
+        ra += [lay(c, ["A_nuoi"] if lich else goc, 0.0, 0, lich)] + [lay(c + p, ["A_nghe_nuoi" if lich else "A_nghe_lich"], 0.0, 0, lich) for p in ("_nghe80", "_nghe50")]
         for gio, q in ((0, "_tq1"), (24, "_tq1_24g")):
-            ra += [lay(q + c + p, [_file(nen, gio, lich, bool(p))], 1.0, gio, lich) for p in ("", "_nghe50")]
+            ra += [lay(q + c + p, _file(nen, gio, lich), 1.0, gio, lich) for p in ("", "_nghe80", "_nghe50")]
     d = pd.concat(ra, ignore_index=True)
-    n = d.groupby(["o", "lich", "quay", "gio"]).size()
-    if n.nunique() != 1 or len(n) != 2 + 3 * 2 * 3 or d.duplicated([*KHOA, "seed"]).any():
-        raise ValueError(f"thiếu hoặc trùng lượt: {n.to_dict()}")
+    kiem_du(d)
     x = d[(d.lich == 0) & (d.gio == 0)]
     r, lam = phi_tren_thuong(x[x.quay == 0], x[x.quay == 1]), quy_mo(nen)
     return d[COT], pd.DataFrame({"scenario_id": r.index, "quy_mo": r.index.map(lam), "phi_tren_thuong": r.to_numpy()})
@@ -113,12 +123,13 @@ def bao_cao(d: pd.DataFrame, h: pd.DataFrame, nhu_ngay_cuoi: bool) -> None:
     for ten, y, c in (("không tự mua", x, "không tự mua"), ("tới 1 lần, chỉ được mua cả đợt", x, "chỉ mua cả đợt"),
                       ("tới 1 lần, chọn giờ, LP vào nhanh như vụ thật", theo_toc_do(x, Q.TOC_DO[24]), "tự chọn"), ("tới 1 lần, chọn giờ, LP vào đủ ngay", x, "tự chọn")):
         P = theo_vu(y[CACH[c](y)]).assign(khong=moc)
-        dong = {o: f"{N.cat(P, o):.0f}%" for o in O[1:]}
-        for o in O[2:]:
-            z = N.hieu(P, o, "tat_thuong")
-            v = min(z["bo_vu"], key=z["bo_vu"].get)
-            dong[f"{o} − bỏ thưởng"] = f"{N._so(z['hieu'])} [{N._so(z['lo'])}; {N._so(z['hi'])}], bỏ vụ {v:g}: {N._so(z['bo_vu'][v])}"
-        print(f"  {ten}: " + "; ".join(f"{a} {b}" for a, b in dong.items()))
+        print(f"  {ten}: bỏ thưởng cắt {N.cat(P, 'tat_thuong'):.0f}%")
+        for bp, ds in CO_CANH_BAO.items():
+            ra = {o: N.hieu(P, o, "tat_thuong") for o in ds}
+            for o, z in ra.items():
+                v = min(z["bo_vu"], key=z["bo_vu"].get)
+                print(f"    {o:11} cắt {N.cat(P, o):3.0f}%; − bỏ thưởng {N._so(z['hieu'])} [{N._so(z['lo'])}; {N._so(z['hi'])}], bỏ vụ {v:g}: {N._so(z['bo_vu'][v])}")
+            print(f"    luật đọc của {bp}: {'đạt' if dat_luat(list(ra.values())) else 'không đạt'}")
 
 
 if __name__ == "__main__":

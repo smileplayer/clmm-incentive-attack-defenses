@@ -263,6 +263,7 @@ def test_luoi_va_lenh_do_h_deu_dung_chi_phi_von_lich_that(monkeypatch, tmp_path)
     ("_nuoi400_nghe50", "_gia400", {"nghe_canh_bao": {"p": 0.5}}), ("_tq1_24g_nghe50", "_tq1_24g", {"nghe_canh_bao": {"p": 0.5}}),
     ("_e1_tq1_nuoi400_nghe50", "_e1_gia400", {"nghe_canh_bao": {"p": 0.5}, "att_tu_quay": 1.0}),
     ("_nenduoi_tq1_24g_nuoi400", "_nenduoi_gia400", {"att_tu_quay": 1.0, "tu_quay_gio_cuoi": 24}),
+    ("_e1_nentren_tq1_24g_nuoi400_nghe80", "_e1_nentren_gia400", {"nghe_canh_bao": {"p": 0.8}, "att_tu_quay": 1.0, "tu_quay_gio_cuoi": 24}),
     ("_nenduoi_tq1", "_nenduoi", {"att_tu_quay": 1.0})])
 def test_kieu_ghep_dung_bang_cac_kieu_goc_cong_lai(ten, goc, them):
     vu = VU["L27_08"]
@@ -279,7 +280,7 @@ def test_kieu_vi_to_nho_lay_ti_trong_cua_vu(ten, goc):
 
 def test_moi_kieu_can_cho_luoi_deu_co_va_moc_chi_phi_von_la_kieu_cu():
     can = [f"{G}{a}{b}{c}" for a in ("", "_e1") for b in ("", "_nentren", "_nenduoi") for c in ("_nghe80", "_nghe50", "_nuoi400", "_nuoi400_nghe80", "_nuoi400_nghe50")]
-    can += [f"{G}{a}{b}{q}{c}" for a in ("", "_e1") for b in ("", "_nenduoi") for q in ("_tq1", "_tq1_24g") for c in ("", "_nghe50", "_nuoi400", "_nuoi400_nghe50")]
+    can += [f"{G}{a}{b}{q}{c}" for a in ("", "_e1") for b in ("", "_nentren", "_nenduoi") for q in ("_tq1", "_tq1_24g") for c in ("", "_nghe80", "_nghe50", "_nuoi400", "_nuoi400_nghe80", "_nuoi400_nghe50")]
     can += [f"{G}{a}{n}_vi{p}" for a in ("", "_e1") for n in ("", "_nuoi400") for p in ("", "_nghe50")]
     assert not [k for k in can if k not in tn.KIEU]
     goc = {G + a + b for a in ("", "_e1") for b in ("", "_nentren", "_nenduoi")} | {f"that_bot1_v2_2chieu_gx{a}" for a in ("", "_e1")}

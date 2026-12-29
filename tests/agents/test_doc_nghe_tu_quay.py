@@ -65,9 +65,34 @@ def test_phi_tren_thuong_chi_tren_seed_0_1(m):
 
 
 def test_ten_file_dung_ten_luoi_da_chay(m):
-    """34%: lượt lịch thật, mọi LP nghe đã có từ mục 18; phần còn lại nằm ở các lưới C1, C2."""
-    x = {(n, g, c, p): m._file(n, g, c, p) for n in ("34%", "2%") for g in (0, 24) for c in (0, 400) for p in (False, True)}
-    assert {x["34%", g, 0, False] for g in (0, 24)} == {"tuquay", "tuquay_gio"}
-    for g in (0, 24):
-        assert x["34%", g, 0, True] == "C1_quay_lich" and x["34%", g, 400, False] == "C1_quay_nuoi" and x["34%", g, 400, True] == "C1_quay_nuoi_nghe"
-        assert [x["2%", g, c, p] for c in (0, 400) for p in (False, True)] == ["C2_quay_lich", "C2_quay_lich_nghe", "C2_quay_nuoi", "C2_quay_nuoi_nghe"]
+    """34%: lượt lịch thật, mọi LP nghe đã có từ mục 18; phần còn lại nằm ở các lưới C1, C2 (đợt 2) và E1, E2 (đợt bù)."""
+    w = ["E1_quay_lich_80", "E1_quay_lich_w40"], ["E1_quay_nuoi_80", "E1_quay_nuoi_w40"]
+    for g, cu in ((0, "tuquay"), (24, "tuquay_gio")):
+        assert m._file("34%", g, 0) == [cu, "C1_quay_lich", *w[0]]
+        assert m._file("34%", g, 400) == ["C1_quay_nuoi", "C1_quay_nuoi_nghe", *w[1]]
+        assert m._file("2%", g, 0) == ["C2_quay_lich", "C2_quay_lich_nghe", "E2_quay_lich_80", "E2_quay_lich_w40"]
+        assert m._file("2%", g, 400) == ["C2_quay_nuoi", "C2_quay_nuoi_nghe", "E2_quay_nuoi_80", "E2_quay_nuoi_w40"]
+
+
+def test_du_ba_muc_nghe_cho_hai_bien_phap_co_canh_bao(m):
+    assert set(m.O) == {"khong", "tat_thuong", *(f"{b}@{s}" for b in ("tat_w40", "pwrd") for s in ("0.5", "0.8", "1"))}
+
+
+def o_du(m, bo=None):
+    """Mỗi ô có đủ hai lịch và ba cách mua (khong chỉ có cách không mua), trừ ô `bo`."""
+    ds = [(o, c, q, g) for o in m.O for c in (0, 400) for q, g in ((0.0, 0), (1.0, 0), (1.0, 24)) if q == 0 or o != "khong"]
+    return pd.DataFrame([x for o, c, q, g in ds if (o, c, q, g) != bo for x in dong([1] * 4, o=o, lich=c, quay=q, gio=g)])
+
+
+def test_kiem_du_bao_o_thieu(m):
+    m.kiem_du(o_du(m))
+    with pytest.raises(ValueError, match="thiếu"):
+        m.kiem_du(o_du(m, bo=("tat_w40@0.8", 400, 1.0, 24)))
+    with pytest.raises(ValueError, match="thiếu"):
+        m.kiem_du(pd.concat([o_du(m), o_du(m).iloc[:1]]))
+
+
+def test_dat_luat_doc_can_ca_ba_muc_nghe(m):
+    """Chỉ được viết "hơn bỏ thưởng" khi cận dưới > 0 ở cả ba mức nghe."""
+    assert m.dat_luat([dict(lo=0.1), dict(lo=2.0), dict(lo=5.0)])
+    assert not m.dat_luat([dict(lo=-0.1), dict(lo=2.0), dict(lo=5.0)]) and not m.dat_luat([dict(lo=1.0), dict(lo=0.0), dict(lo=5.0)])

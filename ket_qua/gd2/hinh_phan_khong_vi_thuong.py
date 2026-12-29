@@ -53,8 +53,8 @@ if __name__ == "__main__":
     for a, (m, d) in zip(ax, kq.items()):
         for b, (ten, mau) in HANG.items():
             a.plot(d.r, d[b], color=mau, lw=2, marker="o", ms=7, mec="white", mew=1.5, label=ten, zorder=3, clip_on=False)
-        a.vlines(that, 0, 3, color="#666666", lw=1.2)
-        a.set(title=f"Nạn nhân theo {m}" if m != "ε = 1" else "Nạn nhân rút dần (ε = 1)", xlabel="Phần phí trong tick tường không vì thưởng (%)", xlim=(0, 60), ylim=(0, 104))
+        a.vlines(that, -10, -7, color="#666666", lw=1.2)
+        a.set(title=f"Nạn nhân theo {m}" if m != "ε = 1" else "Nạn nhân rút dần (ε = 1)", xlabel="Phần phí trong tick tường không vì thưởng (%)", xlim=(0, 60), ylim=(-10, 104))
         a.title.set_size(11)
         a.grid(axis="y", color="#e6e6e6", lw=0.8)
         a.spines[["top", "right"]].set_visible(False)

@@ -92,7 +92,7 @@ def khoang(x: np.ndarray, p: np.ndarray, muc=(0.025, 0.975)) -> tuple[float, flo
 
 
 def cat(P: pd.DataFrame, o: str) -> float:
-    return 100 * (1 - P[o].sum() / P.khong.sum())
+    return float(100 * (1 - P[o].sum() / P.khong.sum()))
 
 
 def hieu(P: pd.DataFrame, a: str, b: str) -> dict:

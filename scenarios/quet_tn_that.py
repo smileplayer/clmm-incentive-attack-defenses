@@ -88,7 +88,7 @@ def _ghep(ten: str, dau: str, them: dict) -> str:
 KIEU_CU = frozenset(KIEU)
 for _ten in GOC_NUOI:
     _nhom = [_ten]
-    if _ten.startswith("that_v2") and not _ten.endswith("_nentren"):
+    if _ten.startswith("that_v2"):
         _nhom += [_ghep(_ten, d, {"att_tu_quay": 1.0, **x}) for d, x in (("_tq1", {}), ("_tq1_24g", {"tu_quay_gio_cuoi": 24}))]
     _nhom += [_ghep(k, "_nuoi400", {"tuong_that": "som", "giu_it_nhat": 400}) for k in list(_nhom)]
     if _ten in ("that_v2_2chieu_gx", "that_v2_2chieu_gx_e1"):

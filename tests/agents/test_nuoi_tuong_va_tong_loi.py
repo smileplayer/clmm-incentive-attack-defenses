@@ -46,6 +46,16 @@ def test_nuoi_tuong_du_luoi():
     assert set(m.LUOI) == set(x.luoi) and len(m.LUOI) == 8 and set(x[x.gio == 0].luoi) == {"ε = 1, thanh khoản trẻ khác dày"}
 
 
+def test_nuoi_tuong_lay_dong_co_chi_phi_von_lich_that():
+    """Dòng `_gia400` cũ đo lại chi phí vốn theo lịch nuôi tường nên không được dùng nữa."""
+    m = _doc("doc_nuoi_tuong")
+    n = {ten: m.nguon(ten) for ten in m.LUOI}
+    assert not any("_gia400" in k for ds in n.values() for k, _, _ in ds)
+    assert n["Lemma 4, tỉ lệ của kịch bản"] == [("that_v2_2chieu_gx_nuoi400", 400, ["A_nuoi", "F_nuoi_cap"])]
+    assert n["ε = 1, quy tắc hẹp"] == [("that_v2_2chieu_gx_e1_nenduoi_nuoi400", 400, ["A_nuoi"])]
+    assert n["ε = 1, thanh khoản trẻ khác dày"] == [("that_bot1_v2_2chieu_gx_e1_nuoi400", 400, ["F_nuoi_bot"]), ("that_bot1_v2_2chieu_gx_e1", 0, ["gia400bot"])]
+
+
 def test_nuoi_tuong_khi_thanh_khoan_tre_khac_day():
     """Có thêm thanh khoản trẻ, hẹp dày bằng tường gốc thì nuôi tường không làm PWR mất hết tác dụng, nhưng PWR vẫn không hơn bỏ thưởng."""
     m = _doc("doc_nuoi_tuong")

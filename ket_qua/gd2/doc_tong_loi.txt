@@ -26,12 +26,12 @@ pwr         47            42         56    51  0.67   0.0
 == Lưới sát thật, LP theo Lemma 4, chọn cỡ tường và chọn nuôi tường 400 giờ theo tổng lợi: % cắt so với kẻ tấn công cùng quyền khi không phòng thủ ==
              Δ  nạn nhân mất  phí tường  tổng     m  nuôi
 bp                                                       
-tat_w40     97            97         39    61  0.83  0.97
-pwrd        83            83        -12    24  1.00  1.00
-pwrd15      35            33         13    21  0.89  1.00
-tat_thuong  63            62         54    58  0.78  0.87
+tat_w40     95            95         39    61  0.82  0.97
+pwrd        82            82        -13    24  1.00  1.00
+pwrd15      34            33         13    21  0.91  1.00
+tat_thuong  63            62         53    57  0.77  0.90
 cap05       62            61         51    55  0.80  0.80
-pwr          2             0         26    17  0.92  1.00
+pwr          0            -1         26    16  0.90  1.00
 phí tường / Δ ở cỡ tường gốc, từng vụ: {4: 2.28, 7: 60.47, 8: 0.21, 16: 0.05, 20: 5.24, 21: 1.71, 22: 0.54, 23: 1.13}
 
 == Lưới sát thật, LP rút dần (ε = 1), chọn cỡ tường theo Δ, như các bảng khác: % cắt so với không phòng thủ ==
@@ -61,10 +61,10 @@ pwr         26            24         61    42  0.44   0.0
 == Lưới sát thật, LP rút dần (ε = 1), chọn cỡ tường và chọn nuôi tường 400 giờ theo tổng lợi: % cắt so với kẻ tấn công cùng quyền khi không phòng thủ ==
              Δ  nạn nhân mất  phí tường  tổng     m  nuôi
 bp                                                       
-tat_w40     79            78         46    59  0.76  0.80
-pwrd        66            65         -1    26  1.00  1.00
-pwrd15      28            27         17    21  0.93  1.00
-tat_thuong  40            38         59    51  0.62  0.73
-cap05       38            37         57    49  0.61  0.77
-pwr          6             5         25    17  0.85  1.00
+tat_w40     78            78         46    59  0.75  0.87
+pwrd        65            64          1    27  0.98  1.00
+pwrd15      27            26         17    21  0.93  1.00
+tat_thuong  39            38         59    51  0.62  0.77
+cap05       37            36         57    49  0.61  0.80
+pwr          5             4         24    16  0.91  1.00
 phí tường / Δ ở cỡ tường gốc, từng vụ: {4: 2.34, 7: 62.52, 8: 0.18, 16: 0.06, 20: 6.31, 21: 1.66, 22: 0.56, 23: 1.08}

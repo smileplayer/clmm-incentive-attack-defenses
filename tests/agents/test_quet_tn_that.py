@@ -43,7 +43,7 @@ def test_hang_so():
     assert m.BOT == BOT and m.NN == NN
     G, cung, nghe = "that_v2_2chieu_gx", ("", "_e1"), ("_nghe80", "_nghe50")
     nen = {f"{G}{a}{b}" for a in cung for b in ("", "_nentren", "_nenduoi")}
-    quay = {f"{G}{a}{b}{q}" for a in cung for b in ("", "_nenduoi") for q in ("_tq1", "_tq1_24g")}
+    quay = {f"{G}{a}{b}{q}" for a in cung for b in ("", "_nentren", "_nenduoi") for q in ("_tq1", "_tq1_24g")}
     vi = {f"{G}{a}{n}_vi" for a in cung for n in ("", "_nuoi400")}
     nuoi = {f"{k}_nuoi400" for k in nen | quay}
     moi = quay | nuoi | vi | {f"{k}{p}" for k in nen | quay | nuoi | vi for p in nghe} | {f"that_bot1_v2_2chieu_gx{a}_nuoi400" for a in cung}

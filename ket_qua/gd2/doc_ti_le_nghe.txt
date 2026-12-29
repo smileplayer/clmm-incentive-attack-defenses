@@ -1,0 +1,136 @@
+
+=== Lemma 4, giao dịch không vì thưởng 34% ===
+mức cắt Δ (%): {'cap05': 57.3, 'pwr': 2.4, 'pwrd1000@0.5': 50.9, 'pwrd1000@1': 100.0, 'pwrd15@1': 31.5, 'pwrd@0.5': 40.8, 'pwrd@0.8': 65.2, 'pwrd@1': 78.0, 'tat_thuong': 59.8, 'tat_w40@0.5': 77.1, 'tat_w40@0.8': 85.8, 'tat_w40@1': 91.1}
+mức cắt thiệt hại (%): {'cap05': 55.3, 'pwr': -0.6, 'pwrd1000@0.5': 48.6, 'pwrd1000@1': 100.0, 'pwrd15@1': 28.3, 'pwrd@0.5': 38.5, 'pwrd@0.8': 63.0, 'pwrd@1': 76.5, 'tat_thuong': 58.1, 'tat_w40@0.5': 75.9, 'tat_w40@0.8': 84.8, 'tat_w40@1': 90.4}
+pwr           − bỏ thưởng: -57,3 [-62,4; -49,6], P(≤ 0) = 100%, bỏ một vụ thấp nhất -58,8 (vụ 21), chỉ seed 3: -57,4
+pwrd@0.5      − bỏ thưởng: -18,9 [-24,4; -10,1], P(≤ 0) = 100%, bỏ một vụ thấp nhất -20,8 (vụ 21), chỉ seed 3: -17,9
+pwrd@0.8      − bỏ thưởng: +5,5 [-0,3; +15,8], P(≤ 0) = 3%, bỏ một vụ thấp nhất +3,6 (vụ 21), chỉ seed 3: +6,5
+pwrd@1        − bỏ thưởng: +18,2 [+12,0; +30,2], P(≤ 0) = 0%, bỏ một vụ thấp nhất +16,3 (vụ 21), chỉ seed 3: +19,5
+  s* của pwrd: 0,5–0,8; theo mẫu: 0,5–0,8 97%, 0,8–1 3%, 0–0,5 0%
+tat_w40@0.5   − bỏ thưởng: +17,4 [+14,9; +20,2], P(≤ 0) = 0%, bỏ một vụ thấp nhất +16,7 (vụ 21), chỉ seed 3: +18,0
+tat_w40@0.8   − bỏ thưởng: +26,0 [+22,3; +30,0], P(≤ 0) = 0%, bỏ một vụ thấp nhất +25,1 (vụ 21), chỉ seed 3: +26,9
+tat_w40@1     − bỏ thưởng: +31,4 [+27,0; +36,5], P(≤ 0) = 0%, bỏ một vụ thấp nhất +30,3 (vụ 21), chỉ seed 3: +32,4
+  s* của tat_w40: 0–0,5; theo mẫu: 0–0,5 100%
+pwrd1000@0.5  − bỏ thưởng: -8,9 [-15,9; -2,5], P(≤ 0) = 100%, bỏ một vụ thấp nhất -11,1 (vụ 8), chỉ seed 3: -7,7
+pwrd1000@1    − bỏ thưởng: +40,2 [+33,7; +45,3], P(≤ 0) = 0%, bỏ một vụ thấp nhất +39,0 (vụ 8), chỉ seed 3: +41,4
+  4 trong 8 vụ nghe: PWR+D − bỏ thưởng từ -43,0 tới +3,9
+PWR+D trừ (bỏ thưởng + cảnh báo), từng cặp s:
+           tat_w40 s=0 tat_w40 s=0.5 tat_w40 s=0.8 tat_w40 s=1
+pwrd s=0         -57,3         -74,7         -83,4       -88,7
+pwrd s=0.5       -18,9         -36,3         -45,0       -50,3
+pwrd s=0.8        +5,5         -11,9         -20,6       -25,9
+pwrd s=1         +18,2          +0,9          -7,8       -13,1
+số kịch bản (trên 30) chọn nuôi tường: {'cap05': 18, 'khong': 16, 'pwr': 30, 'pwrd1000@0.5': 27, 'pwrd15@1': 30, 'pwrd@0.5': 30, 'pwrd@0.8': 28, 'pwrd@1': 21, 'tat_thuong': 15, 'tat_w40@0.5': 12, 'tat_w40@0.8': 14, 'tat_w40@1': 8}
+
+=== ε = 1, giao dịch không vì thưởng 34% ===
+mức cắt Δ (%): {'cap05': 38.9, 'pwr': 13.3, 'pwrd1000@0.5': 54.7, 'pwrd1000@1': 95.0, 'pwrd15@1': 29.5, 'pwrd@0.5': 37.7, 'pwrd@0.8': 50.1, 'pwrd@1': 59.4, 'tat_thuong': 41.0, 'tat_w40@0.5': 56.0, 'tat_w40@0.8': 65.6, 'tat_w40@1': 72.0}
+mức cắt thiệt hại (%): {'cap05': 36.1, 'pwr': 9.2, 'pwrd1000@0.5': 52.4, 'pwrd1000@1': 94.7, 'pwrd15@1': 26.6, 'pwrd@0.5': 34.4, 'pwrd@0.8': 47.7, 'pwrd@1': 56.9, 'tat_thuong': 38.0, 'tat_w40@0.5': 54.2, 'tat_w40@0.8': 63.5, 'tat_w40@1': 70.0}
+pwr           − bỏ thưởng: -27,7 [-37,7; -16,5], P(≤ 0) = 100%, bỏ một vụ thấp nhất -30,2 (vụ 8), chỉ seed 3: -26,8
+pwrd@0.5      − bỏ thưởng: -3,3 [-13,3; +6,5], P(≤ 0) = 74%, bỏ một vụ thấp nhất -5,7 (vụ 8), chỉ seed 3: -1,8
+pwrd@0.8      − bỏ thưởng: +9,1 [+0,7; +17,0], P(≤ 0) = 2%, bỏ một vụ thấp nhất +7,8 (vụ 8), chỉ seed 3: +10,5
+pwrd@1        − bỏ thưởng: +18,4 [+10,1; +26,6], P(≤ 0) = 0%, bỏ một vụ thấp nhất +17,4 (vụ 23), chỉ seed 3: +20,0
+  s* của pwrd: 0,5–0,8; theo mẫu: 0,5–0,8 72%, 0–0,5 26%, 0,8–1 2%, không có 0%
+tat_w40@0.5   − bỏ thưởng: +15,0 [+13,2; +17,4], P(≤ 0) = 0%, bỏ một vụ thấp nhất +14,4 (vụ 23), chỉ seed 3: +16,0
+tat_w40@0.8   − bỏ thưởng: +24,7 [+22,3; +26,9], P(≤ 0) = 0%, bỏ một vụ thấp nhất +24,1 (vụ 16), chỉ seed 3: +26,3
+tat_w40@1     − bỏ thưởng: +31,0 [+28,2; +33,8], P(≤ 0) = 0%, bỏ một vụ thấp nhất +30,3 (vụ 16), chỉ seed 3: +32,1
+  s* của tat_w40: 0–0,5; theo mẫu: 0–0,5 100%
+pwrd1000@0.5  − bỏ thưởng: +13,8 [+4,4; +20,8], P(≤ 0) = 0%, bỏ một vụ thấp nhất +12,1 (vụ 8), chỉ seed 3: +15,5
+pwrd1000@1    − bỏ thưởng: +54,1 [+48,0; +58,8], P(≤ 0) = 0%, bỏ một vụ thấp nhất +52,4 (vụ 16), chỉ seed 3: +55,9
+  4 trong 8 vụ nghe: PWR+D − bỏ thưởng từ -20,7 tới +11,5
+PWR+D trừ (bỏ thưởng + cảnh báo), từng cặp s:
+           tat_w40 s=0 tat_w40 s=0.5 tat_w40 s=0.8 tat_w40 s=1
+pwrd s=0         -27,7         -42,7         -52,3       -58,7
+pwrd s=0.5        -3,3         -18,3         -27,9       -34,3
+pwrd s=0.8        +9,1          -5,9         -15,5       -21,9
+pwrd s=1         +18,4          +3,4          -6,2       -12,6
+số kịch bản (trên 30) chọn nuôi tường: {'cap05': 13, 'khong': 17, 'pwr': 28, 'pwrd1000@0.5': 25, 'pwrd1000@1': 21, 'pwrd15@1': 27, 'pwrd@0.5': 26, 'pwrd@0.8': 26, 'pwrd@1': 24, 'tat_thuong': 15, 'tat_w40@0.5': 13, 'tat_w40@0.8': 15, 'tat_w40@1': 15}
+
+=== Lemma 4, giao dịch không vì thưởng 20% ===
+mức cắt Δ (%): {'pwr': 4.6, 'pwrd1000@0.5': 51.4, 'pwrd1000@1': 100.0, 'pwrd@0.5': 42.8, 'pwrd@0.8': 66.2, 'pwrd@1': 78.9, 'tat_thuong': 73.4, 'tat_w40@0.5': 84.6, 'tat_w40@0.8': 90.8, 'tat_w40@1': 94.0}
+mức cắt thiệt hại (%): {'pwr': 1.0, 'pwrd1000@0.5': 48.4, 'pwrd1000@1': 100.0, 'pwrd@0.5': 39.7, 'pwrd@0.8': 64.0, 'pwrd@1': 77.1, 'tat_thuong': 72.0, 'tat_w40@0.5': 84.0, 'tat_w40@0.8': 90.3, 'tat_w40@1': 93.6}
+pwr           − bỏ thưởng: -68,8 [-88,2; -58,3], P(≤ 0) = 100%, bỏ một vụ thấp nhất -75,0 (vụ 16), chỉ seed 3: -69,7
+pwrd@0.5      − bỏ thưởng: -30,6 [-48,1; -21,1], P(≤ 0) = 100%, bỏ một vụ thấp nhất -37,6 (vụ 16), chỉ seed 3: -30,8
+pwrd@0.8      − bỏ thưởng: -7,2 [-22,7; +2,0], P(≤ 0) = 92%, bỏ một vụ thấp nhất -14,0 (vụ 16), chỉ seed 3: -6,9
+pwrd@1        − bỏ thưởng: +5,5 [-10,2; +14,5], P(≤ 0) = 23%, bỏ một vụ thấp nhất -0,8 (vụ 16), chỉ seed 3: +5,7
+  s* của pwrd: 0,8–1; theo mẫu: 0,8–1 69%, không có 23%, 0,5–0,8 8%
+tat_w40@0.5   − bỏ thưởng: +11,2 [+2,2; +15,8], P(≤ 0) = 0%, bỏ một vụ thấp nhất +7,8 (vụ 16), chỉ seed 3: +12,0
+tat_w40@0.8   − bỏ thưởng: +17,4 [+3,7; +24,5], P(≤ 0) = 0%, bỏ một vụ thấp nhất +11,8 (vụ 16), chỉ seed 3: +17,5
+tat_w40@1     − bỏ thưởng: +20,6 [+4,7; +28,9], P(≤ 0) = 0%, bỏ một vụ thấp nhất +14,2 (vụ 16), chỉ seed 3: +20,9
+  s* của tat_w40: 0–0,5; theo mẫu: 0–0,5 100%, không có 0%
+pwrd1000@0.5  − bỏ thưởng: -22,0 [-43,5; -11,0], P(≤ 0) = 100%, bỏ một vụ thấp nhất -30,3 (vụ 16), chỉ seed 3: -22,1
+pwrd1000@1    − bỏ thưởng: +26,6 [+5,0; +37,7], P(≤ 0) = 0%, bỏ một vụ thấp nhất +17,7 (vụ 16), chỉ seed 3: +27,2
+  4 trong 8 vụ nghe: PWR+D − bỏ thưởng từ -54,9 tới -8,4
+PWR+D trừ (bỏ thưởng + cảnh báo), từng cặp s:
+           tat_w40 s=0 tat_w40 s=0.5 tat_w40 s=0.8 tat_w40 s=1
+pwrd s=0         -68,8         -80,0         -86,2       -89,4
+pwrd s=0.5       -30,6         -41,8         -48,0       -51,2
+pwrd s=0.8        -7,2         -18,4         -24,6       -27,8
+pwrd s=1          +5,5          -5,7         -11,9       -15,1
+số kịch bản (trên 30) chọn nuôi tường: {'khong': 18, 'pwr': 29, 'pwrd1000@0.5': 30, 'pwrd@0.5': 30, 'pwrd@0.8': 28, 'pwrd@1': 21, 'tat_thuong': 8, 'tat_w40@0.5': 7, 'tat_w40@0.8': 7, 'tat_w40@1': 9}
+
+=== ε = 1, giao dịch không vì thưởng 20% ===
+mức cắt Δ (%): {'pwr': 15.2, 'pwrd1000@0.5': 56.0, 'pwrd1000@1': 95.1, 'pwrd@0.5': 38.7, 'pwrd@0.8': 51.4, 'pwrd@1': 61.1, 'tat_thuong': 56.8, 'tat_w40@0.5': 67.4, 'tat_w40@0.8': 74.5, 'tat_w40@1': 79.2}
+mức cắt thiệt hại (%): {'pwr': 12.0, 'pwrd1000@0.5': 54.1, 'pwrd1000@1': 94.8, 'pwrd@0.5': 36.1, 'pwrd@0.8': 49.1, 'pwrd@1': 58.7, 'tat_thuong': 55.4, 'tat_w40@0.5': 66.2, 'tat_w40@0.8': 73.4, 'tat_w40@1': 78.2}
+pwr           − bỏ thưởng: -41,6 [-66,0; -28,4], P(≤ 0) = 100%, bỏ một vụ thấp nhất -48,4 (vụ 16), chỉ seed 3: -41,0
+pwrd@0.5      − bỏ thưởng: -18,1 [-43,7; -4,6], P(≤ 0) = 100%, bỏ một vụ thấp nhất -25,5 (vụ 16), chỉ seed 3: -16,7
+pwrd@0.8      − bỏ thưởng: -5,5 [-28,9; +6,8], P(≤ 0) = 76%, bỏ một vụ thấp nhất -12,7 (vụ 16), chỉ seed 3: -3,9
+pwrd@1        − bỏ thưởng: +4,3 [-18,3; +15,9], P(≤ 0) = 33%, bỏ một vụ thấp nhất -3,3 (vụ 16), chỉ seed 3: +5,5
+  s* của pwrd: 0,8–1; theo mẫu: 0,8–1 43%, không có 33%, 0,5–0,8 24%, 0–0,5 0%
+tat_w40@0.5   − bỏ thưởng: +10,6 [+5,3; +13,1], P(≤ 0) = 0%, bỏ một vụ thấp nhất +8,9 (vụ 16), chỉ seed 3: +11,4
+tat_w40@0.8   − bỏ thưởng: +17,7 [+8,4; +22,2], P(≤ 0) = 0%, bỏ một vụ thấp nhất +14,2 (vụ 16), chỉ seed 3: +18,9
+tat_w40@1     − bỏ thưởng: +22,4 [+10,6; +28,2], P(≤ 0) = 0%, bỏ một vụ thấp nhất +17,9 (vụ 16), chỉ seed 3: +23,7
+  s* của tat_w40: 0–0,5; theo mẫu: 0–0,5 100%
+pwrd1000@0.5  − bỏ thưởng: -0,8 [-26,8; +12,4], P(≤ 0) = 55%, bỏ một vụ thấp nhất -9,0 (vụ 16), chỉ seed 3: +1,0
+pwrd1000@1    − bỏ thưởng: +38,3 [+13,9; +50,2], P(≤ 0) = 0%, bỏ một vụ thấp nhất +28,8 (vụ 16), chỉ seed 3: +39,9
+  4 trong 8 vụ nghe: PWR+D − bỏ thưởng từ -35,2 tới -2,1
+PWR+D trừ (bỏ thưởng + cảnh báo), từng cặp s:
+           tat_w40 s=0 tat_w40 s=0.5 tat_w40 s=0.8 tat_w40 s=1
+pwrd s=0         -41,6         -52,2         -59,3       -64,0
+pwrd s=0.5       -18,1         -28,7         -35,8       -40,5
+pwrd s=0.8        -5,5         -16,0         -23,2       -27,9
+pwrd s=1          +4,3          -6,3         -13,4       -18,1
+số kịch bản (trên 30) chọn nuôi tường: {'khong': 20, 'pwr': 27, 'pwrd1000@0.5': 25, 'pwrd1000@1': 24, 'pwrd@0.5': 28, 'pwrd@0.8': 27, 'pwrd@1': 25, 'tat_thuong': 16, 'tat_w40@0.5': 15, 'tat_w40@0.8': 14, 'tat_w40@1': 14}
+
+=== Lemma 4, giao dịch không vì thưởng 2% ===
+mức cắt Δ (%): {'pwr': 11.2, 'pwrd1000@1': 100.0, 'pwrd@0.5': 42.9, 'pwrd@0.8': 66.1, 'pwrd@1': 78.5, 'tat_thuong': 98.2, 'tat_w40@0.5': 99.0, 'tat_w40@0.8': 99.5, 'tat_w40@1': 99.9}
+mức cắt thiệt hại (%): {'pwr': 8.2, 'pwrd1000@1': 100.0, 'pwrd@0.5': 40.6, 'pwrd@0.8': 64.4, 'pwrd@1': 77.3, 'tat_thuong': 98.1, 'tat_w40@0.5': 99.0, 'tat_w40@0.8': 99.5, 'tat_w40@1': 99.9}
+pwr           − bỏ thưởng: -87,0 [-93,2; -77,2], P(≤ 0) = 100%, bỏ một vụ thấp nhất -91,8 (vụ 8), chỉ seed 3: -87,0
+pwrd@0.5      − bỏ thưởng: -55,3 [-57,1; -50,8], P(≤ 0) = 100%, bỏ một vụ thấp nhất -56,0 (vụ 4), chỉ seed 3: -55,3
+pwrd@0.8      − bỏ thưởng: -32,1 [-35,0; -24,2], P(≤ 0) = 100%, bỏ một vụ thấp nhất -33,3 (vụ 4), chỉ seed 3: -32,2
+pwrd@1        − bỏ thưởng: -19,7 [-23,0; -10,5], P(≤ 0) = 100%, bỏ một vụ thấp nhất -21,0 (vụ 4), chỉ seed 3: -20,2
+  s* của pwrd: không có; theo mẫu: không có 100%
+tat_w40@0.5   − bỏ thưởng: +0,8 [+0,0; +1,3], P(≤ 0) = 2%, bỏ một vụ thấp nhất +0,5 (vụ 8), chỉ seed 3: +0,5
+tat_w40@0.8   − bỏ thưởng: +1,3 [+0,1; +2,4], P(≤ 0) = 2%, bỏ một vụ thấp nhất +0,7 (vụ 8), chỉ seed 3: +0,8
+tat_w40@1     − bỏ thưởng: +1,7 [+0,1; +3,0], P(≤ 0) = 2%, bỏ một vụ thấp nhất +0,9 (vụ 8), chỉ seed 3: +1,1
+  s* của tat_w40: 0–0,5; theo mẫu: 0–0,5 98%, không có 2%
+pwrd1000@1    − bỏ thưởng: +1,8 [+0,1; +3,4], P(≤ 0) = 2%, bỏ một vụ thấp nhất +0,9 (vụ 8), chỉ seed 3: +1,2
+  4 trong 8 vụ nghe: PWR+D − bỏ thưởng từ -73,1 tới -33,6
+PWR+D trừ (bỏ thưởng + cảnh báo), từng cặp s:
+           tat_w40 s=0 tat_w40 s=0.5 tat_w40 s=0.8 tat_w40 s=1
+pwrd s=0         -87,0         -87,8         -88,3       -88,7
+pwrd s=0.5       -55,3         -56,1         -56,6       -57,0
+pwrd s=0.8       -32,1         -32,9         -33,4       -33,8
+pwrd s=1         -19,7         -20,5         -21,0       -21,4
+số kịch bản (trên 30) chọn nuôi tường: {'khong': 18, 'pwr': 29, 'pwrd@0.5': 29, 'pwrd@0.8': 28, 'pwrd@1': 18, 'tat_thuong': 1, 'tat_w40@0.5': 3, 'tat_w40@0.8': 3, 'tat_w40@1': 3}
+
+=== ε = 1, giao dịch không vì thưởng 2% ===
+mức cắt Δ (%): {'pwr': 20.1, 'pwrd1000@1': 95.7, 'pwrd@0.5': 40.7, 'pwrd@0.8': 55.3, 'pwrd@1': 64.0, 'tat_thuong': 88.9, 'tat_w40@0.5': 91.9, 'tat_w40@0.8': 93.9, 'tat_w40@1': 95.2}
+mức cắt thiệt hại (%): {'pwr': 18.1, 'pwrd1000@1': 95.5, 'pwrd@0.5': 38.6, 'pwrd@0.8': 53.5, 'pwrd@1': 62.3, 'tat_thuong': 88.5, 'tat_w40@0.5': 91.7, 'tat_w40@0.8': 93.7, 'tat_w40@1': 95.0}
+pwr           − bỏ thưởng: -68,7 [-78,2; -59,5], P(≤ 0) = 100%, bỏ một vụ thấp nhất -72,6 (vụ 8), chỉ seed 3: -68,4
+pwrd@0.5      − bỏ thưởng: -48,2 [-55,8; -41,3], P(≤ 0) = 100%, bỏ một vụ thấp nhất -51,3 (vụ 8), chỉ seed 3: -48,0
+pwrd@0.8      − bỏ thưởng: -33,5 [-40,7; -27,2], P(≤ 0) = 100%, bỏ một vụ thấp nhất -36,4 (vụ 8), chỉ seed 3: -33,3
+pwrd@1        − bỏ thưởng: -24,9 [-30,2; -17,6], P(≤ 0) = 100%, bỏ một vụ thấp nhất -28,0 (vụ 8), chỉ seed 3: -24,7
+  s* của pwrd: không có; theo mẫu: không có 100%
+tat_w40@0.5   − bỏ thưởng: +3,1 [+1,4; +4,2], P(≤ 0) = 0%, bỏ một vụ thấp nhất +2,4 (vụ 8), chỉ seed 3: +3,0
+tat_w40@0.8   − bỏ thưởng: +5,0 [+2,3; +7,0], P(≤ 0) = 0%, bỏ một vụ thấp nhất +3,9 (vụ 8), chỉ seed 3: +4,9
+tat_w40@1     − bỏ thưởng: +6,3 [+2,9; +9,0], P(≤ 0) = 0%, bỏ một vụ thấp nhất +4,9 (vụ 8), chỉ seed 3: +6,3
+  s* của tat_w40: 0–0,5; theo mẫu: 0–0,5 100%
+pwrd1000@1    − bỏ thưởng: +6,8 [+1,6; +11,7], P(≤ 0) = 0%, bỏ một vụ thấp nhất +4,2 (vụ 8), chỉ seed 3: +6,8
+  4 trong 8 vụ nghe: PWR+D − bỏ thưởng từ -62,2 tới -31,4
+PWR+D trừ (bỏ thưởng + cảnh báo), từng cặp s:
+           tat_w40 s=0 tat_w40 s=0.5 tat_w40 s=0.8 tat_w40 s=1
+pwrd s=0         -68,7         -71,8         -73,8       -75,1
+pwrd s=0.5       -48,2         -51,3         -53,2       -54,5
+pwrd s=0.8       -33,5         -36,6         -38,6       -39,9
+pwrd s=1         -24,9         -27,9         -29,9       -31,2
+số kịch bản (trên 30) chọn nuôi tường: {'khong': 16, 'pwr': 30, 'pwrd1000@1': 27, 'pwrd@0.5': 30, 'pwrd@0.8': 30, 'pwrd@1': 29, 'tat_thuong': 12, 'tat_w40@0.5': 14, 'tat_w40@0.8': 12, 'tat_w40@1': 10}
