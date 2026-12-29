@@ -103,6 +103,7 @@ class VictimToanTri:
         self.chi_nap = False
         self.cung: tuple[float, float, float] | None = None
         self.nhom: list | None = None
+        self.ti_trong: float | None = None
 
     def rut_het(self, pool: Any) -> None:
         for pid in list(self.vi_the):
@@ -198,7 +199,8 @@ class VictimToanTri:
 
     def muc_tieu_L(self, pool: Any, V: float, L_khac: float, he: float, n: int) -> float:
         f, c = pool.fee * self.he_so_phi, self.c_V * he
-        return (l_v_sao(f, V, L_khac, c) if self.cung is None else l_cung(f, V, L_khac, c, *self.cung)) / n
+        T = l_v_sao(f, V, L_khac, c) if self.cung is None else l_cung(f, V, L_khac, c, *self.cung)
+        return T / n if self.ti_trong is None else self.ti_trong * T
 
     def muc_tieu_theo_von(self, pool: Any, V: float, tick: int, he: float = 1.0) -> float:
         phi = pool.fee_weight or (lambda w: 1.0)

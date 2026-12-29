@@ -73,15 +73,41 @@ KIEU.update({f"{ten}_tq{b:g}_{h}g": {**KIEU[ten], "att_tu_quay": float(b), "tu_q
 KIEU["that_bot1_v2_2chieu_gx_e1"] = {**KIEU["that_bot1_v2_2chieu_gx"], "cung_eps": 1.0}
 KIEU.update({f"{ten}_gia400": {**KIEU[ten], "tuong_that": "som", "giu_it_nhat": 400}
              for ten in (*(f"that_v2_2chieu_gx{a}{b}" for a in ("", "_e1") for b in ("", "_nentren", "_nenduoi")), "that_bot1_v2_2chieu_gx", "that_bot1_v2_2chieu_gx_e1")})
+GOC_NUOI = tuple(ten.removesuffix("_gia400") for ten in KIEU if ten.endswith("_gia400"))
+KIEU_H: dict[str, str] = {}
+
+
+def _ghep(ten: str, dau: str, them: dict) -> str:
+    """Thêm kiểu `ten + dau`. Chi phí vốn của kiểu mới đo ở kiểu gốc của `ten` (`cfg_do_h`), không đo lại theo phần thêm."""
+    KIEU.setdefault(ten + dau, {**KIEU[ten], **them})
+    if ten + dau not in KIEU_CU:
+        KIEU_H[ten + dau] = KIEU_H.get(ten, ten.split("_tq")[0])
+    return ten + dau
+
+
+KIEU_CU = frozenset(KIEU)
+for _ten in GOC_NUOI:
+    _nhom = [_ten]
+    if _ten.startswith("that_v2") and not _ten.endswith("_nentren"):
+        _nhom += [_ghep(_ten, d, {"att_tu_quay": 1.0, **x}) for d, x in (("_tq1", {}), ("_tq1_24g", {"tu_quay_gio_cuoi": 24}))]
+    _nhom += [_ghep(k, "_nuoi400", {"tuong_that": "som", "giu_it_nhat": 400}) for k in list(_nhom)]
+    if _ten in ("that_v2_2chieu_gx", "that_v2_2chieu_gx_e1"):
+        _nhom += [_ghep(k, "_vi", {"vi_that": True}) for k in (_ten, _ten + "_nuoi400")]
+    if _ten.startswith("that_v2"):
+        for _k in _nhom:
+            for _p in (80, 50):
+                _ghep(_k, f"_nghe{_p}", {"nghe_canh_bao": {"p": _p / 100}})
 HE_SO_NEN = 1.5
 KIEU_MAC_DINH = ("that", "that_giu_som", "that_bot1", "that_canh_tranh", "that_nen03", "that_tb")
 VU_THAT = ((2, 120, 0.1239, 0), (4, 265, 0.6442, 0), (6, 47, 0.8777, 11), (7, 304, 0.303, 2), (8, 318, 0.0216, 45),
            (14, 5, 0.932, 1), (15, 19, 0.8251, 57), (16, 107, 0.188, 1), (20, 113, 0.9102, 4), (21, 93, 0.7072, 0),
            (22, 326, 0.2685, 1), (23, 101, 0.1522, 0), (26, 78, 0.0155, 1))
 BP = ("khong", "cap50", "cap05", "delay168", "warn15", "warn40", "dyncap", "pwr", "pwrd", "pwrd_cho1", "pwrd_cho1_15",
-      "tat_thuong", "tat_w40", "tat_w15", "pwrd15")
+      "tat_thuong", "tat_w40", "tat_w15", "pwrd15", "pwrd1000")
+BP_MAC_DINH = BP[:-1]
 BANG = {**BIEN_PHAP_TDSC, "warn15": quet_gd2.BIEN_PHAP["warn15"], "pwrd_cho1": dict(BIEN_PHAP_TDSC["pwrd"], cho=1),
-        "pwrd_cho1_15": dict(BIEN_PHAP_TDSC["pwrd"], cho=1, he_so=1.5), **quet_gd2.MOC_GOI_TEN}
+        "pwrd_cho1_15": dict(BIEN_PHAP_TDSC["pwrd"], cho=1, he_so=1.5), **quet_gd2.MOC_GOI_TEN,
+        "pwrd1000": dict(BIEN_PHAP_TDSC["pwrd"], he_so=100.0)}
 M = (0.01, 0.1, 0.25, 0.5, 1.0)
 KHOA = ["scenario_id", "kieu_tn", "m_LA", "bp", "victim_type", "seed"]
 COT_NN = ("n_nn_vao", "n_nn_mint", "nn_t_vao", "nn_L_tran")
@@ -194,6 +220,20 @@ def _do_nen_luc_rut() -> dict:
     return json.loads((Path(__file__).resolve().parents[1] / "ket_qua/that/phan_ung_lp/nen_luc_rut_v2.json").read_text(encoding="utf-8"))
 
 
+@lru_cache(maxsize=1)
+def ti_trong_vi() -> dict[int, list[float]]:
+    """Vụ → tỉ trọng vốn của 10 ví nạn nhân, xếp giảm dần (`ket_qua/that/phan_ung_lp/do_ti_trong_vi.py`)."""
+    x = json.loads((Path(__file__).resolve().parents[1] / "ket_qua/that/phan_ung_lp/ti_trong_vi.json").read_text(encoding="utf-8"))
+    return {int(v): a for v, a in x.items()}
+
+
+def cfg_do_h(vu: dict, kieu: str, bien_the: str) -> dict:
+    """cfg để đo hệ số chi phí vốn của một kiểu. Kẻ tấn công nuôi tường hay tự quay khối lượng, LP nghe cảnh báo hay không và chia vốn
+    ra sao đều không làm đổi chi phí vốn của LP, nên các kiểu ghép dùng số của kiểu gốc: cùng nền, cùng mô hình LP, lịch tường thật. Các
+    kiểu `_gia400` cũ đo ở chính lịch nuôi tường; `_nuoi400` là bản đã sửa, không trộn hai loại dòng."""
+    return cfg_kieu(vu, KIEU_H.get(kieu, kieu), bien_the)
+
+
 def cfg_kieu(vu: dict, kieu: str, bien_the: str) -> dict:
     """cfg thêm của một kiểu. L của bot theo L_A gốc, không theo cỡ tường kẻ tấn công chọn.
 
@@ -206,6 +246,8 @@ def cfg_kieu(vu: dict, kieu: str, bien_the: str) -> dict:
     nen_truoc, eps = them.pop("nen_truoc", False), them.pop("cung_eps", None)
     farm_beta, nen_theo_vu = them.pop("farm_beta", None), them.pop("nen_theo_vu", None)
     doi_k, nhan_nen = them.pop("k_that", False) or duong is not None, them.pop("nhan_nen", None)
+    if them.pop("vi_that", False):
+        them["victim_ti_trong"] = list(ti_trong_vi()[vu_con_tuong(vu["id"], moc)["vu"]])
     goc = cau_hinh(vu) if bien_the == "goc" else cau_hinh_bien_the(vu, bien_the)
     if nhan_nen is not None:
         them["bg_size"] = nhan_nen * goc["bg_size"]
@@ -334,6 +376,7 @@ def luot_kem_doi_chung(*args, **kw) -> tuple[dict, object]:
     finally:
         quet_gd2.run_frame = goc
     cfg, df = log[-1]
+    cfg = {k: v for k, v in cfg.items() if k not in ("nghe_canh_bao", "victim_ti_trong")}
     doi_chung = loi_xa(goc(dict(cfg, n_victims=0, victim_tran_lemma4=False), df.attrs["meta"]["seed"]))
     r.update(dc_excess_chay=loi_xa(df) - doi_chung, ban_doi_chung=doi_chung, loss_sau_xa=thiet_hai_sau_xa(df), loss_theo_lo=thiet_hai_theo_lo(df),
              loss_theo_lo_1h=thiet_hai_theo_lo(df, True))
@@ -395,7 +438,7 @@ def chay(kieu: list, bp: list, m: list, seeds: int, bien_the: str, out: Path,
         w = None
         for j, (vu, k, co, b, sd) in enumerate(viec):
             if (vu["id"], k) not in h:
-                h[vu["id"], k] = ti_so_kich_ban(vu, bien_the, cfg_kieu(vu, k, bien_the))
+                h[vu["id"], k] = ti_so_kich_ban(vu, bien_the, cfg_do_h(vu, k, bien_the))
             r = mot_luot(vu, k, co, b, sd, bien_the, h[vu["id"], k])
             if w is None:
                 for f, cu in tieu_de.items():
@@ -419,7 +462,7 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--seeds", type=int, default=6)
     ap.add_argument("--bien_the", default="f001_sau045_that")
     ap.add_argument("--kieu", default=None, help="các kiểu cách nhau dấu phẩy, trong KIEU")
-    ap.add_argument("--bp", default=",".join(BP))
+    ap.add_argument("--bp", default=",".join(BP_MAC_DINH))
     ap.add_argument("--m", default=",".join(str(x) for x in M))
     ap.add_argument("--chia", default=None, help="i/n: chạy phần i (0 ≤ i < n), ghi <out>_phan<i>.csv")
     ap.add_argument("--do_h", type=int, default=0, help="chỉ đo trước tỉ số c_V gộp của mọi kịch bản bằng n tiến trình, ghi <out>_h.json rồi thoát; chạy trước các lệnh --chia để khỏi đo lại ở từng phần")
@@ -436,7 +479,7 @@ def main(argv: list[str] | None = None) -> None:
         print(f"đã gộp → {out}: {gop(out, KHOA)} dòng")
         return
     if a.do_h:
-        ghi_h(out, {f"{k}|{v['id']}": (v, a.bien_the, cfg_kieu(v, k, a.bien_the)) for k in a.kieu.split(",") for v in kich_ban()}, a.do_h)
+        ghi_h(out, {f"{k}|{v['id']}": (v, a.bien_the, cfg_do_h(v, k, a.bien_the)) for k in a.kieu.split(",") for v in kich_ban()}, a.do_h)
         return
     chia = None
     if a.chia:

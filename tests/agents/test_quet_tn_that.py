@@ -41,10 +41,16 @@ def test_hang_so():
     m = tn()
     assert m.PHAN_UNG_THAT == NN["victim_phan_ung"]
     assert m.BOT == BOT and m.NN == NN
-    assert set(m.KIEU) == set(KIEU) | set(KIEU_LICH) | KIEU_LO | KIEU_V2
+    G, cung, nghe = "that_v2_2chieu_gx", ("", "_e1"), ("_nghe80", "_nghe50")
+    nen = {f"{G}{a}{b}" for a in cung for b in ("", "_nentren", "_nenduoi")}
+    quay = {f"{G}{a}{b}{q}" for a in cung for b in ("", "_nenduoi") for q in ("_tq1", "_tq1_24g")}
+    vi = {f"{G}{a}{n}_vi" for a in cung for n in ("", "_nuoi400")}
+    nuoi = {f"{k}_nuoi400" for k in nen | quay}
+    moi = quay | nuoi | vi | {f"{k}{p}" for k in nen | quay | nuoi | vi for p in nghe} | {f"that_bot1_v2_2chieu_gx{a}_nuoi400" for a in cung}
+    assert set(m.KIEU) == set(KIEU) | set(KIEU_LICH) | KIEU_LO | KIEU_V2 | moi
     assert tuple(m.KIEU_MAC_DINH) == ("that", "that_giu_som", "that_bot1", "that_canh_tranh", "that_nen03", "that_tb")
     assert tuple(m.BP) == ("khong", "cap50", "cap05", "delay168", "warn15", "warn40", "dyncap", "pwr", "pwrd",
-                           "pwrd_cho1", "pwrd_cho1_15", "tat_thuong", "tat_w40", "tat_w15", "pwrd15")
+                           "pwrd_cho1", "pwrd_cho1_15", "tat_thuong", "tat_w40", "tat_w15", "pwrd15", "pwrd1000")
     assert m.BANG["tat_thuong"] == {"name": "cap", "ty_le": 0.0}
     assert m.BANG["warn15"] == quet_gd2.BIEN_PHAP["warn15"]
     assert m.BANG["pwrd_cho1_15"] == dict(quet_gd2.BIEN_PHAP_TDSC["pwrd"], cho=1, he_so=1.5)

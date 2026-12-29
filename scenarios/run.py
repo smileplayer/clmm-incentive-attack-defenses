@@ -22,6 +22,7 @@ from agents.do_rong import (
 )
 from agents.wall_an_theo import TIEN_TO as TIEN_TO_THEO, tao_ds as tao_wall_an_theo
 from agents.khoi_luong_nen import KhoiLuongNen
+from agents.nghe import phan_vi, so_nan_nhan as _so_nan_nhan, von_nghe
 from agents.tu_quay import TuQuay
 from agents.victim import VictimThichNghi, VictimToanTri, l_v_sao, mau_u_vao, rut_phan_ung
 from defenses.thuong import LichTraThuong, Q_hieu_luc, ten_bien_phap
@@ -155,11 +156,6 @@ def _tao_thuong(cfg: dict, Q: float, tran: list[float] | None = None):
             return (lambda v: s * tran[0] * math.log2(1 + v / tran[0])), None
         return thuong_log(s, Q), None
     raise ValueError(f"subsidy_form lạ: {cfg['subsidy_form']}")
-
-
-def _so_nan_nhan(cfg: dict) -> int:
-    mix = cfg.get("victim_mix")
-    return int(sum(int(v) for v in mix.values())) if mix is not None else int(cfg["n_victims"])
 
 
 def gio_vao_nan_nhan(cfg: dict, seed: int) -> list[int]:
@@ -538,9 +534,12 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
     bot = tao_bot(cfg.get("lp_bot"))
     L_tran = tran_L_nan_nhan(cfg, (cfg["n_farmers"] + m_att) * cfg["Q"], L_A_eff + (0.0 if bot is None else bot.L))
 
+    vi = phan_vi(cfg, seed) if cfg.get("nghe_canh_bao") is not None or cfg.get("victim_ti_trong") is not None else None
+
     def tao_victim(k: int):
-        chung = dict(c_V=c_V_hieu_luc(cfg["c_V"], defense), w=w_victim, t_vao=gio_vao[k], L_tran=L_tran,
-                     c_von=c_von, vi_tri=vi_tri_v, cong_bo=None if pwrd is None else pwrd.he_so_cong_bo, **chung_phat)
+        nghe = vi is None or vi[k][1]
+        chung = dict(c_V=c_V_hieu_luc(cfg["c_V"], defense if nghe else None), w=w_victim, t_vao=gio_vao[k], L_tran=L_tran,
+                     c_von=c_von, vi_tri=vi_tri_v, cong_bo=pwrd.he_so_cong_bo if pwrd is not None and nghe else None, **chung_phat)
         if chung_phat and loai_k[k] != "adaptive":
             chung["nguong"] = 0.05
         if loai_k[k] == "adaptive":
@@ -565,6 +564,8 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
             raise ValueError("victim_nhom chưa dùng được cùng victim_tran_lemma4 hoặc c_von")
         for v in victims:
             v.nhom = victims
+    for v, (a, _) in zip(victims, vi or ()):
+        v.ti_trong = a
     phan_ung = rut_phan_ung(cfg.get("victim_phan_ung"), np.random.default_rng(
         [int(seed), zlib.crc32(str(cfg.get("scenario_id")).encode("utf-8")), 7717]), len(victims))
     lp_lm = []
@@ -825,6 +826,8 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
                          phi_tuong=None if phi_tuong[0] is None else phi_tuong[1] - phi_tuong[0],
                          w_victim_chon=w_victim, victim_vi_tri_chon=vi_tri_v, victim_c_eff=c_von, lp_lanh_manh_kq=[a.tom_tat(W) for a in lp_lm],
                          fee_balances=pool.fee_balances())
+    if vi is not None:
+        pool.log.meta["von_nghe"] = von_nghe(cfg, seed)
     if phan_ung is not None:
         pool.log.meta["victim_phan_ung_kq"] = [dict(owner=v.owner, thay=thay, d=d_pu, t_phan_ung=v.t_phan_ung)
                                                for v, (thay, d_pu) in zip(victims, phan_ung)]
