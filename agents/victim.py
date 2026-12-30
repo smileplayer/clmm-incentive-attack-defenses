@@ -83,6 +83,7 @@ class VictimToanTri:
         self.V_nen = V_nen
         self.L_tran = L_tran
         self.cong_bo = cong_bo
+        self.dem: Any = None
         self.pwr, self.sigma_bien = pwr, sigma_bien
         self.chiet_khau_thuong = chiet_khau_thuong
         if (pwr is not None or chiet_khau_thuong < 1.0 or farmer_hai_chieu) and sigma_bien is None:
@@ -166,6 +167,8 @@ class VictimToanTri:
             return
         L_minh = self.L_hien_tai(pool)
         he = 1.0 if self.cong_bo is None else self.cong_bo(pool, self.tick_lower, self.tick_upper)
+        if self.dem is not None:
+            self.dem.ghi(pool, self.tick_lower, self.tick_upper, self.owner, he)
         if self.c_von is None:
             L_tick = pool.liquidity if tick == pool.tick else pool.liquidity_at(tick)
             n = 1

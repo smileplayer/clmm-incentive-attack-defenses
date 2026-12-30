@@ -66,6 +66,9 @@ class Attacker:
         self.tick_lower, self.tick_upper = khoang_quanh_gia(pool, self.w, self.vi_tri)
         self.tick_gia = tick_chua_gia(pool)
 
+    def khoang_tuong(self) -> tuple[int | None, int | None]:
+        return self.tick_lower, self.tick_upper
+
     def _mint_tuong(self, t: int, pool: Any, L: float) -> None:
         pid, a0, a1 = pool.mint(self.owner, self.tick_lower, self.tick_upper, L)
         self.tuong.append(pid)

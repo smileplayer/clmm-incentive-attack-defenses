@@ -8,7 +8,7 @@ kịch bản (tỉ số thưởng trên chi phí 2,5, cỡ ước từ dữ li�
 kéo về giá ngoài ngay trước lệnh xả (cfg `gia_ngoai_luc_xa`). `that_13vu` là cách đo cũ theo ví (VU_THAT), giữ để chạy lại số cũ, không
 nằm trong danh sách mặc định.
 
-python -m scenarios.quet_tn_that [--kieu a,b] [--bp a,b] [--m 0.1,0.25] [--seeds 6] [--chia i/n | --gop] [--out file]
+python -m scenarios.quet_tn_that [--kieu a,b] [--bp a,b] [--m 0.1,0.25] [--seeds 6 | --seed_ds 0,2] [--chia i/n | --gop] [--out file]
 Ghi dần từng dòng, chạy lại thì bỏ lượt đã có."""
 from __future__ import annotations
 
@@ -103,11 +103,11 @@ VU_THAT = ((2, 120, 0.1239, 0), (4, 265, 0.6442, 0), (6, 47, 0.8777, 11), (7, 30
            (14, 5, 0.932, 1), (15, 19, 0.8251, 57), (16, 107, 0.188, 1), (20, 113, 0.9102, 4), (21, 93, 0.7072, 0),
            (22, 326, 0.2685, 1), (23, 101, 0.1522, 0), (26, 78, 0.0155, 1))
 BP = ("khong", "cap50", "cap05", "delay168", "warn15", "warn40", "dyncap", "pwr", "pwrd", "pwrd_cho1", "pwrd_cho1_15",
-      "tat_thuong", "tat_w40", "tat_w15", "pwrd15", "pwrd1000")
-BP_MAC_DINH = BP[:-1]
+      "tat_thuong", "tat_w40", "tat_w15", "pwrd15", "pwrd1000", *quet_gd2.BIEN_PHAP_CO_HEP)
+BP_MAC_DINH = BP[:BP.index("pwrd1000")]
 BANG = {**BIEN_PHAP_TDSC, "warn15": quet_gd2.BIEN_PHAP["warn15"], "pwrd_cho1": dict(BIEN_PHAP_TDSC["pwrd"], cho=1),
         "pwrd_cho1_15": dict(BIEN_PHAP_TDSC["pwrd"], cho=1, he_so=1.5), **quet_gd2.MOC_GOI_TEN,
-        "pwrd1000": dict(BIEN_PHAP_TDSC["pwrd"], he_so=100.0)}
+        "pwrd1000": dict(BIEN_PHAP_TDSC["pwrd"], he_so=100.0), **quet_gd2.BIEN_PHAP_CO_HEP}
 M = (0.01, 0.1, 0.25, 0.5, 1.0)
 KHOA = ["scenario_id", "kieu_tn", "m_LA", "bp", "victim_type", "seed"]
 COT_NN = ("n_nn_vao", "n_nn_mint", "nn_t_vao", "nn_L_tran")
@@ -290,13 +290,15 @@ def cfg_kieu(vu: dict, kieu: str, bien_the: str) -> dict:
     return them
 
 
-def danh_sach_viec(kieu: list, bp: list, m: list, seeds: int) -> list[tuple]:
-    """Biện pháp ở vòng ngoài cùng để `--chia` rải đều các kịch bản kể cả khi lọc còn vài biện pháp."""
+def danh_sach_viec(kieu: list, bp: list, m: list, seeds: int | list[int]) -> list[tuple]:
+    """Biện pháp ở vòng ngoài cùng để `--chia` rải đều các kịch bản kể cả khi lọc còn vài biện pháp. seeds: số seed, hoặc danh
+    sách seed nêu đích danh."""
+    seeds = range(seeds) if isinstance(seeds, int) else seeds
     la = [x for x in kieu if x not in KIEU] + [x for x in bp if x not in BP]
     if la:
         raise ValueError(f"kiểu hoặc biện pháp lạ: {la}")
     ds = kich_ban()
-    return [(vu, k, co, b, sd) for b in bp for k in kieu for co in m for vu in ds for sd in range(seeds)]
+    return [(vu, k, co, b, sd) for b in bp for k in kieu for co in m for vu in ds for sd in seeds]
 
 
 def _farm_moi_gio(df, a: int, b: int) -> float:
@@ -385,7 +387,8 @@ def luot_kem_doi_chung(*args, **kw) -> tuple[dict, object]:
 
 def mot_luot(vu: dict, kieu: str, m: float, bp: str, seed: int, bien_the: str, h: float) -> dict:
     r, df = luot_kem_doi_chung(dict(vu, _m_LA=m), bp, "adaptive", seed, bang=BANG, bien_the=bien_the,
-                               cfg_them={**cfg_kieu(vu, kieu, bien_the), COT_C_V_GOP: h},
+                               cfg_them={**cfg_kieu(vu, kieu, bien_the), COT_C_V_GOP: h,
+                                         **({"dem_hoi": True} if bp in quet_gd2.BIEN_PHAP_CO_HEP else {})},
                                cot_them={"kieu_tn": kieu, COT_C_V_GOP: h, COT_ARB_TRUOC: 1})
     meta = df.attrs["meta"]
     r["vu_goc"] = vu_goc(vu["id"], kieu)
@@ -410,7 +413,7 @@ def _da_co(f: Path) -> tuple[set, list | None]:
     return {tuple(row.get(k) for k in KHOA) for row in rd}, rd.fieldnames
 
 
-def chay(kieu: list, bp: list, m: list, seeds: int, bien_the: str, out: Path,
+def chay(kieu: list, bp: list, m: list, seeds: int | list[int], bien_the: str, out: Path,
          chia: tuple[int, int] | None = None) -> None:
     danh_sach_viec(kieu, bp, m, seeds)
     viec = danh_sach_viec(kieu, list(BP), m, seeds)
@@ -460,6 +463,7 @@ def chay(kieu: list, bp: list, m: list, seeds: int, bien_the: str, out: Path,
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--seeds", type=int, default=6)
+    ap.add_argument("--seed_ds", default=None, help="các seed nêu đích danh, cách nhau dấu phẩy, thay cho --seeds")
     ap.add_argument("--bien_the", default="f001_sau045_that")
     ap.add_argument("--kieu", default=None, help="các kiểu cách nhau dấu phẩy, trong KIEU")
     ap.add_argument("--bp", default=",".join(BP_MAC_DINH))
@@ -488,7 +492,8 @@ def main(argv: list[str] | None = None) -> None:
             ap.error("--chia i/n cần 0 ≤ i < n")
         chia = (i, n)
     warnings.filterwarnings("ignore")
-    chay(a.kieu.split(","), a.bp.split(","), [float(x) for x in a.m.split(",")], a.seeds, a.bien_the, out, chia)
+    chay(a.kieu.split(","), a.bp.split(","), [float(x) for x in a.m.split(",")],
+         [int(x) for x in a.seed_ds.split(",")] if a.seed_ds else a.seeds, a.bien_the, out, chia)
 
 
 if __name__ == "__main__":

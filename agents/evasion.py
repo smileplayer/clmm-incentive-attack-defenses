@@ -12,7 +12,7 @@
   (cận Prop. visible (c) + 10%, tính cả phần đệm trên chính tick tường). Đệm phải già ≥ H_D ở MỌI lần mint tường
   làm tick vượt LE_Q·D lần nền (không chỉ lần cuối), nên xong H_D giờ trước lần mint đầu tiên như vậy; đệm lớn hơn
   le·m lần nền thì cũng dựng dần như staircase để chính nó không bật nhánh r.
-`cau_hinh_ne_ghep` ghép ủ, nới, staircase, rửa, đệm trong một cấu hình (không gian tìm kiếm của E3); ủ ở đây giữ lịch
+`cau_hinh_ne_ghep` ghép ủ, nới, độn, staircase, rửa, đệm trong một cấu hình (không gian tìm kiếm của E3); ủ ở đây giữ lịch
 dựng tường gốc, còn kiểu "tuoi" dồn cả tường vào lần dựng đầu.
 Chi phí giữ: κ_h·vốn·giờ cho mỗi lot tường mint trước t_m (mốc nạn nhân vào) và cho đệm, bụi suốt thời gian giữ
 (meta `attacker_chi_phi_ne`); tấn công thường có chi phí này bằng 0.
@@ -38,6 +38,7 @@ LE_Q = 0.9
 TUAN_DEM_MAX = 52
 HE_SO_DEM = 1.1
 TY_BUI = 1e-9
+TY_DON = 0.26
 
 
 def ke_hoach_bac_thang(L_cu: float, L_dich: float, m: float = M_PLD, H: int = H_PLD, buoc: int = 24,
@@ -139,27 +140,32 @@ def _dat_bac_thang(c: dict, ne: dict, t_dau: int, tuan: int, buoc: int, rua: boo
 
 
 def cau_hinh_ne_ghep(cfg: dict, tuoi: int = 0, w: int = 1, bac_thang: int = 0, buoc: int = 24, rua: bool = False,
-                     dem: float = 0.0) -> dict:
+                     dem: float = 0.0, don: int = 0) -> dict:
     """Ghép nhiều kiểu né; mọi tham số ở mặc định thì trả bản sao cfg không có khóa `ne`.
 
     tuoi: lùi t_m, t_0, steps thêm `tuoi` giờ và giữ lịch dựng tường gốc (hoặc staircase), nên lần dựng ở giờ 72 trẻ hơn
     lần ở giờ 48 đúng 24 giờ. w: tường w tick, cùng thanh khoản mỗi tick. bac_thang: số tuần dựng staircase, thay lịch
     gốc, mỗi `buoc` giờ một lần mint. rua: tồn kho ở địa chỉ không liên kết. dem: đệm trước staircase, k = k lần cỡ
     đệm của bài (cận Prop. visible (c) + 10%), 0 = không đệm. Staircase của
-    tường w > 1 lập theo tick mỏng nhất, đệm phủ [tick − 100, tick + w)."""
-    tuoi, w, bac_thang, buoc, rua, dem = int(tuoi), int(w), int(bac_thang), int(buoc), bool(rua), float(dem)
-    if tuoi < 0 or w < 1 or bac_thang < 0 or buoc < 1 or dem < 0:
-        raise ValueError(f"tham số né sai: tuoi={tuoi}, w={w}, bac_thang={bac_thang}, buoc={buoc}, dem={dem}")
+    tường w > 1 lập theo tick mỏng nhất, đệm phủ [tick − 100, tick + w). don = W: mỗi lần dựng để 74% thanh khoản ở một tick
+    và 26% ở [tick tường, tick tường + W), vừa đủ để phần hẹp dưới 75%; không đi cùng w > 1 hay staircase."""
+    tuoi, w, bac_thang, buoc, rua, dem, don = int(tuoi), int(w), int(bac_thang), int(buoc), bool(rua), float(dem), int(don)
+    if tuoi < 0 or w < 1 or bac_thang < 0 or buoc < 1 or dem < 0 or don < 0 or don == 1:
+        raise ValueError(f"tham số né sai: tuoi={tuoi}, w={w}, bac_thang={bac_thang}, buoc={buoc}, dem={dem}, don={don}")
+    if don and (w > 1 or bac_thang):
+        raise ValueError("don không đi cùng w > 1 hoặc bac_thang")
     if dem and not bac_thang:
         raise ValueError("dem chỉ dùng cùng bac_thang > 0")
     c = copy.deepcopy(cfg)
-    kieu = [ten for ten, co in (("tuoi", tuoi), ("rong", w > 1), ("bac_thang", bac_thang), ("rua", rua)) if co]
+    kieu = [ten for ten, co in (("tuoi", tuoi), ("rong", w > 1), ("don", don), ("bac_thang", bac_thang), ("rua", rua)) if co]
     if not kieu:
         return c
     lich = _lich_goc(c)
     ne: dict = {"kieu": "+".join(kieu), "t_m": None}
     if w > 1:
         c["w_attacker"], c["tuong_von_co_dinh"] = w, False
+    if don:
+        ne["don"] = don
     if bac_thang:
         _dat_bac_thang(c, ne, lich[0][0], bac_thang, buoc, rua, dem, w)
     else:
@@ -209,6 +215,7 @@ class AttackerNe(Attacker):
         self.c_K = c_K
         self.so_lot = int(ne.get("so_lot", 1))
         self.so_tuong = int(ne.get("so_tuong", 1))
+        self.don = int(ne.get("don", 0))
         self._von_pid: dict[int, float] = {}
         self._t_pid: dict[int, int] = {}
         self.von_dem = 0.0
@@ -244,7 +251,18 @@ class AttackerNe(Attacker):
         a0, a1 = amounts_for_liquidity(z, sqrt_price_at_tick(lo), sqrt_price_at_tick(hi), p.liquidity)
         return von - (a1 + a0 * z ** 2)
 
+    def khoang_tuong(self) -> tuple[int | None, int | None]:
+        if self.don and self.tick_lower is not None:
+            return self.tick_lower, self.tick_lower + self.don
+        return super().khoang_tuong()
+
     def _mint_tuong(self, t: int, pool: Any, L: float) -> None:
+        if self.don:
+            for hi, l in ((self.tick_upper, (1 - TY_DON) * L), (self.tick_lower + self.don, TY_DON * L)):
+                pid, a0, a1 = pool.mint(self.owner, self.tick_lower, hi, l)
+                self.tuong.append(pid)
+                self._ghi_mint(pid, t, pool, a0, a1)
+            return
         ticks = [(self.tick_lower + j, self.tick_lower + j + 1) for j in range(self.so_tuong)] if self.so_tuong > 1 \
             else [(self.tick_lower, self.tick_upper)]
         for lo, hi in ticks:

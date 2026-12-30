@@ -49,6 +49,8 @@ BIEN_PHAP_TDSC = {
 TAT_THUONG = {"tat_thuong": {"name": "cap", "ty_le": 0.0}}
 MOC_GOI_TEN = {**TAT_THUONG, "tat_w40": {**TAT_THUONG["tat_thuong"], "canh_bao": 4.0}, "tat_w15": {**TAT_THUONG["tat_thuong"], "canh_bao": 1.5},
                "pwrd15": dict(BIEN_PHAP_TDSC["pwrd"], he_so=1.5)}
+BIEN_PHAP_CO_HEP = {**{f"pwrc{W}": dict(BIEN_PHAP_TDSC["pwr"], co_hep={"W": W, "theta": 0.75, "he_so": 4.0}) for W in (10, 30, 100, 300)},
+                    "pwr_luon": dict(BIEN_PHAP_TDSC["pwr"], canh_bao=4.0)}
 HE_SO_PWRD = (1.5, 2.0, 10.0)
 H_DAI = (336, 504)
 BIEN_PHAP_TDSC_H = {f"{b}{H}": dict(BIEN_PHAP_TDSC[b], H=H) for b in ("pwr", "pwrd") for H in H_DAI}
@@ -507,7 +509,8 @@ def dong_ket_qua(vu: dict, bp: str, victim: str, seed: int, farm_share: float | 
          "pwr_giu_tuong": NAN if m.get("pwr_giu_lai") is None else m["pwr_giu_lai"]["tuong"],
          "pwr_giu_tong": NAN if m.get("pwr_giu_lai") is None else m["pwr_giu_lai"]["tong"],
          "vol_tong": sw.amount1.abs().sum(),
-         **({"chi_tu_quay": m["chi_tu_quay"], "vol_tu_quay": m["vol_tu_quay"]} if cfg.get("att_tu_quay") else {})}
+         **({"chi_tu_quay": m["chi_tu_quay"], "vol_tu_quay": m["vol_tu_quay"]} if cfg.get("att_tu_quay") else {}),
+         **({k: m[k] for k in ("n_hoi", "n_thay", "n_ngam")} if cfg.get("dem_hoi") else {})}
     if cfg.get("victim_vao_that"):
         mv = df[(df.role == "victim") & (df.kind == "mint")]
         r.update(n_nn_vao=int(mv.owner.nunique()), n_nn_mint=int(len(mv)),
@@ -870,6 +873,9 @@ def chay(seeds: int, out: Path, nhanh: bool = False, farm: bool = False, k_nho: 
     if che_do in ("tdsc", "F", "F_pwr"):
         viec += [(*v[:1], b, *v[2:5], MOC_GOI_TEN, *v[6:]) for b in MOC_GOI_TEN if b in (bp or ()) and (b != "pwrd15" or che_do != "F")
                  for v in viec if v[1] == "khong"]
+    if che_do == "F_pwr":
+        viec += [(v[0], b, *v[2:5], BIEN_PHAP_CO_HEP, dict(v[6], cfg={**v[6]["cfg"], "dem_hoi": True})) for b in BIEN_PHAP_CO_HEP
+                 if b in (bp or ()) for v in viec if v[1] == "khong"]
     if che_do == "ne" and "tat_thuong" in (bp or ()):
         viec += [(*v[:1], "tat_thuong", *v[2:5], TAT_THUONG, *v[6:]) for v in viec if v[1] == "khong"]
     la = sorted(set(bp or ()) - {v[1] for v in viec})
@@ -910,7 +916,7 @@ def chay(seeds: int, out: Path, nhanh: bool = False, farm: bool = False, k_nho: 
             r = dong_ket_qua(vu, bp, vt, sd, fs, bang, bien_the, cfg_them, cot_them)
             if w is None:
                 thieu = [k for k in r if cot and k not in cot]
-                if thieu and che_do in TDSC_CHE_DO:
+                if thieu and (che_do in TDSC_CHE_DO or "n_hoi" in thieu):
                     raise ValueError(f"{out} đo bằng mã cũ, thiếu cột {thieu[:6]}; nối tiếp sẽ bỏ các cột này. "
                                      "Dùng --out file mới.")
                 cot = cot or list(r)

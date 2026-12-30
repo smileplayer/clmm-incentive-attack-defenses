@@ -25,6 +25,7 @@ from agents.khoi_luong_nen import KhoiLuongNen
 from agents.nghe import phan_vi, so_nan_nhan as _so_nan_nhan, von_nghe
 from agents.tu_quay import TuQuay
 from agents.victim import VictimThichNghi, VictimToanTri, l_v_sao, mau_u_vao, rut_phan_ung
+from defenses.co_hep import CoHep, DemHoi
 from defenses.thuong import LichTraThuong, Q_hieu_luc, ten_bien_phap
 from defenses.phat_rut_som import cua_so_phat
 from defenses.pwr import PWR
@@ -480,6 +481,8 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
     pwrd = PWRD.tu_defense(defense, ton_kho=lambda o: att.ti_phan_ban * att.kho if (o == att.owner and not rua) else 0.0)
     if pwrd is not None:
         pool.sau_mint = lambda pid, o, lo, hi: pwrd.sau_mint(pool, pid, o, lo, hi)
+    co_hep = CoHep.tu_defense(defense)
+    dem_hoi = DemHoi(thay_san=c_V_hieu_luc(1.0, defense) != 1.0) if cfg.get("dem_hoi") else None
     farmers = [Farmer(f"farmer:{k}", thuong_farmer, Q_tran, window=W, v_tran=v_buoc, pwr=pwr, hai_chieu=hai_chieu, khu_hoi=farmer_khu_hoi(cfg))
                for k in range(cfg["n_farmers"])]
     khong_att = bool(cfg.get("khong_ke_tan_cong", False))
@@ -538,8 +541,13 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
 
     def tao_victim(k: int):
         nghe = vi is None or vi[k][1]
+        cong_bo = None
+        if nghe and pwrd is not None:
+            cong_bo = pwrd.he_so_cong_bo
+        elif nghe and co_hep is not None:
+            cong_bo = lambda pool, lo, hi: co_hep.he_so_cong_bo(pool, lo, hi, f"victim:{k}")
         chung = dict(c_V=c_V_hieu_luc(cfg["c_V"], defense if nghe else None), w=w_victim, t_vao=gio_vao[k], L_tran=L_tran,
-                     c_von=c_von, vi_tri=vi_tri_v, cong_bo=pwrd.he_so_cong_bo if pwrd is not None and nghe else None, **chung_phat)
+                     c_von=c_von, vi_tri=vi_tri_v, cong_bo=cong_bo, **chung_phat)
         if chung_phat and loai_k[k] != "adaptive":
             chung["nguong"] = 0.05
         if loai_k[k] == "adaptive":
@@ -556,6 +564,9 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
         return VictimToanTri(f"victim:{k}", V=V_ky_vong, V_nen=V_nen, **chung)
 
     victims = [tao_victim(k) for k in range(len(loai_k))]
+    if dem_hoi is not None:
+        for k, v in enumerate(victims):
+            v.dem = dem_hoi if vi is None or vi[k][1] else None
     chi_nap, cung = victim_chi_nap(cfg), victim_cung(cfg)
     for v in victims:
         v.chi_nap, v.cung = chi_nap, cung
@@ -783,7 +794,7 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
             L_mau = pool.liquidity if tick == pool.tick else pool.liquidity_at(tick)
             tran_dong.quan_sat(t, L_mau + (0.0 if bot is None else bot.L_nay))
         if att.tick_lower is not None and att.t_rut is None:
-            phi_c = sum(pool.phi_tick.get(j, 0.0) for j in range(att.tick_lower, att.tick_upper))
+            phi_c = sum(pool.phi_tick.get(j, 0.0) for j in range(*att.khoang_tuong()))
             if phi_tuong[0] is None:
                 phi_tuong[0] = phi_c
             phi_tuong[1] = phi_c
@@ -801,7 +812,7 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
                          subsidy_pending_attacker=lich_tra.con_treo(P_cuoi, att.owner),
                          subsidy_chua_chot=sum(chua_chot.values()), subsidy_chua_chot_attacker=chua_chot.get(att.owner, 0.0),
                          subsidy_clawed=lich_tra.da_thu_hoi, attacker_farm_accounts=m_att, t_rut=att.t_rut,
-                         wall_tick=att.tick_gia, wall_range=(att.tick_lower, att.tick_upper), L_A_eff=L_A_eff, attacker_inventory_left=att.kho, P0=z0 ** 2, arb_da_chi=arb.da_chi,
+                         wall_tick=att.tick_gia, wall_range=att.khoang_tuong(), L_A_eff=L_A_eff, attacker_inventory_left=att.kho, P0=z0 ** 2, arb_da_chi=arb.da_chi,
                          **({} if san is None else dict(san_ban0=san.ban0, san_arb0=san.arb0, san_gia_cuoi=san.gia)),
                          **({} if dong_kq is None else dict(dong_sau_sap_kq=dong_kq)),
                          dyncap_t_bao_dau=None if tran_dong is None else tran_dong.t_bao_dau,
@@ -826,6 +837,8 @@ def run(config: dict, seed: int, ghi: dict | None = None) -> EventLog:
                          phi_tuong=None if phi_tuong[0] is None else phi_tuong[1] - phi_tuong[0],
                          w_victim_chon=w_victim, victim_vi_tri_chon=vi_tri_v, victim_c_eff=c_von, lp_lanh_manh_kq=[a.tom_tat(W) for a in lp_lm],
                          fee_balances=pool.fee_balances())
+    if dem_hoi is not None:
+        pool.log.meta.update(dem_hoi.kq())
     if vi is not None:
         pool.log.meta["von_nghe"] = von_nghe(cfg, seed)
     if phan_ung is not None:

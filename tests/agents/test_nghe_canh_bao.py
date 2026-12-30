@@ -296,7 +296,7 @@ def test_goc_do_chi_phi_von_cua_tung_kieu():
 
 def test_he_so_100():
     assert tn.BANG["pwrd1000"] == dict(quet_gd2.BIEN_PHAP_TDSC["pwrd"], he_so=100.0) == quet_gd2.bien_phap_he_so([100])["pwrd1000"]
-    assert tn.BP[-1] == "pwrd1000" and "pwrd1000" not in tn.BP_MAC_DINH and tn.BP_MAC_DINH == tn.BP[:-1]
+    assert "pwrd1000" not in tn.BP_MAC_DINH and tn.BP_MAC_DINH == tn.BP[:tn.BP.index("pwrd1000")] and tn.BP_MAC_DINH[-1] == "pwrd15"
 
 
 def test_chay_qua_dong_lenh_ca_luot_doi_chung(monkeypatch, tmp_path):
