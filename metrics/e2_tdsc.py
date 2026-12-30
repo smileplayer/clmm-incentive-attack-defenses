@@ -173,6 +173,16 @@ def khoa_e2_chon(chon, vao, B: int = B_E2, seed: int = SEED_E2, pwrd: str = "pwr
     return khoa_e2(pd.concat([t, v], ignore_index=True), B=B, seed=seed, pwrd=pwrd)
 
 
+def khoa_wid(chon, vao, B: int = B_E2, seed: int = SEED_E2) -> dict[str, dict[str, float]]:
+    """Hàng phí theo độ rộng: mỗi ô (α, w0) một bộ khóa *Wid ở cỡ tường kẻ tấn công tự chọn (file --F_wid `chon`), lượt bể không kẻ tấn công lấy từ
+    file --tdsc_wid `vao`. Mốc là lượt không phòng thủ của chính hai lưới này, vì ở đó nạn nhân tự chọn độ rộng, khác lưới chung của Bảng 2."""
+    from metrics.gd2 import them_cot
+    t = chon_tuong(them_cot(pd.concat([pd.read_csv(f, low_memory=False) for f in chon], ignore_index=True)))
+    v = them_cot(pd.read_csv(vao, low_memory=False))
+    d = pd.concat([t, v[v.ke_tan_cong.astype(int) == 0]], ignore_index=True)
+    return {o: khoa_e2(d[d.bp.isin([BP_GOC, o])].replace({"bp": {o: "width"}}), B=B, seed=seed) for o in t.bp.unique() if o != BP_GOC}
+
+
 def khoa_e2_cu(df: pd.DataFrame, B: int = B_E2, seed: int = SEED_E2) -> dict[str, float]:
     """Khối tường cũ (quet_gd2 --tdsc_cu): mức cắt Δ ghép cặp cho nạn nhân fee-chasing, khoảng bootstrap cụm hai tầng."""
     k: dict[str, float] = {}

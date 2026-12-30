@@ -11,7 +11,7 @@ BT = "f001_sau045_that_s5"
 DU = ["--c_V_gop", "--arb_truoc", "--farmer_hai_chieu", "--gia_ngoai_luc_xa", "--bien_the", BT]
 DU_VU = ["--min", "--tham_so", "swap", "--c_V_gop", "--theo_lu", "--dong_sau", "--pwr", "--tuong_that", "--moc_ben", "--nen_truoc",
          "--farmer_hai_chieu", "--thuong_5_phi", "--gia_ngoai_luc_xa"]
-CHE_CHUAN = ["--F_pwr", "--ne", "--tdsc", "--tdsc_wid", "--tdsc_H", "--tdsc_heso", "--tdsc_nn"]
+CHE_CHUAN = ["--F_pwr", "--ne", "--tdsc", "--tdsc_wid", "--tdsc_H", "--tdsc_heso", "--tdsc_nn", "--F_wid", "--tuong_cu"]
 CHE_CU = [[], ["--V"], ["--farm"], ["--luoi"], ["--k_nho"], ["--phat"], ["--luat", "ewma72"], ["--phat_b7"], ["--moi_gio"], ["--tdsc_cu"]]
 
 
